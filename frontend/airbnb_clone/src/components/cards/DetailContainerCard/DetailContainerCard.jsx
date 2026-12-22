@@ -1,15 +1,43 @@
-import { useLocation, useParams } from "react-router-dom";
-import { Container } from "../../shared";
+import { useCallback } from "react";
+import { useParams } from "react-router-dom";
+import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { DetailCardHead, DetailCardInfo, DetailCardReservation } from "../";
+import { useLoad } from "../../../hooks/useLoad";
+import { getErrorMessage } from "../../../services/apiErrors";
+import { getProperty } from "../../../services/apiRequests";
 import { API_URL } from "../../../services/config";
 
 export const DetailContainerCard = () => {
 
-  const id = useParams();
+  const { id } = useParams();
+  const load = useCallback(() => getProperty(id), [id]);
+  const { loading, error, data: property, reload } = useLoad(load);
 
-  let { state } = useLocation();
-  const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom } = state;
+  if (loading) return <LoadingState />;
 
+  if (error?.status === 404) {
+    return (
+      <div className="grid items-center justify-center h-screen px-4">
+        <EmptyState
+          title={"No encontramos este alojamiento"}
+          subtitle={"Puede que ya no esté publicado o que el enlace esté incompleto."}
+          showReset={true}
+        />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <LoadError
+        title={"No pudimos cargar el alojamiento"}
+        message={getErrorMessage(error)}
+        onRetry={reload}
+      />
+    );
+  }
+
+  const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom } = property;
 
   let totalPrice = value;
 

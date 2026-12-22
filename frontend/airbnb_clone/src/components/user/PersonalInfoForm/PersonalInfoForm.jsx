@@ -2,12 +2,26 @@ import { useEffect, useState } from "react";
 import { Button, Dialog, DialogBody, DialogFooter, DialogHeader, Input, Typography } from "@material-tailwind/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../../context/authContext";
 import { updateUser } from "../../../services/apiRequests";
 
 export const PersonalInfoForm = () => {
-  let { state } = useLocation();
-  const { id, firstname, lastname, country, contact, description } = state;
+  const { user, isRestoring } = useAuth();
+
+  if (!user) {
+    return (
+      <p role="status" className="mt-8 px-4 text-center">
+        {isRestoring ? 'Cargando tu información…' : 'Iniciá sesión para ver tu información.'}
+      </p>
+    )
+  }
+
+  return <UserInfoForm key={user.id} user={user} />
+}
+
+const UserInfoForm = ({ user }) => {
+  const { id, firstname, lastname, country, contact, description } = user;
   const [openDialog, setOpenDialog] = useState(false);
   const handleOpenDialog = () => setOpenDialog(!openDialog);
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
