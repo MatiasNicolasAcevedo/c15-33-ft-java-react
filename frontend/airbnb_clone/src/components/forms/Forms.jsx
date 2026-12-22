@@ -11,15 +11,29 @@ import {
     Switch,
   } from '@material-tailwind/react'
 
-import { login, register, updateUserData } from "../../services/apiRequests.jsx"
+import { login, register } from "../../services/apiRequests.jsx"
+import { getErrorMessage } from '../../services/apiErrors'
 
 import passwordIcon from '../../assets/password_icon.svg'
 import { CountriesSelect } from '../countries/CountryList'
 import { useAuth } from '../../context/authContext.jsx'
 
+const LOGIN_ERRORS = {
+    400: 'Revisá los datos: el mail o la contraseña no son válidos.',
+    401: 'El mail o la contraseña no son correctos.',
+}
+
+const REGISTER_ERRORS = {
+    400: 'Revisá los datos: falta alguno o no es válido.',
+    409: 'Ya existe una cuenta con ese mail. Iniciá sesión o usá otro.',
+}
+
 const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
-    const {setUser} = useAuth()
+    const {startSession} = useAuth()
+
+    const [isSending, setIsSending] = useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
 
     const switchRef = useRef()
     const [registerButtonPressed, setRegisterButtonPressed] = useState(false)
@@ -120,8 +134,6 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     const handleLogInButton = (userData) => {
         if(userData.username !== '' && userData.password !== ''){
             sendLogin(userData)
-            handleOpenLogin()
-            resetData()
         } else{
             showEmptyInput()
             setDataMissing(true)
@@ -202,8 +214,6 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         if (registerButtonPressed && !dataMissing && !invalidEmail && !invalidPassword && !invalidContact) {
       
             sendRegister(userData);
-            handleOpenSignUp();
-            resetData();
         }
         setRegisterButtonPressed(false)
     }), [registerButtonPressed]
@@ -218,6 +228,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         setInvalidPassword(false)
         setInvalidContact(false)
         setShowContactInput(false)
+        setErrorMessage('')
     }
 
     const showEmptyInput = () => {
@@ -287,16 +298,49 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     
 
 
-    const sendLogin = async (userData) => {
-        const { username, password } = userData;
-        const newData = {username, password}
-        await login(newData)
-        updateUserData(setUser, username)
+    // Mientras se espera la respuesta no se puede cerrar ni cambiar de diálogo.
+    const toggleLogin = () => { if (!isSending) handleOpenLogin() }
+    const toggleSignUp = () => { if (!isSending) handleOpenSignUp() }
+
+    const sendLogin = async ({ username, password }) => {
+        setIsSending(true)
+        setErrorMessage('')
+        try {
+            await login({ username, password })
+            await startSession()
+            handleOpenLogin()
+            resetData()
+        } catch (error) {
+            setErrorMessage(getErrorMessage(error, LOGIN_ERRORS))
+        } finally {
+            setIsSending(false)
+        }
     }
 
-    const sendRegister = (userData) => {
-        register(userData)
+    const sendRegister = async (userData) => {
+        let isRegistered = false
+        setIsSending(true)
+        setErrorMessage('')
+        try {
+            await register(userData)
+            isRegistered = true
+            await startSession()
+            handleOpenSignUp()
+            resetData()
+        } catch (error) {
+            setErrorMessage(isRegistered
+                ? 'Tu cuenta ya está creada, pero no pudimos iniciar la sesión. Probá con «Iniciar Sesión».'
+                : getErrorMessage(error, REGISTER_ERRORS))
+        } finally {
+            setIsSending(false)
+        }
     }
+
+    const formError = errorMessage && (
+        <Typography role="alert" variant="small" color="red" className="mb-3">
+            {errorMessage}
+        </Typography>
+    )
 
 
     return(
@@ -304,7 +348,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
             <Dialog 
                 size="sm"
                 open={openLogin}
-                handler={handleOpenLogin}
+                handler={toggleLogin}
                 className="bg-transparent shadow-none">
                 <Card className="mx-auto w-full max-w-[36rem]"> 
                 <CardBody className="flex flex-col gap-4">
@@ -338,7 +382,8 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                     </div>
                 </CardBody>
                 <CardFooter className="pt-0">
-                    <Button variant="gradient" onClick={() => {handleLogInButton(userData)}} fullWidth>
+                    {formError}
+                    <Button variant="gradient" onClick={() => {handleLogInButton(userData)}} disabled={isSending} fullWidth>
                     Iniciar sesión
                     </Button>
                     <Typography variant="small" className="mt-4 flex justify-center">
@@ -346,6 +391,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                         <span 
                             className="hover-pointer ml-1 font-bold text-blue-gray-800" 
                             onClick={() => {
+                                if (isSending) return
                                 handleOpenLogin()
                                 handleOpenSignUp()
                                 resetData()                    
@@ -358,7 +404,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
             <Dialog
                 size="sm"
                 open={openSignUp}
-                handler={handleOpenSignUp}
+                handler={toggleSignUp}
                 className="bg-transparent shadow-none" >
                 <Card className="mx-auto w-full max-w-[36rem]">
                 <CardBody className="flex flex-col gap-3">
@@ -422,7 +468,8 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                     </div>
                 </CardBody>
                 <CardFooter className="pt-0">
-                    <Button variant="gradient" onClick={handleRegisterButton} fullWidth>
+                    {formError}
+                    <Button variant="gradient" onClick={handleRegisterButton} disabled={isSending} fullWidth>
                     Registrarse
                     </Button>
                     <Typography variant="small" className="mt-2 -mb-2 flex justify-center">
@@ -430,6 +477,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                         <span 
                             className="hover-pointer ml-1 font-bold text-blue-gray-800" 
                             onClick={() => {
+                                if (isSending) return
                                 handleOpenSignUp()
                                 handleOpenLogin()
                                 resetData()}}
