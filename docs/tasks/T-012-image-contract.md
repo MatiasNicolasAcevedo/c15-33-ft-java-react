@@ -1,7 +1,7 @@
 # T-012 · Alinear el contrato de imágenes entre front y back
-- Estado: Lista (T-003/T-004/T-009 mergeadas; después de T-010 en la cola, antes de T-011) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
+- Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
-- Rama: `fix/T-012-image-contract` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-003, T-004, T-009 · Spec/ADR: —
+- Rama: `fix/T-012-image-contract` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-018 · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
 
 ## Por qué
@@ -26,9 +26,8 @@ Las cards y el detalle muestran la primera imagen de cada propiedad, servida por
 - [ ] Manual con `./scripts/dev.sh`: una propiedad creada desde la UI muestra su imagen (captura 375 y 1280 px en el PR)
 
 ## Notas de implementación
-- Desbloqueada el 2026-10-13 por el merge de T-009 en #13 (`dc27563`); T-003/T-004 también mergeadas. No implementada ni iniciada: conserva rama prevista y PR pendiente.
+- Actualización 2026-12-22: confirmado en el navegador que la home cae apenas existe una propiedad ([auditoría](../audits/2026-12-22-closeout.md), U-1). Va después de T-018 porque ambas tocan imágenes; el orden de la cola está en BACKLOG.
 - Debe preceder a T-011: el catálogo no vacío con el contrato real imageUrls rompe actualmente en HostCardItem al leer images[0]. Alinear back/front y actualizar los fixtures/aserciones de T-009 en el mismo PR, sin debilitar asserts ni bajar umbrales. El manejo de carga/error/reintento sigue en T-011.
-- Después del merge: mover T-011 a la primera posición de Listas, antes de T-014/T-015, y guardar el prompt completo para Junie Lite en STATUS/BACKLOG y la respuesta final. T-013 sigue bloqueada hasta integrar T-011 y T-010.
 - Hecho: … · Pendiente: … · Próximo paso: …
 
 ## Resultado

@@ -1,0 +1,37 @@
+# T-017 · Evitar que borrar una propiedad elimine a su dueño
+- Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Iteración: 1
+- Rama: `fix/T-017-property-delete-cascade` · Depende de: T-010, T-031
+- Revisa: 🧠 sesión nueva + 👤
+
+## Por qué
+Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), H-1. `Property.user` tiene `@Cascade(ALL)` (`property/Property.java:43-45`). Probado: `DELETE /property/{id}` por su dueño → 204, y después el login de ese dueño da 401 y sus otras propiedades desaparecen.
+
+## Objetivo
+Borrar una propiedad elimina la propiedad, su ubicación y sus imágenes; el usuario y sus demás propiedades quedan intactos.
+
+## Alcance
+- Incluye: quitar la cascada hacia `User`; revisar que `delete`, `save` y `update` sigan funcionando; que borrar un usuario (ADMIN) siga borrando sus propiedades.
+- **No incluye:** cambios de esquema, Flyway, permisos.
+
+## Leer antes
+- `backend/src/main/java/com/clonair/back/property/Property.java`
+- `backend/src/main/java/com/clonair/back/user/User.java` (`properties`)
+- `backend/src/main/java/com/clonair/back/property/PropertyServiceImp.java` → `delete`
+- `backend/src/test/java/com/clonair/back/security/AuthorizationIntegrationTest.java` (estilo)
+
+## Tests
+- **Primero el test que falla** (integración con MySQL): OWNER con dos propiedades borra una → 204, su login sigue dando 200 y la otra propiedad existe.
+- ADMIN borra un usuario → sus propiedades se borran.
+- Alta y edición de propiedad siguen devolviendo 201 y 200.
+
+## Criterios de aceptación
+- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
+- [ ] El primer commit contiene el test fallando (salida anotada en Notas)
+- [ ] Repetido con `curl` sobre la app levantada: tras borrar una propiedad, login 200 y la otra propiedad en el catálogo
+
+## Notas de implementación
+- Hecho: … · Pendiente: … · Próximo paso: …
+
+## Resultado
+- PR: #N · Qué cambió: … · Pendientes → …

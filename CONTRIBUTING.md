@@ -2,7 +2,7 @@
 
 Estable. Aplica a personas y agentes. Ejecutores: 🧠 modelo de frontera (p. ej. GPT-6.1 Sol / Claude Opus 5.5) · 🤖 Junie Lite (Free) en Air · 👤 dueño (ver [AGENTS.md](AGENTS.md)). El modelo elegido define la categoría; la aplicación no la define.
 
-> La rama por defecto es **`development`** (equivale a `main` en GitHub Flow). Renombrarla es una decisión pendiente del dueño.
+> La rama por defecto es **`development`** (equivale a `main` en GitHub Flow). Pasa a llamarse `main` en [T-031](docs/tasks/T-031-rename-default-branch.md).
 
 ## 1. Ramas (GitHub Flow)
 
@@ -13,8 +13,8 @@ Estable. Aplica a personas y agentes. Ejecutores: 🧠 modelo de frontera (p. ej
 git switch development && git pull && git switch -c <tipo>/T-NNN-slug-corto
 ```
 
-- Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Vida corta; si `development` avanzó: `git fetch origin && git rebase origin/development` (solo en tu rama).
-- **Excepción de nube:** solo con autorización explícita del dueño en la sesión, si el push del nombre exacto falla por una restricción del entorno, se permite usar la rama asignada. Registrar el fallo, la autorización y el nombre real en la tarea, `STATUS.md` y el PR; conservar T-NNN. Ver [SETUP](docs/SETUP.md#prompt-de-inicio-y-contexto-de-nube).
+- Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Vida corta; si `development` avanzó: `git fetch origin && git merge origin/development` (sin rebase de lo ya publicado, porque obligaría a un force push).
+- **Excepción de nube:** si el entorno asigna otra rama y rechaza el nombre de la tarea, se usa la asignada y se anota el nombre real en la tarea y en el PR.
 
 ## 2. Commits (Conventional Commits)
 
@@ -32,29 +32,25 @@ Refs: T-NNN
 
 ## 3. Pull requests
 
-- **Uno por tarea, chico** (< ~400 líneas sin lockfiles ni generados) y **uno abierto a la vez**: no se empieza otra tarea hasta que el PR anterior se mergea o se cierra.
+- **Uno por tarea, chico** (< ~400 líneas sin lockfiles ni generados). Puede haber varios abiertos: los independientes parten de la rama principal; los dependientes se **apilan** (base = rama del PR anterior) y dicen el orden de merge.
+- **Después de mergear un PR con otro apilado encima:** el siguiente cambia su base a la rama principal, la incorpora con merge (sin force push) y repite `verify.sh`. Si se borra la rama mergeada, GitHub cambia esa base solo; comprobarlo.
 - **Título = Conventional Commit** (lo valida `.github/workflows/pr-title.yml`; se mergea con squash).
 - Se abre en **draft apenas se crea la rama** (primer commit: `docs(board): start T-NNN`) y pasa a "ready" con `./scripts/verify.sh` en verde y el [template](.github/pull_request_template.md) completo.
 - Sin `gh` ni integración de GitHub (cualquier ejecutor): `git push -u origin <rama>` y el dueño abre el PR desde `https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/compare/development...<rama>?expand=1`.
 
 ## 4. Revisión
 
-En una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). La tarea dice en "Revisa" quién revisa.
+En una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md).
 
-| PR | Implementa | Revisa | Quién lanza la revisión |
-|---|---|---|---|
-| Tarea 🤖 S, sin riesgo | 🤖 Junie Lite (Free) | 🤖 Junie Lite (Free), **chat nuevo** | 👤 abre el chat nuevo |
-| Tarea 🤖 M, o que toca back y front, seguridad, datos, configuración o CI | 🤖 Junie Lite (Free) | 🧠 modelo de frontera | 👤 abre una sesión de frontera |
-| Tarea 🧠 | 🧠 modelo de frontera | 🧠 sesión nueva o sub-agente (si el dueño lo pide) + 👤 | 👤 |
-| Dependabot | bot | 🤖; versión mayor → tarea 🧠 | 👤 |
+Implementa y revisa un 🧠 modelo de frontera en la nube, en **sesiones distintas**; las versiones mayores de Dependabot necesitan su propia tarea. Mergea el 👤 dueño.
 
-- Máximo **2 rondas**; después se escala a 🧠 o al dueño.
-- Sin cuenta bot, la revisión es un **comentario** con veredicto explícito: `APROBADO` / `CAMBIOS REQUERIDOS` / `ESCALAR A 🧠/DUEÑO`.
-- Quien implementó termina diciéndole al dueño exactamente qué abrir y qué escribir (formato "Traspasos" de `AGENTS.md`).
+- Máximo **2 rondas**; después decide el dueño.
+- Sin cuenta bot, la revisión es un **comentario** con veredicto explícito: `APROBADO` / `CAMBIOS REQUERIDOS` / `DECIDE EL DUEÑO`.
+- Quien implementó deja en el PR qué revisar con atención y, si hay PR apilados, el orden de merge.
 
 ## 5. Merge
 
-Squash, con CI en verde (mientras no haya CI: `verify.sh` sin regresiones respecto de `development`) y revisión aprobada. Lo hace el **dueño**, o el 🧠 solo cuando el dueño se lo pide explícitamente para ese PR ("revisá y mergeá el PR #N": sub-agente revisor). Después: borrar la rama.
+Squash, con CI en verde (mientras no haya CI: `verify.sh` sin regresiones respecto de `development`) y revisión aprobada. Lo hace el **dueño**. Después: borrar la rama.
 
 ## 6. Protección de la rama por defecto
 

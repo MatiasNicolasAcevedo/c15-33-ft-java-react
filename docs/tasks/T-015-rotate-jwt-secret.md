@@ -10,7 +10,7 @@ T-001 mergeada en [PR #4](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java
 🔴 S-1: el secreto de firma estuvo commiteado desde dic-2023 (`JwtService.java:28` en el historial). Borrarlo del código (T-001) no alcanza: sigue en el historial de git y cualquiera puede forjar tokens para un deploy que lo use.
 
 ## Pasos
-1. Averiguar si el deploy anterior (back en Render o en la VPS que usa el front; front en Vercel) sigue activo. Si **no** hay deploy activo: marcar esta tarea como hecha con esa nota (el secreto viejo queda inservible; **nunca reutilizarlo**).
+1. Averiguar si el deploy anterior (back en Render o en la VPS que usa el front; front en Vercel) sigue activo. Si lo está, el dueño decidió apagarlo (2026-12-22); los pasos 2 a 4 son solo por si cambia de idea. Si **no** hay deploy activo: marcar esta tarea como hecha con esa nota (el secreto viejo queda inservible; **nunca reutilizarlo**).
 2. Si hay deploy activo: generar un secreto nuevo **en tu máquina**:
 
 ```bash
@@ -22,8 +22,8 @@ openssl rand -base64 32
 5. No pegues el secreto en issues, PRs, docs ni chats.
 
 ## Criterios de aceptación
-- [ ] Deploy activo: un token firmado con el secreto viejo devuelve 401/403 en producción · o: nota "sin deploy activo" con fecha
-- [ ] `docs/STATUS.md` → "Decisiones pendientes" actualizado
+- [ ] Deploy activo: un token firmado con el secreto viejo devuelve 401/403 en producción · o: nota «apagado» o «sin deploy activo» con fecha
+- [ ] `docs/STATUS.md` → "Pendiente del dueño" actualizado
 
 ## Resultado
 - Fecha: … · Notas: …

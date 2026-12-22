@@ -1,78 +1,50 @@
-# Protocolo · Implementador (una tarea por sesión)
+# Protocolo · Implementador
 
-**Lo pueden usar:** 🤖 Junie Lite (Free) en Air y 🧠 modelo de frontera (p. ej. GPT-6.1 Sol / Claude Opus 5.5). Cada uno solo toma tareas cuyo "Ejecuta" sea él. Elegí la configuración correcta del modelo; el nombre de la aplicación no define el ejecutor.
-Seguí estos pasos en orden. Respuestas cortas; no pegues logs largos.
+Una tarea = una rama = un PR. Respuestas cortas; no pegues logs largos.
 
-## 1. Orientarte (sin escribir código)
-- Leé `AGENTS.md`, `docs/STATUS.md` y `docs/BACKLOG.md`.
-- `git status` y `git log --oneline -10`.
-- Inventariá los cambios previos y resolvé su destino según `AGENTS.md` → **Cierre y cambios sin commit**; no los arrastres a una tarea nueva ni los incluyas sin revisar.
-- PRs abiertos: `gh pr list` · sin `gh`: `git fetch origin --prune && git ls-remote --heads origin` (una rama `<tipo>/T-NNN-*` = tarea tomada).
+## 1. Orientarte
+- Leé `AGENTS.md`, `docs/STATUS.md` y `docs/BACKLOG.md`. Mirá `git status --short`, `git log --oneline -10` y los PR abiertos.
+- Si hay cambios previos sin commit o retomás una tarea: [`session.md`](session.md).
 
-## 2. Primero lo que está en vuelo
-- **Retoma explícita de T-NNN en curso:** leé sus Notas de implementación y comprobá rama, último commit y PR. Si sigue en implementación (PR draft o todavía pendiente), retomá **la misma rama y PR** y saltá al paso 5, luego 6. No crees otra rama ni otro PR ni tomes otra tarea. Si el PR ya espera revisión/merge, hacé el traspaso correspondiente.
-- Si un PR tiene **cambios pedidos** y es de una tarea tuya: atendelo en su rama (`git switch <rama> && git pull`) y saltá al paso 6.
-- Si hay **un PR de tarea abierto** esperando revisión o merge: no tomes otra. Terminá con el Traspaso: quién revisa (según la tarea, campo "Revisa") o «👤 mergear el PR #N».
+## 2. Elegir
+1. PR tuyo con cambios pedidos → atendelo en su rama.
+2. PR que el dueño acaba de mergear → actualizá el PR que estaba apilado encima (paso 7).
+3. Si no, la primera tarea de la cola que no tenga PR y cuyas dependencias estén mergeadas **o en un PR abierto** (en ese caso, apilada). Las 👤 no se toman ni frenan.
 
-## 3. Línea de base
+## 3. Rama y base
+- Independiente: desde `development` actualizado. Dependiente: desde la rama del PR del que depende, y ese PR como base.
+- Línea de base: `./scripts/verify.sh`. Si falla por algo ajeno, avisá y resolvé eso primero.
 ```bash
-git switch development && git pull && ./scripts/verify.sh
+git fetch origin && git switch -c <tipo>/T-NNN-slug origin/<base>
 ```
-Si falla por algo que no es la tarea conocida (hoy: lint del front → T-005), creá o tomá la tarea que lo arregla.
+- Si el entorno asigna otra rama y rechaza este nombre, usá la asignada y anotá el nombre real en la tarea y en el PR.
+- En la tarea, `Estado: En curso`; en `BACKLOG.md`, tocá **solo la línea de tu tarea** (evita conflictos entre PR en paralelo).
 
-## 4. Tomar la tarea
-- Es **la primera** de "✅ Listas" en `docs/BACKLOG.md` (que no tenga PR ni rama remota).
-- Si dice `Ejecuta: 🧠` y sos 🤖, o `👤`: **no la tomes ni saltees a otra**. Terminá con el Traspaso (abajo).
-- **Antes de cualquier commit**, creá la rama con el nombre exacto del campo "Rama":
-```bash
-git switch -c <tipo>/T-NNN-slug
-```
-- Si el entorno de nube impide pushear ese nombre, aplicá únicamente la excepción **autorizada explícitamente por el dueño** de `AGENTS.md` / `docs/SETUP.md`; registrá evidencia y rama real en tarea, `STATUS.md` y PR. Un fallo de autenticación o conectividad por sí solo no justifica cambiar de nombre.
-- Mové la tarea a "🔨 En curso" en `BACKLOG.md` y poné `Estado: En curso` en la tarea. Actualizá la tarjeta de `STATUS.md` y el aviso superior de `BACKLOG.md` con **Implementar/Retomar T-NNN**, ejecutor, rama y PR pendiente; no anuncies otra tarea mientras esta siga en vuelo. Commit `docs(board): start T-NNN` con footer `Refs: T-NNN`, y push: `git push -u origin <rama>`.
-- PR en **draft** con el template (`.github/pull_request_template.md`) y título Conventional Commit (en inglés, p. ej. `fix(client): read API base URL from env`):
-  - con `gh`: `gh pr create --draft --base development --title "<título>" --body-file .github/pull_request_template.md`
-  - sin `gh` ni integración de GitHub: dale al dueño el link `https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/compare/development...<rama>?expand=1` y el título y cuerpo listos para pegar; pedile que lo abra como **draft**. Esta alternativa aplica a cualquier ejecutor sin esas herramientas.
+## 4. Contexto mínimo
+La tarea y lo que dice "Leer antes". Nada de lockfiles, `target/`, `node_modules/`, `dist/` ni `docs/archive/`.
 
-## 5. Contexto mínimo
-Leé la tarea y **solo** lo de "Leer antes" y "Archivos previstos", por rangos de líneas. Nada de `docs/audits/`, `docs/archive/`, lockfiles, `target/`, `node_modules/`, `dist/`.
+## 5. Implementar
+- Respetá "No incluye".
+- **Falla: primero el test que la reproduce**, en su propio commit; anotá en Notas la salida del test fallando.
+- Entre pasos corré solo el test afectado; al final `./scripts/verify.sh` y, si tocaste el front, `npm run test:coverage`.
+- Cambios visibles: probalos en el navegador a 375 y 1280 px.
+- Variable nueva: `.example`, compose, `docs/SETUP.md` y README en el mismo PR.
+- Commits atómicos `tipo(alcance): descripción` + `Refs: T-NNN`.
 
-## 6. Implementar con tests
-- Respetá "No incluye". Bugfix: **primero el test que falla**, commit, después el fix.
-- Entre pasos corré el test más específico (`AGENTS.md` → "Un test"); al final `./scripts/verify.sh`.
-- Si agregás o cambiás una variable: `.example`, `docker-compose.yml`, `docs/SETUP.md` y README en el mismo PR.
-- Commits atómicos `tipo(alcance): descripción` + `Refs: T-NNN`. `git push` después de cada commit.
+## 6. Cerrar
+- Marcá cada criterio con su evidencia; completá Notas y Resultado. Si un criterio no se pudo comprobar, dejalo sin marcar y decí por qué.
+- `BACKLOG.md`: tu línea a "En revisión". `STATUS.md`: salud y próximo paso.
+- PR con el template: resultado **real** de `verify.sh` (tests, cobertura, lo que falló), riesgos y, si está apilado, `Depende de #N` y el orden de merge.
+- Pedí la revisión en una sesión nueva con `reviewer.md`. No revises tu propio PR.
 
-## 7. Si el contexto se alarga
-Aplicá `AGENTS.md` → **Gestión de contexto**: solo durante la misma tarea larga, en un corte seguro; alertas orientativas ~60 % 🧠 / ~50 % 🤖 si la interfaz muestra el dato, o señales de pérdida de contexto. No compactes entre tareas ni justo antes de terminar.
+## 7. Después de un merge del dueño
+- PR siguiente: cambiá su base a `development`, incorporá `development` con **merge** (nada de force push), resolvé conflictos y volvé a correr `verify.sh`.
+- El squash puede repetir cambios ya integrados: comprobá que el diff del PR muestre solo lo propio.
+- La tarea mergeada pasa a "Hecho" en el PR siguiente, junto con `STATUS.md`.
 
-Antes de continuar, guardá el checkpoint: notas (hecho, pendiente, decisiones, archivos, pruebas/verify, bloqueos y próxima acción), rama/PR, último commit, `STATUS.md`, commit y push. Si falla el push, registrá que el checkpoint es local.
+## 8. Cuando algo se traba
+- Decisión del dueño → preguntá **una vez**, con opciones y tu recomendación, y anotala en STATUS. Seguí con la próxima tarea independiente.
+- Dos intentos fallidos → anotá qué probaste en Notas, dejá la tarea en "Bloqueadas" con el motivo y seguí.
+- Trabajo extra que descubras → una línea en "Backlog".
 
-- 🧠: compactá **si la interfaz lo permite** (Codex CLI: `/compact`); si no, abrí un chat nuevo con el mismo ejecutor.
-- 🤖: abrí un chat nuevo de **Junie Lite (Free)** después de guardar el checkpoint.
-- En ambos casos, usá el prompt de retoma de `AGENTS.md`: **misma T-NNN, rama y PR**; no empieces la próxima de "Listas". La retoma entra por el paso 2 de este protocolo.
-
-## 8. Reglas duras
-No edites los criterios de aceptación · no borres, deshabilites ni debilites tests · no bajes umbrales · no cambies versiones mayores, arquitectura, seguridad, CI ni configuración de producción sin una tarea · no toques secretos ni leas la config real · no commitees a `development` · no mergees. Trabajo extra que descubras → una línea en "📥 Backlog".
-
-## 9. Escalar (no insistas)
-Después de **2 intentos fallidos**, una **decisión de diseño** o algo **fuera de alcance**:
-1. Commiteá lo que esté sano; en "Notas" escribí qué probaste y qué falló.
-2. Pasá la tarea a "⛔ Bloqueadas" con `bloqueada por: requiere 🧠` o `requiere dueño`. **La cola queda detenida en esa tarea.**
-3. Actualizá la próxima acción de `STATUS.md` y el aviso superior de `BACKLOG.md` con **Retomar T-NNN**, el bloqueo y el ejecutor que debe resolverlo. Comentá en el PR draft (o pasale el texto al dueño) y terminá con el Traspaso, p. ej. «ejecuta: 🧠 Frontera — GPT-6.1 Sol / Claude Opus 5.5 · abrí una sesión nueva con ese modelo y escribí: Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para retomar T-NNN».
-
-## 10. Cerrar
-- Verificá cada criterio de aceptación y marcalo con su evidencia.
-- Completá "Notas" y "Resultado" (PR, qué cambió, tests, pendientes). Tarea a "🏁 Hecho reciente" con el PR (si hay más de 10, la más vieja a `docs/archive/tasks/`).
-- `docs/STATUS.md`: salud (verify, cobertura), Foco (PR abierto), "Últimas sesiones" (máx. 5; las viejas a `docs/archive/log/AAAA-MM.md`). En la tarjeta **▶ Próxima acción** y el aviso superior de `BACKLOG.md`, poné **Revisar PR #N**, su tarea y el ejecutor del campo "Revisa"; la siguiente implementación espera al merge del dueño.
-- Después de actualizar los documentos, revisá el diff y agregá rutas explícitas; hacé el commit de cierre y push. Comprobá `git status --short` y que HEAD coincide con la rama publicada. No pases el PR a ready ni cierres el traspaso con cambios propios sin publicar; para heredados o bloqueos, aplicá y registrá la regla de `AGENTS.md` → **Cierre y cambios sin commit**.
-- Descripción del PR completa (resumen de `verify.sh`; capturas 375/1280 px si hay UI) y pasarlo a **ready** (`gh pr ready` o pedírselo al dueño), indicando quién revisa.
-
-## 11. Respuesta final (máx. 5 líneas) + Traspaso
-Qué hiciste, estado de verify, link del PR. Después, el Traspaso para la revisión según "Revisa" de la tarea:
-
-> **Próximo paso:** revisar PR #N (T-NNN) · **ejecuta: <🤖 Junie Lite (Free) | 🧠 Frontera — GPT-6.1 Sol / Claude Opus 5.5>**
-> **Qué hacer:** abrí <un chat nuevo de Junie Lite en Air | una sesión nueva con el modelo de frontera elegido> y escribí: «Leé `AGENTS.md` y seguí `docs/agents/reviewer.md` para el PR #N».
-
-Completá las alternativas con **un solo ejecutor**. Si te detuviste antes (paso 2, 4 o 9), el Traspaso dice quién sigue y qué escribir. Siempre sugerí **sesión nueva** para lo próximo.
-
-Si quien sigue es **🤖 Junie Lite (Free)**, entregá además el prompt completo en un bloque `text`, listo para copiar y pegar, con tarea, archivo, protocolo y rama/PR cuando correspondan, según `AGENTS.md` → Traspasos. Reflejá ese mismo prompt en `STATUS.md` y `BACKLOG.md`.
+Límites duros: `AGENTS.md` §8. No edites los criterios de aceptación.

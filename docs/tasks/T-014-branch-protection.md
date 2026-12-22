@@ -1,7 +1,7 @@
 # T-014 · Proteger la rama por defecto y limpiar ramas
 - Estado: Lista (no bloquea la cola) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 👤 dueño
 - Fase: P0 Estabilizar
-- Rama: — (configuración en GitHub) · Depende de: merge de T-000 (para que exista `pr-title.yml` en `development`) · Spec/ADR: —
+- Rama: — (configuración en GitHub) · Depende de: T-031 y merge de T-000 (para que exista `pr-title.yml` en `development`) · Spec/ADR: —
 - Revisa: —
 
 ## Por qué
@@ -15,7 +15,9 @@ G-1/G-2: `development` no tiene protección verificable, hay merges sin PR en el
    - Name: `protect-development` · Enforcement status: **Active** · Target branches: **Include default branch**.
    - Tildar: **Restrict deletions** · **Require linear history** · **Require a pull request before merging** (Required approvals: **0** mientras seas el único humano; tildar "Require conversation resolution") · **Require status checks to pass** → "Require branches to be up to date" y agregar `conventional-title` (aparece después del primer PR con el workflow); cuando T-010 se mergee, agregar `server` y `client` · **Block force pushes**.
    - Bypass list: vacía (o solo vos, si querés poder arreglar emergencias).
-3. (Opcional) **Renombrar `development` → `main`:** Settings → General → Default branch → ✏️. Si lo hacés, pedile a una sesión 🧠 que actualice docs y scripts (`git grep -n development`).
+3. **Settings → Advanced Security:** habilitar **Dependabot alerts** (hoy deshabilitadas; T-010 solo agrega actualizaciones de versión).
+
+> El cambio de nombre a `main` se hace antes, en T-031, que también actualiza los comandos de esta tarea.
 
 ## Limpieza de ramas (terminal, desde la raíz del repo)
 Ver qué ramas remotas ya están mergeadas:
@@ -34,7 +36,6 @@ git branch -r --merged origin/development | grep -vE 'origin/(development|HEAD)'
 - [ ] Un `git push origin development` directo es rechazado
 - [ ] Un PR con título `arreglos varios` queda con el check `conventional-title` en rojo
 - [ ] `git ls-remote --heads origin` muestra solo `development` y las ramas de PR abiertos
-- [ ] Contestá en `docs/STATUS.md` → "Decisiones pendientes" lo de renombrar a `main` (o avisale a la próxima sesión 🧠)
 
 ## Resultado
 - Fecha: … · Notas: …
