@@ -12,13 +12,14 @@ export const DetailCardHead = ({image, title, country}) => {
         h-[60vh]
         overflow-hidden
         rounded-xl
+        bg-gray-200
         relative"
       >
-        <img
-          className=" w-full object-cover object-center"
+        {image && <img
+          className="h-full w-full object-cover object-center"
           src={image}
           alt="image"
-        />
+        />}
       </div>
     </>
   );

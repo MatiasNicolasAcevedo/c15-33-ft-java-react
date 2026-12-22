@@ -63,7 +63,7 @@ sequenceDiagram
 ```
 
 - Stateless (`SessionCreationPolicy.STATELESS`), CSRF deshabilitado. Públicos: `/v1/api/auth/*`, `/swagger-ui/**`, `/v3/api-docs/**`, GET de catálogo/imágenes, `/error` y `GET /actuator/health`.
-- Roles `USER`, `OWNER`, `ADMIN` (`Role.java`) como authorities **sin prefijo** `ROLE_`. `SecurityConfig` restringe listado y borrado de usuarios a ADMIN; el chequeo OWNER/dueño permanece en `PropertyServiceImp`.
+- Roles `USER`, `OWNER`, `ADMIN` (`Role.java`) como authorities **sin prefijo** `ROLE_`. `SecurityConfig` restringe listado y borrado de usuarios a ADMIN; el chequeo OWNER/dueño permanece en `PropertyServiceImp` e `ImageServiceImp`, y el de perfil propio en `UserServiceImp`.
 
 ## Modelo de datos
 
@@ -76,7 +76,7 @@ erDiagram
   USER { string id PK "uuid2" string username UK string password "BCrypt" string firstname string lastname string country string role string contact text description }
   PROPERTY { string id PK string title string category string subCategory string description double value boolean active int bathroom int bed int bedroom }
   LOCATION { string id PK string country string city }
-  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "⚠️ blob:http://127.0.0.1:5500/…" }
+  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "sin uso" }
 ```
 
 Sin migraciones: Hibernate crea/actualiza el esquema. No existe entidad de reservas.
@@ -88,18 +88,18 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | Endpoint | Pantalla (front) | Estado |
 |---|---|---|
 | `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN se asigna por base/seed. |
-| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token) |
-| `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token) |
-| `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token) |
+| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
+| `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
+| `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER |
 | `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | |
-| `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño |
+| `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
-| `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Requiere autenticación |
+| `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
-| `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. ⚠️ contrato de URLs pendiente (T-012) |
-| `POST/PUT/DELETE img…` | carga/edición de imágenes | Requiere autenticación |
+| `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
+| `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido |
 | — (reservas) | `cards/DetailCardReservation`, `user/TripsUser` | ⚠️ no existe (Backlog P2) |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
@@ -110,7 +110,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. Las URLs de imágenes siguen pendientes de T-012.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `imageIds`: cada imagen se pide en `GET /v1/api/img/{id}`.
 
 ## Arquitectura objetivo
 

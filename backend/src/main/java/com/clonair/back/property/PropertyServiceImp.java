@@ -19,6 +19,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
+import static com.clonair.back.security.utils.Utils.obtenerUsuarioActual;
 
 @Service
 @Data
@@ -33,7 +34,9 @@ public class PropertyServiceImp implements PropertyService {
     @Override
     public PropertyResponse getOne(String id) throws Exception {
        
+        // Una propiedad inactiva responde igual que una inexistente a quien no puede verla.
         Property property = propertyRepository.findById(id)
+                .filter(this::isVisible)
                 .orElseThrow(() -> new NotFoundException("Property not found"));
 
             return propertyToResponseMap(property);
@@ -45,6 +48,7 @@ public class PropertyServiceImp implements PropertyService {
          
         return propertyRepository.findAll()
                 .stream()
+                .filter(this::isVisible)
                 .map(this::propertyToResponseMap)
                 .toList();
                 
@@ -54,7 +58,7 @@ public class PropertyServiceImp implements PropertyService {
     public List<PropertyResponse> getByUser(String id) throws Exception {
         
         List<PropertyResponse> properties = propertyRepository.findByUser(userService.findById(id))
-            .stream().map((prop)->{return propertyToResponseMap(prop);}).toList();
+            .stream().filter(this::isVisible).map((prop)->{return propertyToResponseMap(prop);}).toList();
         return properties;
 
     }
@@ -138,6 +142,7 @@ public class PropertyServiceImp implements PropertyService {
     public List<PropertyResponse> filtered(String category) throws Exception {
         return propertyRepository.findByCategory(Category.valueOf(category))
                 .stream()
+                .filter(this::isVisible)
                 .map(this::propertyToResponseMap)
                 .toList();
     }
@@ -173,21 +178,34 @@ public class PropertyServiceImp implements PropertyService {
         }
     }
 
+    /** Las propiedades inactivas solo las ven su dueño y un ADMIN. */
+    private boolean isVisible(Property property) {
+        return property.isActive() || obtenerUsuarioActual()
+                .filter(user -> user.getRole() == Role.ADMIN
+                        || user.getId().equals(property.getUser().getId()))
+                .isPresent();
+    }
+
+    private String hostName(User owner) {
+        String firstname = owner.getFirstname();
+        return firstname == null || firstname.isBlank() ? "Anfitrión" : firstname;
+    }
+
     private PropertyResponse propertyToResponseMap(Property property) {
-        List<String> imageUrls = property.getImages().stream()
-                .map(Image::getUrl)
+        List<String> imageIds = property.getImages().stream()
+                .map(Image::getId)
                 .collect(Collectors.toList());
 
         return new PropertyResponse(
                 property.getId(),
                 property.getTitle(),
-                property.getUser().getUsername(),
+                hostName(property.getUser()),
                 property.getCategory(),
                 property.getSubCategory(),
                 property.getDescription(),
                 property.getValue(),
                 property.isActive(),
-                imageUrls, // Enviar solo las URLs de las imágenes
+                imageIds,
                 property.getLocation(),
                 property.getBathroom(),
                 property.getBed(),
