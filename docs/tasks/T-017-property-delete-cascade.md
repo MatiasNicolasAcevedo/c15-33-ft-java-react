@@ -1,7 +1,7 @@
 # T-017 · Evitar que borrar una propiedad elimine a su dueño
-- Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En curso · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-017-property-delete-cascade` · Depende de: T-010, T-031
+- Rama: `claude/project-thread-at6g2n` (asignada por la nube, en lugar de `fix/T-017-property-delete-cascade`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -31,7 +31,13 @@ Borrar una propiedad elimina la propiedad, su ubicación y sus imágenes; el usu
 - [ ] Repetido con `curl` sobre la app levantada: tras borrar una propiedad, login 200 y la otra propiedad en el catálogo
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Test que reproduce la falla: `PropertyLifecycleIntegrationTest`, en el primer commit. Sin el arreglo, 1 de 3 falla:
+  ```
+  delete_whenOwnerHasTwoProperties_keepsAccountAndOtherProperty:63
+  expected: 200 OK
+   but was: 401 UNAUTHORIZED
+  ```
+  La línea 63 es el login del dueño después de borrar una propiedad.
 
 ## Resultado
 - PR: #N · Qué cambió: … · Pendientes → …
