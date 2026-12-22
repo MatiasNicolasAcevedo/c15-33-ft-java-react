@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · PR #PRNUM.
+- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

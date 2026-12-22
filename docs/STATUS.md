@@ -4,7 +4,7 @@ _Actualizado: 2026-12-22 · T-031_
 
 ## Próximo paso exacto
 
-1. 🧠 [T-031](tasks/T-031-rename-default-branch.md): revisar y mergear el PR #PRNUM, que deja la CI y los documentos en `main`.
+1. 🧠 [T-031](tasks/T-031-rename-default-branch.md): revisar y mergear el [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17), que deja la CI y los documentos en `main`.
 2. 🧠 [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».

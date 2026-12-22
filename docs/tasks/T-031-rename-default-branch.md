@@ -36,4 +36,4 @@ Decisión del dueño (2026-12-22): la rama principal pasa a llamarse `main`. Se 
 - Pendiente: cambio de nombre, revisión independiente, merge y comprobar la CI sobre `main`.
 
 ## Resultado
-- PR: #PRNUM · Qué cambió: la rama principal es `main` en CI y documentos · Pendientes → criterios 2 y 3, que dependen del cambio de nombre y del merge
+- PR: [#17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) · Qué cambió: la rama principal es `main` en CI y documentos · Pendientes → criterios 2 y 3, que dependen del cambio de nombre y del merge
