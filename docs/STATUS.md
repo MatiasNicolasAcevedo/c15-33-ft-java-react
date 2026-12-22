@@ -1,12 +1,13 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-22 · T-017_
+_Actualizado: 2026-12-22 · T-018_
 
 ## Próximo paso exacto
 
 1. 🧠 [T-031](tasks/T-031-rename-default-branch.md): revisar y mergear el [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17), que deja la CI y los documentos en `main`.
 2. 🧠 [T-017](tasks/T-017-property-delete-cascade.md): revisar y mergear el [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18), después del #17.
-3. 🧠 [T-018](tasks/T-018-image-ownership.md): cualquier usuario pisa o borra imágenes ajenas.
+3. 🧠 [T-018](tasks/T-018-image-ownership.md): revisar y mergear el [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19), después del #18.
+4. 🧠 [T-012](tasks/T-012-image-contract.md): la home se rompe con una propiedad y las fotos no se ven.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -14,10 +15,10 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 121 tests del back (88,25 % de líneas, umbral 40 %) y 6 del front (1,65 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 146 tests del back (91,81 % de líneas, umbral 40 %) y 6 del front (1,65 %, umbral 1 %), lint y build |
 | CI en GitHub | ✅ | corre en cada PR y al mergear en `main`; Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | 🔴 | la home se rompe con una propiedad publicada (T-012) |
-| Seguridad y datos | 🔴 | T-018 (imágenes ajenas y datos sensibles); la pérdida de datos de T-017 se corrige en el PR #18 |
+| Seguridad y datos | 🔴 | hasta mergear los PR #18 (T-017, pérdida de datos) y #19 (T-018, imágenes ajenas y datos sensibles); después queda T-019 (mails y perfiles expuestos) |
 | Dependencias | 🟠 | npm: 31 avisos (4 críticos, 16 altos), 3 altos llegan al navegador; Spring Boot 3.2.0 |
 | Pruebas de punta a punta | no hay | T-013 |
 | Opción A del README | 🟡 | los tres contenedores levantan y el login demo funciona, agregando el certificado del proxy de la nube en una copia; sin ese agregado, la nube no puede construir las imágenes |
