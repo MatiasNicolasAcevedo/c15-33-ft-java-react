@@ -35,6 +35,7 @@ El dueño borra una propiedad desde «Propiedades», con confirmación, y la lis
 - `DeletePropertyDialog` confirma y muestra los errores; `PropertiesContainer` quita la propiedad de la lista solo si la API confirmó.
 - `deleteProperty` ahora lanza `ApiError`; `AdminPanel` ya lo captura (sus avisos quedan para T-026).
 - El `Dialog` de Material Tailwind necesita `aria-label`: su `aria-labelledby` apunta a un id que no existe.
+- La CI falló una vez en `Forms.test.jsx` (T-020): el diálogo tardó más de 1 s en cerrarse. Con ocho corridas simultáneas fallaban 4 de 16; con las esperas nuevas, ninguna. Las comprobaciones no cambiaron.
 - Pendiente: revisión independiente y merge, después de #26.
 
 ## Resultado
