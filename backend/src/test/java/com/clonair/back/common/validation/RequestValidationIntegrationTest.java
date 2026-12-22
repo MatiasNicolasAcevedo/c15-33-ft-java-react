@@ -267,17 +267,6 @@ class RequestValidationIntegrationTest {
                 new HttpEntity<>("sin boundary".getBytes(), headers), JsonNode.class));
     }
 
-    @Test
-    void createProperty_whenUploadExceedsTheTotalLimit_returns413() {
-        MultiValueMap<String, Object> form = propertyForm("Pesada " + UUID.randomUUID());
-        form.add("images", file(jpeg(50 * 1024 * 1024 + 1)));
-
-        ResponseEntity<JsonNode> response = create(form);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
-        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
-    }
-
     private void assertRejectedOnCreateAndUpdate(String field, String value) {
         HttpHeaders auth = authenticate(createOwner());
         String original = "Original " + UUID.randomUUID();

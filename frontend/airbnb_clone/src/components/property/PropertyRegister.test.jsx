@@ -64,11 +64,8 @@ describe('alta de propiedad', () => {
   it('envía solo la última selección de fotos', async () => {
     // jsdom no implementa createObjectURL.
     URL.createObjectURL = vi.fn()
-    let sent
-    server.use(http.post(`${API_URL}/property`, async ({ request }) => {
-      sent = (await request.text()).match(/filename="[^"]*"/g)
-      return new HttpResponse(null, { status: 201 })
-    }))
+    // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
     render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
     const user = userEvent.setup()
     const input = document.querySelector('input[name="images"]')
@@ -79,6 +76,7 @@ describe('alta de propiedad', () => {
     await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
 
     await screen.findByText('¡Propiedad Registrada!')
-    expect(sent).toEqual(['filename="c.jpg"'])
+    const sent = fetch.mock.calls.at(-1)[1].body.getAll('images')
+    expect(sent.map((file) => file.name)).toEqual(['c.jpg'])
   })
 })

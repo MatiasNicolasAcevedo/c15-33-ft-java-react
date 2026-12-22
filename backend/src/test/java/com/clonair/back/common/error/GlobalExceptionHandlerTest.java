@@ -12,6 +12,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -50,6 +52,9 @@ class GlobalExceptionHandlerTest {
                 Arguments.of(new ConflictException("Username already registered"), 409, "Username already registered"),
                 Arguments.of(new BadRequestException("Invalid role"), 400, "Invalid role"),
                 Arguments.of(new IllegalArgumentException("internal enum class"), 400, "Invalid request value"),
+                Arguments.of(new MultipartException("internal parser"), 400,
+                        "No se pudo leer la subida: está mal formada o tiene demasiados archivos"),
+                Arguments.of(new MaxUploadSizeExceededException(1), 413, "Maximum upload size exceeded"),
                 Arguments.of(new BadCredentialsException("secret username"), 401, ApiProblems.UNAUTHORIZED_DETAIL),
                 Arguments.of(new AccessDeniedException("internal rule"), 403, ApiProblems.FORBIDDEN_DETAIL),
                 Arguments.of(new Exception("jdbc password=private"), 500, ApiProblems.INTERNAL_DETAIL));
