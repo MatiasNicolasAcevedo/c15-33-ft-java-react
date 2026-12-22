@@ -201,7 +201,7 @@ class ErrorHandlingIntegrationTest {
         form.add("bed", "1");
         form.add("bedroom", "1");
         form.add("services", "WIFI");
-        form.add("images", new ByteArrayResource(new byte[]{1, 2, 3}) {
+        form.add("images", new ByteArrayResource(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3}) {
             @Override public String getFilename() { return "test.jpg"; }
         });
         return form;
