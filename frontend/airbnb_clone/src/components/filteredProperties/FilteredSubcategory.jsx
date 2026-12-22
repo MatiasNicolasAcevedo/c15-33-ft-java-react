@@ -101,7 +101,7 @@ const FilteredSubcategory = () => {
                                 to={`/property-detail/${propertie.id}`}
                                 state={{
                                 title: propertie.title,
-                                username: propertie.username,
+                                hostName: propertie.hostName,
                                 category: propertie.category,
                                 subCategory: propertie.subCategory,
                                 description: propertie.description,

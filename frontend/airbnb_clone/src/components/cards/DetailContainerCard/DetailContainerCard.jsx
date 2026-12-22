@@ -8,7 +8,7 @@ export const DetailContainerCard = () => {
   const id = useParams();
 
   let { state } = useLocation();
-  const { title, username, category, description, subCategory, value, active, images, location, bedroom, bed, bathroom } = state;
+  const { title, hostName, category, description, subCategory, value, active, images, location, bedroom, bed, bathroom } = state;
 
 
   let totalPrice = value;
@@ -37,7 +37,7 @@ export const DetailContainerCard = () => {
             "
           >
             <DetailCardInfo
-              userName={username}
+              hostName={hostName}
               bedroom={bedroom}
               bed={bed}
               bathroom={bathroom}

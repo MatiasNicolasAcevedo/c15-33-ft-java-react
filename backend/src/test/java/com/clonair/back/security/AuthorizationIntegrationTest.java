@@ -125,6 +125,7 @@ class AuthorizationIntegrationTest {
         User owner = createUser(Role.OWNER);
         Property property = new Property();
         property.setTitle("Public authorization test property");
+        property.setActive(true);
         property.setUser(owner);
         property.setImages(List.of());
         property = propertyRepository.save(property);

@@ -7,7 +7,7 @@ import java.util.List;
 public record PropertyResponse(
         String id,
         String title,
-        String username,
+        String hostName, // Nombre visible del anfitrión; el username es su mail y no se publica.
         Category category,
         SubCategory subCategory,
         String description,
