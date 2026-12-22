@@ -158,7 +158,8 @@ export const PropertyRegister = () => {
     
         setPropertyData((prevData) => ({
           ...prevData,
-          images: [...prevData.images, ...imageArray],
+          // Reemplaza la selección anterior: el selector de archivos muestra solo la última.
+          images: imageArray,
         }));
     };
 

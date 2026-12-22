@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
@@ -81,6 +82,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 ((ServletWebRequest) request).getRequest().getRequestURI());
         problem.setProperty("errors", errors);
         return ResponseEntity.badRequest().headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
+
+    /**
+     * Subida mal formada o con más partes de las que admite Tomcat, que corta antes de la validación.
+     * Si lo que se pasa es el peso, MaxUploadSizeExceededException conserva su 413.
+     */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ProblemDetail> invalidMultipart(MultipartException exception, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "No se pudo leer la subida: está mal formada o tiene demasiados archivos", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)

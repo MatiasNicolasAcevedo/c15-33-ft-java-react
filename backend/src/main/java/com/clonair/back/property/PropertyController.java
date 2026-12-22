@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +17,12 @@ import org.springframework.web.bind.annotation.*;
 public class PropertyController {
 
     private final PropertyService propertyService;
+
+    /** Los datos entran solo por el constructor del record: sin esto, un nombre como "services[0]" da 500. */
+    @InitBinder
+    void bindOnlyDeclaredFields(WebDataBinder binder) {
+        binder.setDeclarativeBinding(true);
+    }
 
     @GetMapping("{id}")
     public ResponseEntity<PropertyResponse> getOne(@PathVariable String id) throws Exception{

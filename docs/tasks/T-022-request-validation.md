@@ -36,6 +36,7 @@ La API rechaza con 400 y el campo indicado los datos que el formulario ya consid
 - Los textos que no entraban en la columna daban 500. La descripción guarda 255 caracteres, aunque el formulario permitía 500: se alineó el formulario, porque ampliar la columna cambia el esquema.
 - Máximos elegidos acá, porque la tarea no los fijaba: precio 1.000.000; 10 fotos de 10 MB.
 - El login no aplica las reglas de la contraseña: dejaría afuera cuentas anteriores.
+- De la revisión: `services[0]` y una subida mal formada daban 500, y cada selección de fotos se sumaba a la anterior sin poder quitarlas. Corregidos, con tests que fallaban antes.
 - Probado también sobre Spring Boot 3.2.12 (T-025).
 - Pendiente: revisión independiente y merge, después de #23, #24, #25 y el de T-021.
 
