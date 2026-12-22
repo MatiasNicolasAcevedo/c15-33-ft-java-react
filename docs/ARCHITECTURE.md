@@ -76,7 +76,7 @@ erDiagram
   USER { string id PK "uuid2" string username UK string password "BCrypt" string firstname string lastname string country string role string contact text description }
   PROPERTY { string id PK string title string category string subCategory string description double value boolean active int bathroom int bed int bedroom }
   LOCATION { string id PK string country string city }
-  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "⚠️ blob:http://127.0.0.1:5500/…" }
+  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "sin uso" }
 ```
 
 Sin migraciones: Hibernate crea/actualiza el esquema. No existe entidad de reservas.
@@ -98,7 +98,7 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
-| `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. ⚠️ contrato de URLs pendiente (T-012) |
+| `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido |
 | — (reservas) | `cards/DetailCardReservation`, `user/TripsUser` | ⚠️ no existe (Backlog P2) |
 
@@ -110,7 +110,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. `updateUserData` invalida el token ante 401; 403 conserva la sesión y representa falta de permiso. Las URLs de imágenes siguen pendientes de T-012.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. `updateUserData` invalida el token ante 401; 403 conserva la sesión y representa falta de permiso. `PropertyResponse` devuelve `imageIds`: cada imagen se pide en `GET /v1/api/img/{id}`.
 
 ## Arquitectura objetivo
 
