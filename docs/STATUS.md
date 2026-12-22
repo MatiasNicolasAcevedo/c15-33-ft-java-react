@@ -5,7 +5,7 @@ _Actualizado: 2026-12-22 · auditoría de cierre_
 ## Próximo paso exacto
 
 1. 👤 Mergear [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) (T-010, CI) cuando su segunda revisión quede aprobada.
-2. 👤 Mergear el PR de la auditoría de cierre, apilado sobre #15.
+2. 👤 Mergear [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16) (auditoría de cierre), apilado sobre #15, con su revisión aprobada.
 3. 🧠 Empezar [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».

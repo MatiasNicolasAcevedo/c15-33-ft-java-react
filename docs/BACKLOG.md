@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-010](tasks/T-010-ci-workflow.md) · CI automático y Dependabot · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) · corregido (`a8fc6dc`), espera segunda revisión y merge.
-- Auditoría de cierre y plan · PR apilado sobre #15: **se mergea después de #15**.
+- Auditoría de cierre y plan · [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16), apilado sobre #15: **se mergea después de #15**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
