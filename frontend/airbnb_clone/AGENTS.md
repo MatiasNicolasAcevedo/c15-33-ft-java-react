@@ -13,6 +13,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Componentes funcionales `.jsx` con `export const Nombre = (...) => {}`; una carpeta por componente (`components/cards/DetailCardHead/DetailCardHead.jsx` + `index.js` que re-exporta).
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`).
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo (excepción histórica: `components/Test.jsx`).
+- Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
 - Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
 - Indentación mayormente 2 espacios (hay archivos con 4: respetá el del archivo que tocás).
@@ -21,6 +22,6 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 
 ## Cuidado
 
-- Archivos largos (leé por rangos): `components/forms/Forms.jsx` (443), `components/admin/AdminPanel.jsx` (390), `components/owner/PropertiesContainer/PropertiesContainer.jsx` (377), `components/property/PropertyRegister.jsx` (344), `services/apiRequests.jsx` (335).
+- Archivos largos (leé por rangos): `components/forms/Forms.jsx` (494), `components/admin/AdminPanel.jsx` (392), `components/property/PropertyRegister.jsx` (344), `services/apiRequests.jsx` (311).
 - No abras `package-lock.json` ni `dist/`.
 - T-004 alineó las rutas con `/v1/api` y la base configurable. Imágenes (T-012): la API devuelve `imageIds`, puede venir vacío, y la URL es `${API_URL}/img/${id}`.

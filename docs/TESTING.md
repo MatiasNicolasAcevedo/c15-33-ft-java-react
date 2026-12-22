@@ -56,6 +56,8 @@ T-019 agrega [DataExposureIntegrationTest](../backend/src/test/java/com/clonair/
 
 T-020 agrega en el front `Forms.test.jsx`, `PropertyRegister.test.jsx` y `authContext.test.jsx` (errores de formularios y sesión), con los datos comunes en `src/test/session.js`. El setup simula `element.animate`, que jsdom no implementa y los botones de Material Tailwind usan al hacer clic.
 
+T-021 agrega `PropertiesContainer.test.jsx`, `PersonalInfoForm.test.jsx` y `AdminPanel.test.jsx`, y amplía `DetailContainerCard.test.jsx` con el detalle abierto por enlace. Los handlers comunes responden también `GET /property/{id}`.
+
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 
 Mientras una referencia no exista, la tarea que la necesita está bloqueada por la tarea de infra.
