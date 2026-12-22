@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { CardContainer } from './CardContainer'
 import FilteredFilters from '../../filteredProperties/FilteredFilters'
 import FilteredSearch from '../../filteredProperties/FilteredSearch'
@@ -99,6 +99,9 @@ describe('Estados de la home', () => {
 
   it('vuelve a pedir el catálogo al tocar Reintentar', async () => {
     const user = userEvent.setup()
+    // jsdom no implementa animate, que usa el efecto de onda del Button.
+    Element.prototype.animate = () => ({})
+    onTestFinished(() => { delete Element.prototype.animate })
     // Falla una sola vez; después responde el handler por defecto con una propiedad.
     server.use(http.get(`${API_URL}/property`, () => new HttpResponse(null, { status: 500 }), { once: true }))
     renderHome()
