@@ -5,6 +5,7 @@
 ## En revisión
 
 - [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
+- [T-023](tasks/T-023-npm-safe-updates.md) · Dependencias del front sin cambios mayores · [PR #24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24), apilado sobre #17: **se mergea después de #23**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -26,7 +27,6 @@
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
-| [T-023](tasks/T-023-npm-safe-updates.md) | Dependencias del front sin cambios mayores | T-010, T-031 |
 | [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010, T-031 |
 | [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |
 
@@ -59,6 +59,9 @@ Ninguna.
 - Default `8080` para `APP_PORT` (X-2).
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
+
+**De T-023**
+- Vite 5 tiene un aviso crítico: ejecución de código si el servidor de desarrollo se expone a la red. Se corrige desde 6.4.6 (cambio mayor). `npm run dev` y `dev.sh` escuchan solo en `localhost`: no usar `--host` hasta actualizar. Resolverlo junto con T-024: Vitest 5 ya pide Vite 6.4 o posterior.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
