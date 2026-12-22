@@ -91,15 +91,15 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
 | `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
-| `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER |
-| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | |
+| `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER. Reglas en `PropertyRequest` |
+| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | Mismas reglas que el alta |
 | `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
-| `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido |
+| `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
 | — (reservas) | `cards/DetailCardReservation`, `user/TripsUser` | ⚠️ no existe (Backlog P2) |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
@@ -107,6 +107,8 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 ## Errores y health
 
 `GlobalExceptionHandler` extiende `ResponseEntityExceptionHandler` para conservar los códigos MVC (JSON inválido 400, método 405, media type 415) y mapear excepciones de dominio a 400/403/404/409. Seguridad usa `SecurityProblemHandler` tanto en `AuthenticationEntryPoint`/`AccessDeniedHandler` como en el filtro JWT. Credenciales malas y usuario desconocido devuelven el mismo 401 y challenge `WWW-Authenticate: Bearer`. Un Bearer inválido produce 401 también en rutas públicas; no se cambia su acceso anónimo.
+
+La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest` y `PropertyRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413.
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 

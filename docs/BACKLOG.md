@@ -11,6 +11,7 @@
 - [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21), apilado sobre #20: **se mergea después de #20**.
 - [T-011](tasks/T-011-home-error-state.md) · La home cae si la API falla · [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), apilado sobre #21: **se mergea después de #21**.
 - [T-020](tasks/T-020-form-feedback-session.md) · Éxitos falsos, login sin mensaje y sesión que se pierde · [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23), apilado sobre #22: **se mergea después de #22**.
+- [T-022](tasks/T-022-request-validation.md) · La API acepta datos vacíos o negativos · [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27), apilado sobre #23: **se mergea después de #23, #24, #25 y el de T-021**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -28,7 +29,6 @@
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
 | [T-023](tasks/T-023-npm-safe-updates.md) | Dependencias del front sin cambios mayores | T-010, T-031 |
 | [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010, T-031 |
-| [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |
 
 **Punto sano para frenar:** ningún cambio entra sin tests en verde y las dependencias quedan en su último parche.
 
@@ -72,6 +72,10 @@ Ninguna.
 - Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
 - Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
 
+**De T-022**
+- Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
+- Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -86,7 +90,7 @@ Ninguna.
 - 🤖 Reactivar `PUT /v1/api/user/{id}` (edición de perfil) tras T-003/T-008
 - 🧠 DTOs en todas las respuestas (`Image`, `Location`) (A-1)
 - 🧠 Permisos con `@AuthenticationPrincipal` en lugar de validar el JWT a mano (A-4)
-- 🧠 Paginación + `@EntityGraph` (A-8) · 🧠 Imágenes fuera de la DB y validación de tipo/tamaño (A-9, S-9)
+- 🧠 Paginación + `@EntityGraph` (A-8) · 🧠 Imágenes fuera de la DB (A-9)
 - 🧠 Cliente HTTP único (F-4)
 - 🧠 Token en cookie `HttpOnly` (S-8, ADR) · 🧠 Panel admin con permisos reales
 
