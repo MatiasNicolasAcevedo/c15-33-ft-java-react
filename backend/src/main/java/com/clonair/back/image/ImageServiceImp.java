@@ -1,18 +1,24 @@
 
 package com.clonair.back.image;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.clonair.back.common.error.ForbiddenException;
+import com.clonair.back.common.error.NotFoundException;
 import com.clonair.back.property.Property;
+import com.clonair.back.user.Role;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
 
 @Service
 @Data
@@ -24,18 +30,13 @@ public class ImageServiceImp implements ImageService{
     /**
      * Recupera un obj imagen por el nombre
      *@param -id de la imagen
-     *@return el obj imagen o null si no existe
+     *@return el obj imagen; si no existe, NotFoundException
      */
     @Override
     @Transactional(readOnly = true)
     public Image getOne(String id) throws Exception{
-        if(id != null){
-            Optional<Image> img = imageRepository.findById(id);
-            if(img.isPresent()){
-               return img.get();
-            }
-        }
-        return null;
+        return imageRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Image not found"));
     }
     
     /**
@@ -48,9 +49,7 @@ public class ImageServiceImp implements ImageService{
     public Image saveOne(MultipartFile input) throws Exception {
         if (input != null) {
             Image img = new Image();
-            img.setMime(input.getContentType());
-            img.setName(input.getOriginalFilename());
-            img.setContent(input.getBytes());
+            applyFile(img, input);
 
             // Guardar la imagen en la base de datos
             Image savedImage = imageRepository.save(img);
@@ -75,11 +74,10 @@ public class ImageServiceImp implements ImageService{
         if (input != null) {
             List<Image> images = new ArrayList<>();
             for (MultipartFile imageElem : input) {
-                if(!imageElem.getContentType().contains("octet-stream")){
+                // Un selector de archivos sin elegir nada manda una parte vacía.
+                if(!imageElem.isEmpty()){
                     Image img = new Image();
-                    img.setMime(imageElem.getContentType());
-                    img.setName(imageElem.getOriginalFilename());
-                    img.setContent(imageElem.getBytes());
+                    applyFile(img, imageElem);
 
                     Image savedImage = imageRepository.save(img);
 
@@ -105,21 +103,12 @@ public class ImageServiceImp implements ImageService{
     @Transactional
     public Image updateOne(MultipartFile input, String id) throws Exception {
         if (input != null) {
-            try {
-                Image img = new Image();
-                if (id != null) {
-                    Optional<Image> respuesta = imageRepository.findById(id);
-                    if (respuesta.isPresent()) {
-                        img = respuesta.get();
-                    }
-                }
-                img.setMime(input.getContentType());
-                img.setName(input.getOriginalFilename());
-                img.setContent(input.getBytes());
-                return imageRepository.save(img);
-            } catch (Exception e) {
-                System.out.println(e.getMessage());
+            Image img = new Image();
+            if (id != null) {
+                img = imageRepository.findById(id).orElse(img);
             }
+            applyFile(img, input);
+            return imageRepository.save(img);
         }
         return null;
     }
@@ -159,10 +148,49 @@ public class ImageServiceImp implements ImageService{
     }
 
     @Override
+    @Transactional
+    public void replaceOwned(MultipartFile input, String id) throws Exception {
+        Image image = findOwned(id);
+        applyFile(image, input);
+        imageRepository.save(image);
+    }
+
+    @Override
+    @Transactional
+    public void deleteOwned(String id) throws Exception {
+        imageRepository.delete(findOwned(id));
+    }
+
+    // Una imagen sin propiedad no tiene dueño: nadie puede modificarla por la API.
+    private Image findOwned(String id) throws Exception {
+        UserDetails current = obtenerUserDetails();
+        boolean isOwnerRole = current.getAuthorities().stream()
+                .anyMatch(authority -> Role.OWNER.name().equals(authority.getAuthority()));
+        if (!isOwnerRole) {
+            throw new ForbiddenException("El usuario no es un OWNER");
+        }
+        Image image = getOne(id);
+        Property property = image.getProperty();
+        if (property == null || property.getUser() == null
+                || !property.getUser().getUsername().equals(current.getUsername())) {
+            throw new ForbiddenException("No tiene permiso para modificar esta imagen");
+        }
+        return image;
+    }
+
+    // Único lugar que copia un archivo subido: el tipo sale del contenido, no de lo que declara el cliente.
+    private void applyFile(Image image, MultipartFile input) throws IOException {
+        byte[] content = input.getBytes();
+        image.setMime(ImageFormat.detect(content).getMime());
+        image.setName(input.getOriginalFilename());
+        image.setContent(content);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public String getUrl(String id) {
         Image image = imageRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Image not found with ID: " + id));
+                .orElseThrow(() -> new NotFoundException("Image not found"));
 
         String base64EncodedImage = Base64.getEncoder().encodeToString(image.getContent());
         return "data:image/jpeg;base64," + base64EncodedImage;

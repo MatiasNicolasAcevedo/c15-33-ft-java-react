@@ -29,6 +29,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -114,7 +115,10 @@ class ImageOwnershipIntegrationTest {
         HttpHeaders auth = login(createUser(role));
         Integer before = count("image");
 
-        for (String path : new String[]{IMAGES, IMAGES + "/multi"}) {
+        // "/multi" coincide con "/{id}", que solo admite GET, PUT y DELETE.
+        Map<String, HttpStatus> expected = Map.of(
+                IMAGES, HttpStatus.NOT_FOUND, IMAGES + "/multi", HttpStatus.METHOD_NOT_ALLOWED);
+        expected.forEach((path, status) -> {
             MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
             form.add("file", filePart(JPEG, "suelta.jpg", "image/jpeg"));
             form.add("files", filePart(JPEG, "suelta.jpg", "image/jpeg"));
@@ -122,8 +126,8 @@ class ImageOwnershipIntegrationTest {
             ResponseEntity<String> response = restTemplate.exchange(
                     path, HttpMethod.POST, multipart(auth, form), String.class);
 
-            assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
-        }
+            assertThat(response.getStatusCode()).as(path).isEqualTo(status);
+        });
         assertThat(count("image")).isEqualTo(before);
     }
 
