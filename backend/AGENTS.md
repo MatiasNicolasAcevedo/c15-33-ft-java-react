@@ -14,6 +14,7 @@ Solo lo específico del back. Lo general está en el [AGENTS.md raíz](../AGENTS
 - Controller (`@RestController`, `@RequestMapping("v1/api/<recurso>")`, `@RequiredArgsConstructor`) → interfaz `XService` → `XServiceImp` (`@Service`) → `XRepository extends JpaRepository<X, String>`.
 - IDs `String` UUID (`@GenericGenerator(strategy = "uuid2")`). Enums como `@Enumerated(EnumType.STRING)`.
 - DTOs de salida y entrada como `record` (`PropertyResponse`, `UserResponse`, `PropertyRequest`); los de auth son clases Lombok `@Data @Builder`.
+- Validación: anotaciones en el DTO de entrada y `@Valid` en el controller; las reglas propias van en `common/validation`. Referencia: `property/PropertyRequest.java`.
 - Indentación 4 espacios (tabs solo en `pom.xml` y archivos generados por Initializr). Comentarios en español.
 - Referencias: controller `property/PropertyController.java` · servicio `property/PropertyServiceImp.java` · tests: ver `docs/TESTING.md` §3.
 

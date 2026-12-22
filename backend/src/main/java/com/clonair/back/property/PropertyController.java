@@ -1,6 +1,7 @@
 
 package com.clonair.back.property;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -8,7 +9,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,57 +36,18 @@ public class PropertyController {
     @ResponseStatus(HttpStatus.CREATED)
     public void register(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token,
-            @RequestParam("title") String title,
-            @RequestParam("category") String category,
-            @RequestParam("subCategory") String subCategory,
-            @RequestParam("description") String description,
-            @RequestParam("value") double value,
-            @RequestParam("active") boolean active,
-            @RequestParam("images") List<MultipartFile> images,
-            @RequestParam("country") String country,
-            @RequestParam("city") String city,
-            @RequestParam("bathroom") int bathroom,
-            @RequestParam("bed") int bed,
-            @RequestParam("bedroom") int bedroom,
-            @RequestParam("services") List<String> services
+            @Valid @ModelAttribute PropertyRequest request
     ) throws Exception {
-        // Conversión de tipos de datos
-        double parsedValue = Double.parseDouble(String.valueOf(value));
-        boolean parsedActive = Boolean.parseBoolean(String.valueOf(active));
-        int parsedBathroom = Integer.parseInt(String.valueOf(bathroom));
-        int parsedBed = Integer.parseInt(String.valueOf(bed));
-        int parsedBedroom = Integer.parseInt(String.valueOf(bedroom));
-
-        // Ajuste de categoría y subcategoría a mayúsculas para coincidir con los enums
-        Category enumCategory = Category.valueOf(category.toUpperCase());
-        SubCategory enumSubCategory = SubCategory.valueOf(subCategory.toUpperCase());
-
-        // Proceso de guardado
-        PropertyRequest propertyRequest = new PropertyRequest(title, enumCategory.name(), enumSubCategory.name(), description, parsedValue, parsedActive, images, country, city, parsedBathroom, parsedBed, parsedBedroom, services);
-        System.out.println(propertyRequest.toString());
-        propertyService.save(token, propertyRequest);
+        propertyService.save(token, request);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public void update(
             @PathVariable String id,
             @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token,
-            @RequestParam("title") String title,
-            @RequestParam("category") String category,
-            @RequestParam("subCategory") String subCategory,
-            @RequestParam("description") String description,
-            @RequestParam("value") double value,
-            @RequestParam("active") boolean active,
-            @RequestParam("images") List<MultipartFile> images,
-            @RequestParam("country") String country,
-            @RequestParam("city") String city,
-            @RequestParam("bathroom") int bathroom,
-            @RequestParam("bed") int bed,
-            @RequestParam("bedroom") int bedroom,
-            @RequestParam("services") List<String> services
+            @Valid @ModelAttribute PropertyRequest request
     ) throws Exception {
-        PropertyRequest propertyRequest = new PropertyRequest(title, category, subCategory, description, value, active, images, country, city, bathroom, bed, bedroom, services);
-        propertyService.update(id, token, propertyRequest);
+        propertyService.update(id, token, request);
     }
 
     @DeleteMapping("/{id}")

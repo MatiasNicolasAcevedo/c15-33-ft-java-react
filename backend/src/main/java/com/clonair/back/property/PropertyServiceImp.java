@@ -7,6 +7,7 @@ import com.clonair.back.image.Image;
 import com.clonair.back.image.ImageService;
 import com.clonair.back.location.Location;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.Role;
@@ -223,7 +224,7 @@ public class PropertyServiceImp implements PropertyService {
 
         // Configurar los datos en la entidad Property
         property.setTitle(request.title());
-        property.setCategory(Category.valueOf(request.category()));
+        property.setCategory(Category.valueOf(request.category().toUpperCase(Locale.ROOT)));
         property.setDescription(request.description());
         property.setValue(request.value());
         property.setLocation(location); // Asignar la nueva instancia de Location a la Property
@@ -238,7 +239,7 @@ public class PropertyServiceImp implements PropertyService {
 
         // Manejar subCategory y active (si son nulos, no establecerlos)
         if (request.subCategory() != null) {
-            property.setSubCategory(SubCategory.valueOf(request.subCategory()));
+            property.setSubCategory(SubCategory.valueOf(request.subCategory().toUpperCase(Locale.ROOT)));
         }
         if (request.active() != null) {
             property.setActive(request.active());
@@ -254,7 +255,7 @@ public class PropertyServiceImp implements PropertyService {
 
     private ServiceType getServiceFromString(String serviceString) {
         try {
-            return ServiceType.valueOf(serviceString.toUpperCase());
+            return ServiceType.valueOf(serviceString.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid service: " + serviceString);
         }
@@ -271,7 +272,7 @@ public class PropertyServiceImp implements PropertyService {
 
         // Configurar los datos en la entidad Property
         existingProperty.setTitle(request.title());
-        existingProperty.setCategory(Category.valueOf(request.category()));
+        existingProperty.setCategory(Category.valueOf(request.category().toUpperCase(Locale.ROOT)));
         existingProperty.setDescription(request.description());
         existingProperty.setValue(request.value());
         existingProperty.setLocation(location); // Asignar la nueva instancia de Location a la Property
@@ -285,7 +286,7 @@ public class PropertyServiceImp implements PropertyService {
 
         // Manejar subCategory y active (si son nulos, no establecerlos)
         if (request.subCategory() != null) {
-            existingProperty.setSubCategory(SubCategory.valueOf(request.subCategory()));
+            existingProperty.setSubCategory(SubCategory.valueOf(request.subCategory().toUpperCase(Locale.ROOT)));
         }
         if (request.active() != null) {
             existingProperty.setActive(request.active());

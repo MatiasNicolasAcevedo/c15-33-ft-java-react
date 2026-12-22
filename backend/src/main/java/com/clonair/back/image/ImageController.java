@@ -1,6 +1,7 @@
 
 package com.clonair.back.image;
 
+import com.clonair.back.common.validation.UploadedImages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -40,7 +41,7 @@ public class ImageController {
     // No hay alta de imágenes sueltas: se cargan con su propiedad, que es la que tiene dueño.
 
     @PutMapping("/{id}")
-    public ResponseEntity<Void> updateImage(@PathVariable String id, @RequestParam("file") MultipartFile file) throws Exception {
+    public ResponseEntity<Void> updateImage(@PathVariable String id, @RequestParam("file") @UploadedImages(message = "debe ser una foto de hasta 10 MB") MultipartFile file) throws Exception {
         imageService.replaceOwned(file, id);
         return ResponseEntity.noContent().build();
     }
