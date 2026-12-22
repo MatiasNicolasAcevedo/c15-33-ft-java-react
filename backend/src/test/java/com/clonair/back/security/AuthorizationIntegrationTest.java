@@ -12,6 +12,7 @@ import com.clonair.back.security.request.RegisterRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -45,6 +46,12 @@ class AuthorizationIntegrationTest {
     @Autowired private ImageRepository imageRepository;
     @Autowired private JwtService jwtService;
     @Autowired private PasswordEncoder passwordEncoder;
+
+    @BeforeEach
+    void configureHttpClient() {
+        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
+        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    }
 
     @ParameterizedTest
     @NullSource
