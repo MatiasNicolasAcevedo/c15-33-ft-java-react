@@ -172,7 +172,7 @@ npm run dev
 ./scripts/verify.sh
 ```
 
-**Resultado esperado:** `server: ✅ build ✅ tests (118) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
+**Resultado esperado:** `server: ✅ build ✅ tests (121) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
 
 **8. Apagar y limpiar:** `Ctrl+C` en las terminales del back y del front, y desde la raíz:
 

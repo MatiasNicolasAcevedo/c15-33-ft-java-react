@@ -48,6 +48,8 @@ T-008 agrega `ErrorHandlingIntegrationTest` (HTTP real: errores, JWT inválidos,
 
 T-003 agrega [AuthorizationIntegrationTest](../backend/src/test/java/com/clonair/back/security/AuthorizationIntegrationTest.java) para roles, catálogo público y CORS, y [CorsConfigTest](../backend/src/test/java/com/clonair/back/security/config/CorsConfigTest.java) para denegar configuración vacía y comodines. Sus preflight usan `JdkClientHttpRequestFactory`: `HttpURLConnection` descarta el encabezado `Origin`, lo que impediría probar CORS real.
 
+T-017 agrega [PropertyLifecycleIntegrationTest](../backend/src/test/java/com/clonair/back/property/PropertyLifecycleIntegrationTest.java): alta, edición y borrado por HTTP, comprobando en la base qué filas se borran y cuáles quedan.
+
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 
 Mientras una referencia no exista, la tarea que la necesita está bloqueada por la tarea de infra.
@@ -106,7 +108,7 @@ Medir la base, fijar el umbral en ese valor redondeado hacia abajo y **no bajarl
 
 | Parte | Base | Umbral inicial | Meta |
 |---|---|---|---|
-| Back (línea) | 82,54 % (520/630, T-008; base T-007: 76,20 %) | **40 %** (JaCoCo en `verify`) | ≥ 70–80 % en servicios/dominio |
+| Back (línea) | 88,25 % (556/630, T-017; T-008: 82,54 %; base T-007: 76,20 %) | **40 %** (JaCoCo en `verify`) | ≥ 70–80 % en servicios/dominio |
 | Front (línea) | **1,65 % (54/3254, T-009)** | **1 %** (v8 en `npm run test:coverage`) | ≥ 70 % en lógica (services, hooks) |
 
 Medir y comprobar la cobertura del back (desde `backend/`):

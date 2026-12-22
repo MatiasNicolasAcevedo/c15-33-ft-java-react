@@ -1,5 +1,5 @@
 # T-017 · Evitar que borrar una propiedad elimine a su dueño
-- Estado: En curso · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-at6g2n` (asignada por la nube, en lugar de `fix/T-017-property-delete-cascade`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -26,9 +26,9 @@ Borrar una propiedad elimina la propiedad, su ubicación y sus imágenes; el usu
 - Alta y edición de propiedad siguen devolviendo 201 y 200.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] El primer commit contiene el test fallando (salida anotada en Notas)
-- [ ] Repetido con `curl` sobre la app levantada: tras borrar una propiedad, login 200 y la otra propiedad en el catálogo
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 121 tests del back y 6 del front en verde; back 88,25 % de líneas (556/630), antes 82,54 %
+- [x] El primer commit contiene el test fallando (salida anotada en Notas). Evidencia: `e88f999`
+- [x] Repetido con `curl` sobre la app levantada: tras borrar una propiedad, login 200 y la otra propiedad en el catálogo. Evidencia: `dev.sh`, dos altas 201, borrado 204, login 200 y solo la otra en `GET property`
 
 ## Notas de implementación
 - Test que reproduce la falla: `PropertyLifecycleIntegrationTest`, en el primer commit. Sin el arreglo, 1 de 3 falla:
@@ -39,5 +39,10 @@ Borrar una propiedad elimina la propiedad, su ubicación y sus imágenes; el usu
   ```
   La línea 63 es el login del dueño después de borrar una propiedad.
 
+- Arreglo: `Property.user` queda sin cascada. `User.properties` la conserva, así que borrar un usuario sigue borrando sus propiedades.
+- `AuthorizationIntegrationTest` creaba al dueño a través de la cascada; ahora lo guarda antes, con las mismas comprobaciones.
+- Apilado sobre el PR #17 (T-031): se mergea después, con la base en `main`.
+- Pendiente: revisión independiente y merge.
+
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18) · Qué cambió: borrar una propiedad ya no toca la cuenta del dueño ni sus otras propiedades · Pendientes → ninguno
