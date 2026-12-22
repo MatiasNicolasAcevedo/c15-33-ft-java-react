@@ -91,6 +91,39 @@ describe('sesión al abrir la app', () => {
     expect(screen.getByText('Bienvenido: Ana')).toBeInTheDocument()
   })
 
+  it('ignora el perfil de la sesión anterior si llega después de iniciar otra', async () => {
+    const eva = { ...ana, id: 'user-test-2', username: 'eva@example.test', firstname: 'Eva' }
+    const anaToken = tokenFor(ana.username)
+    const evaToken = tokenFor(eva.username)
+    let answerOld
+    let oldAnswered = false
+    localStorage.setItem('token', anaToken)
+    server.use(
+      http.post(`${API_URL}/auth/login`, () => HttpResponse.json({ token: evaToken })),
+      http.get(`${API_URL}/user/username/:username`, async ({ params }) => {
+        if (params.username === eva.username) return HttpResponse.json(eva)
+        await new Promise((resolve) => { answerOld = resolve })
+        oldAnswered = true
+        return HttpResponse.json(ana)
+      }),
+    )
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(loginButton())
+    await screen.findByRole('dialog')
+    await user.type(document.querySelector('input[name="username"]'), eva.username)
+    await user.type(document.querySelector('input[name="password"]'), 'Clave1234')
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    await screen.findByText('Bienvenido: Eva')
+    answerOld()
+    await waitFor(() => expect(oldAnswered).toBe(true))
+    await new Promise((resolve) => { setTimeout(resolve, 50) })
+
+    expect(screen.getByText('Bienvenido: Eva')).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBe(evaToken)
+  })
+
   it('muestra «Cuenta» al recargarla con la sesión iniciada', async () => {
     const token = tokenFor(ana.username)
     localStorage.setItem('token', token)
