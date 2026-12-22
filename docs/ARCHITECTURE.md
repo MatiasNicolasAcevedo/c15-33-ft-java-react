@@ -110,7 +110,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. `updateUserData` invalida el token ante 401; 403 conserva la sesión y representa falta de permiso. Las URLs de imágenes siguen pendientes de T-012.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. Las URLs de imágenes siguen pendientes de T-012.
 
 ## Arquitectura objetivo
 

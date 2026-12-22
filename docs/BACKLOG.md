@@ -5,6 +5,7 @@
 ## En revisión
 
 - [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
+- [T-020](tasks/T-020-form-feedback-session.md) · Éxitos falsos, login sin mensaje y sesión que se pierde · [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23), apilado sobre #17: **se mergea después de #17**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -15,7 +16,6 @@
 | [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
 | [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
 | [T-019](tasks/T-019-public-data-exposure.md) | Mails y perfiles expuestos; propiedades inactivas visibles | T-010, T-031 |
-| [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
 
