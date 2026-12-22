@@ -1,6 +1,6 @@
 import { API_URL } from "../../../services/config";
 
-export const HostCardItem = ({title, location, value, images}) => {
+export const HostCardItem = ({title, location, value, imageIds}) => {
   return (
     <div
       className="col-span-1 cursor-pointer group"
@@ -13,10 +13,11 @@ export const HostCardItem = ({title, location, value, images}) => {
             relative 
             overflow-hidden 
             rounded-xl
+            bg-gray-200
           "
         >
-          <img
-            src={`${API_URL}/img/${images[0]}`}
+          {imageIds.length > 0 && <img
+            src={`${API_URL}/img/${imageIds[0]}`}
             alt="image 2"
             className="
               object-cover 
@@ -24,7 +25,7 @@ export const HostCardItem = ({title, location, value, images}) => {
               w-full 
               group-hover:scale-110 
               transition"
-          />
+          />}
           
           <div className="
             absolute

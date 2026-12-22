@@ -107,7 +107,7 @@ const FilteredSubcategory = () => {
                                 description: propertie.description,
                                 value: propertie.value,
                                 active: propertie.active,
-                                images: propertie.images,
+                                imageIds: propertie.imageIds,
                                 location: propertie.location,
                                 bathroom: propertie.bathroom,
                                 bed: propertie.bed,
@@ -117,7 +117,7 @@ const FilteredSubcategory = () => {
                             description={propertie.description}
                             location={propertie.location}                        
                             value={propertie.value}
-                            images={propertie.images}/>
+                            imageIds={propertie.imageIds}/>
                         </Link>
                     )
                     )

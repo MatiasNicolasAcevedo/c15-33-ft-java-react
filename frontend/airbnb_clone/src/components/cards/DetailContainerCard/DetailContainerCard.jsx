@@ -8,7 +8,7 @@ export const DetailContainerCard = () => {
   const id = useParams();
 
   let { state } = useLocation();
-  const { title, hostName, category, description, subCategory, value, active, images, location, bedroom, bed, bathroom } = state;
+  const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom } = state;
 
 
   let totalPrice = value;
@@ -25,7 +25,7 @@ export const DetailContainerCard = () => {
           <DetailCardHead
             title={title}
             country={location.country}
-            image={`${API_URL}/img/${images[0]}`}
+            image={imageIds.length > 0 ? `${API_URL}/img/${imageIds[0]}` : undefined}
           />
           <div 
             className="
