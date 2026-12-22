@@ -36,17 +36,26 @@ verify_server() {
     s+=" ❌ build"; FAIL=1
     grep -m3 -E 'ERROR.*\.java|release version|invalid target' "$log" | sed 's/^/    /'
     echo "    pista: el proyecto pide Java 17+ (pom.xml: java.version). Tenés JDK $jdk. Ver README → Prerrequisitos."
+  elif [ -z "$tests" ]; then
+    # Maven cortó antes de correr tests (descarga, wrapper, plugin): no informar un build que no ocurrió.
+    s+=" ❌ build (Maven no llegó a correr los tests)"; FAIL=1
+    grep -m3 -E 'HTTP response code|Could not (transfer|resolve)|^\[ERROR\]|Exception in thread' "$log" | cut -c1-240 | sed 's/^/    /'
   else
-    read -r n f e _ <<<"${tests:-0 0 0 0}"
+    read -r n f e _ <<<"$tests"
     s+=" ✅ build ❌ tests ($((f + e)) de $n fallan)"; FAIL=1
     grep -E '<<< (FAILURE|ERROR)!' "$log" | head -5 | sed 's/^/    /'
+    if grep -q 'client version .* is too old' "$log"; then
+      echo "    pista: Testcontainers no es compatible con esta versión de Docker. Ver docs/SETUP.md → Docker en la nube."
+    elif grep -q 'Could not find a valid Docker environment' "$log"; then
+      echo "    pista: los tests de integración necesitan Docker corriendo (docker info)."
+    fi
   fi
   SUMMARY+=("$s [JDK $jdk]")
 }
 
 verify_client() {
   local s="client:" rc
-  echo "▶ client: npm ci + lint + build (+ test si existe) (logs: .verify-logs/client-*.log)"
+  echo "▶ client: npm ci + lint + build + tests (logs: .verify-logs/client-*.log)"
   cd "$CLIENT_DIR" || return
   if [ ! -d node_modules ] || [ package-lock.json -nt node_modules ]; then
     npm ci --no-audit --no-fund >"$LOGS/client-install.log" 2>&1 || { SUMMARY+=("client: ❌ npm ci (ver .verify-logs/client-install.log)"); FAIL=1; return; }
@@ -56,12 +65,8 @@ verify_client() {
     s+=" ❌ lint ($(grep -oE '[0-9]+ problems' "$LOGS/client-lint.log" | head -1))"; FAIL=1; fi
   npm run build >"$LOGS/client-build.log" 2>&1; rc=$?
   if [ $rc -eq 0 ]; then s+=" ✅ build"; else s+=" ❌ build"; FAIL=1; tail -5 "$LOGS/client-build.log" | sed 's/^/    /'; fi
-  if npm run | grep -qE '^  test$'; then
-    npm test >"$LOGS/client-test.log" 2>&1; rc=$?
-    if [ $rc -eq 0 ]; then s+=" ✅ tests"; else s+=" ❌ tests"; FAIL=1; fi
-  else
-    s+=" ⚠️ sin tests (T-009)"
-  fi
+  npm test >"$LOGS/client-test.log" 2>&1; rc=$?
+  if [ $rc -eq 0 ]; then s+=" ✅ tests"; else s+=" ❌ tests"; FAIL=1; fi
   SUMMARY+=("$s [Node $(node -v)]")
   cd "$ROOT" || return
 }

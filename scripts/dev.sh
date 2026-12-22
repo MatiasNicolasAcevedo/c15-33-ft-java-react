@@ -55,7 +55,7 @@ wait_http http://localhost:5173 60 || { echo "❌ el front no respondió en 60 s
 cat <<MSG
 
 ✅ Entorno listo
-   Front:   http://localhost:5173   (⚠️ hoy llama a la API de producción: T-004)
+   Front:   http://localhost:5173
    Back:    http://localhost:8080   · Swagger: http://localhost:8080/swagger-ui
    DB:      localhost:${DB_PORT} (clonair / clonair_local_only)
    Usuario demo: demo-owner@clonair.local / Demo1234!
