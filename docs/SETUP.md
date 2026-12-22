@@ -91,7 +91,8 @@ Probado el 2026-12-22 en la nube de Claude Code. Son ajustes del entorno: **no**
 |---|---|
 | `docker` no responde | iniciar `dockerd` en segundo plano |
 | Docker Hub da 429 | mirror `https://mirror.gcr.io` en `/etc/docker/daemon.json` y reiniciar `dockerd` |
-| Maven da 429 (también `verify.sh`: «Maven no llegó a correr los tests») | reintentar; si sigue, mirror `https://maven-central.storage.googleapis.com/maven2` en `~/.m2/settings.xml` |
+| Maven da 429 al descargar el propio Maven (`verify.sh`: «Maven no llegó a correr los tests») | `export MVNW_REPOURL=https://maven-central.storage.googleapis.com/maven2`; `settings.xml` no cubre esta descarga |
+| Maven da 429 al descargar dependencias | mirror de `central` a `https://maven-central.storage.googleapis.com/maven2` en `~/.m2/settings.xml` |
 | `client version 1.32 is too old` en los tests | Testcontainers anterior a 1.21.4: incorporar T-010 |
 | `docker build` con `PKIX path building failed` | la imagen no conoce el certificado del proxy: agregarlo en una **copia descartable** del repo, sin desactivar la validación TLS; o usar `./scripts/dev.sh`, que no construye imágenes |
 

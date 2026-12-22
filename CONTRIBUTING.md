@@ -14,7 +14,7 @@ git switch development && git pull && git switch -c <tipo>/T-NNN-slug-corto
 ```
 
 - Tipos: `feat`, `fix`, `test`, `refactor`, `chore`, `docs`, `ci`, `build`, `perf`. Vida corta; si `development` avanzó: `git fetch origin && git merge origin/development` (sin rebase de lo ya publicado, porque obligaría a un force push).
-- **Excepción de nube:** solo con autorización explícita del dueño en la sesión, si el push del nombre exacto falla por una restricción del entorno, se permite usar la rama asignada. Registrar el fallo, la autorización y el nombre real en la tarea, `STATUS.md` y el PR; conservar T-NNN. Ver [SETUP](docs/SETUP.md#prompt-de-inicio-y-contexto-de-nube).
+- **Excepción de nube:** si el entorno asigna otra rama y rechaza el nombre de la tarea, se usa la asignada y se anota el nombre real en la tarea y en el PR.
 
 ## 2. Commits (Conventional Commits)
 

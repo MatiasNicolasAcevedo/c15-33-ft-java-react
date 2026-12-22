@@ -64,7 +64,7 @@ Rama principal: **`development`** (donde se diga «main», hoy es esta; el cambi
 - No commitear ni pushear a la rama principal, no usar force push, no mergear.
 - No leer ni subir `.env` ni `env.properties`; no poner secretos en docs, PR ni chats.
 - No borrar, deshabilitar ni debilitar tests, ni bajar umbrales.
-- No tocar versiones mayores, esquema de datos, seguridad, CI ni deploy sin una tarea que lo pida.
+- No tocar versiones mayores, esquema ni datos de la base, seguridad, CI, `docker-compose.yml`, deploy ni configuración de producción sin una tarea que lo pida.
 - No probar fallas de seguridad fuera del entorno local.
 - Nada de arreglos de paso: lo que aparezca va a Backlog.
 

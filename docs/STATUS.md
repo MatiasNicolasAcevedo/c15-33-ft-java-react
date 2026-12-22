@@ -17,7 +17,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 | `verify.sh` | ✅ | 2026-12-22, con Docker 29: 118 tests del back (82,54 % de líneas, umbral 40 %) y 6 del front (1,65 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 en el PR #15 | se activa en la rama principal al mergearlo |
 | Uso en local | 🔴 | la home se rompe con una propiedad publicada (T-012) |
-| Seguridad y datos | 🔴 | T-017 y T-018 |
+| Seguridad y datos | 🔴 | T-017 (pérdida de datos) y T-018 (imágenes ajenas y datos sensibles) |
 | Dependencias | 🟠 | npm: 31 avisos (4 críticos, 16 altos), 3 altos llegan al navegador; Spring Boot 3.2.0 |
 | Pruebas de punta a punta | no hay | T-013 |
 | Opción A del README | 🟡 | los tres contenedores levantan y el login demo funciona, agregando el certificado del proxy de la nube en una copia; sin ese agregado, la nube no puede construir las imágenes |

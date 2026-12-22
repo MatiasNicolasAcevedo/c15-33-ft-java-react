@@ -8,7 +8,7 @@ Las tareas y su orden están solo en [BACKLOG](BACKLOG.md). Acá, qué significa
 |---|---|
 | 1 · Usable y segura en local | registrar, publicar con foto, ver, compartir y borrar funcionan a 375 y 1280 px; ningún hallazgo 🔴 abierto; T-015 resuelta |
 | 2 · Calidad automática | `server` y `client` en verde y obligatorios en la rama principal (T-014); sin altas ni críticas de npm que se arreglen sin cambios mayores; la API valida lo que recibe |
-| 3 · Presentable | pantallas por rol, E2E en CI, axe sin fallas críticas ni serias en las pantallas principales, README probado desde cero, versión publicada |
+| 3 · Presentable | editar propiedades guarda los cambios, pantallas por rol, E2E en CI, axe sin fallas críticas ni serias en las pantallas principales, README probado desde cero, versión publicada |
 
 Cada iteración deja el proyecto en un estado en el que se puede frenar.
 

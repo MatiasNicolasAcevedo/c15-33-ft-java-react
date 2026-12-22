@@ -1,6 +1,6 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-029**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-031**.
 
 ## En revisión
 
@@ -18,6 +18,7 @@
 | [T-019](tasks/T-019-public-data-exposure.md) | Mails y perfiles expuestos; propiedades inactivas visibles | T-010 |
 | [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
+| [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
 | [T-015](tasks/T-015-rotate-jwt-secret.md) | 👤 Secreto viejo: apagar o rotar el deploy anterior | — |
 
 **Punto sano para frenar:** se puede registrar, publicar, ver y borrar propiedades en local sin perder datos ni tocar lo ajeno.
@@ -37,8 +38,9 @@
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-020 |
-| [T-013](tasks/T-013-e2e-infra.md) | Pruebas de punta a punta en celular y escritorio | T-010, T-011, T-012, T-020, T-021 |
+| [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-017, T-020 |
+| [T-030](tasks/T-030-owner-edit-property.md) | Editar una propiedad no guarda nada | T-012, T-018, T-021, T-022 |
+| [T-013](tasks/T-013-e2e-infra.md) | Pruebas de punta a punta en celular y escritorio | T-010, T-011, T-012, T-020, T-021, T-029 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
 | [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |

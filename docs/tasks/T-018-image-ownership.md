@@ -5,13 +5,13 @@
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
-Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), H-2 y H-3. `ImageController` no controla dueño: con un token `USER` se probó `PUT /img/{id}` (200) y `DELETE /img/{id}` (204) sobre la imagen de otro. `PUT` acepta `text/html` y `GET /img/{id}`, que es público, lo sirve como HTML. Pedir una imagen inexistente da 500.
+Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), H-2 y H-3. `ImageController` no controla dueño: con un token `USER` se probó `PUT /img/{id}` (200) y `DELETE /img/{id}` (204) sobre la imagen de otro. `PUT` acepta `text/html` y `GET /img/{id}`, que es público, lo sirve como HTML. Pedir una imagen inexistente da 500. Las respuestas de escritura devuelven la entidad JPA y con ella datos sensibles del dueño, incluidos los de su credencial.
 
 ## Objetivo
-Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JPEG, PNG y WebP; una imagen inexistente da 404.
+Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JPEG, PNG y WebP; una imagen inexistente da 404; ninguna respuesta expone datos del usuario.
 
 ## Alcance
-- Incluye: `PUT`/`DELETE /img/{id}` con control de dueño (403 si es ajena); `POST /img` y `POST /img/multi`: el front no los usa, eliminarlos o restringirlos a OWNER sin devolver la entidad; validar tipo por contenido (firma), no solo por el `Content-Type` del cliente, también en alta y edición de propiedad; 404 en lugar de 500.
+- Incluye: `PUT`/`DELETE /img/{id}` con control de dueño (403 si es ajena); `POST /img` y `POST /img/multi`: el front no los usa, eliminarlos o restringirlos a OWNER sin devolver la entidad; validar tipo por contenido (firma), no solo por el `Content-Type` del cliente, también en alta y edición de propiedad; 404 en lugar de 500; respuestas sin entidades JPA (DTO mínimo o 204).
 - **No incluye:** mover imágenes fuera de la DB, miniaturas, contrato con el front (T-012).
 
 ## Leer antes
@@ -22,6 +22,7 @@ Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JP
 
 ## Tests
 - **Primero los tests que fallan**: USER y otro OWNER hacen PUT y DELETE sobre una imagen ajena → 403 y la imagen no cambia.
+- **También primero**: con una imagen asociada a una propiedad, ninguna respuesta de `/img` (dueño incluido) contiene datos del usuario, de la propiedad ni de su credencial.
 - El dueño → 200/204.
 - HTML declarado como `text/html` y HTML declarado como `image/png` → 400.
 - GET de imagen inexistente → 404 `application/problem+json`.

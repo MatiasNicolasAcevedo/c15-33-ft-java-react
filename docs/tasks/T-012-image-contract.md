@@ -27,9 +27,7 @@ Las cards y el detalle muestran la primera imagen de cada propiedad, servida por
 
 ## Notas de implementación
 - Actualización 2026-12-22: confirmado en el navegador que la home cae apenas existe una propiedad ([auditoría](../audits/2026-12-22-closeout.md), U-1). Va después de T-018 porque ambas tocan imágenes; el orden de la cola está en BACKLOG.
-- Desbloqueada el 2026-10-13 por el merge de T-009 en #13 (`dc27563`); T-003/T-004 también mergeadas. No implementada ni iniciada: conserva rama prevista y PR pendiente.
 - Debe preceder a T-011: el catálogo no vacío con el contrato real imageUrls rompe actualmente en HostCardItem al leer images[0]. Alinear back/front y actualizar los fixtures/aserciones de T-009 en el mismo PR, sin debilitar asserts ni bajar umbrales. El manejo de carga/error/reintento sigue en T-011.
-- Después del merge: mover T-011 a la primera posición de Listas, antes de T-014/T-015, y guardar el prompt completo para Junie Lite en STATUS/BACKLOG y la respuesta final. T-013 sigue bloqueada hasta integrar T-011 y T-010.
 - Hecho: … · Pendiente: … · Próximo paso: …
 
 ## Resultado
