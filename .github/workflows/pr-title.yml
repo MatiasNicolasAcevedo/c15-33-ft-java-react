@@ -1,9 +1,10 @@
 # Valida que el título del PR siga Conventional Commits (se mergea con squash: el título es el commit).
-# Usa pull_request_target: corre recién cuando este archivo está en la rama por defecto (development).
+# Usa pull_request: solo lee el título, no necesita secretos, y GitHub bloquea pull_request_target
+# por defecto en repos públicos desde el 2026-12-02.
 name: PR title
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
