@@ -11,12 +11,12 @@ Es el cierre: el README todavía muestra capturas de 2023, la reserva y «mis vi
 Alguien que llega al repo entiende qué es, lo levanta en minutos y no encuentra funciones que simulan funcionar.
 
 ## Alcance
-- Incluye: datos de demo (3 o 4 propiedades con imágenes propias) en `seed-demo.sh`; ocultar reservas y viajes simulados según la decisión del dueño; capturas nuevas en `docs/images/`; README probado desde cero en las opciones A y B; licencia según la decisión del dueño; `CHANGELOG.md`; borrador de notas.
+- Incluye: datos de demo (3 o 4 propiedades con imágenes propias) en `seed-demo.sh`; ocultar reservas y viajes simulados (decisión del dueño, 2026-12-22); capturas nuevas en `docs/images/`; README probado desde cero en las opciones A y B; licencia MIT si el dueño confirma el acuerdo de las otras cinco personas del equipo; si no, queda sin licencia; `CHANGELOG.md`; borrador de notas.
 - **No incluye:** demo online, funciones nuevas; el tag lo crea el dueño o el agente con su pedido explícito.
 
 ## Leer antes
 - `README.md`
-- `docs/STATUS.md` → Decisiones pendientes
+- `docs/STATUS.md` → Pendiente del dueño
 - `frontend/airbnb_clone/src/components/user/TripsUser/TripsUser.jsx` y `frontend/airbnb_clone/src/components/cards/DetailCardReservation/`
 
 ## Tests

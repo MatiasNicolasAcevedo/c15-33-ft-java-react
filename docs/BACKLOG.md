@@ -1,17 +1,18 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-031**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-032**.
 
 ## En revisión
 
-- [T-010](tasks/T-010-ci-workflow.md) · CI automático y Dependabot · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) · cambios pedidos atendidos, espera segunda revisión y merge.
+- [T-010](tasks/T-010-ci-workflow.md) · CI automático y Dependabot · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) · aprobado, espera merge.
 - Auditoría de cierre y plan · [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16), apilado sobre #15: **se mergea después de #15**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-017](tasks/T-017-property-delete-cascade.md) | 🔴 Borrar una propiedad elimina la cuenta del dueño | T-010 |
+| [T-031](tasks/T-031-rename-default-branch.md) | La rama principal pasa a llamarse `main` | merge de #15 y #16 |
+| [T-017](tasks/T-017-property-delete-cascade.md) | 🔴 Borrar una propiedad elimina la cuenta del dueño | T-010, T-031 |
 | [T-018](tasks/T-018-image-ownership.md) | 🔴 Cualquier usuario pisa o borra imágenes ajenas | T-010 |
 | [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
 | [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
@@ -27,7 +28,7 @@
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010 |
+| [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
 | [T-023](tasks/T-023-npm-safe-updates.md) | Dependencias del front sin cambios mayores | T-010 |
 | [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010 |
 | [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |

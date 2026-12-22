@@ -2,7 +2,7 @@
 
 Estable. Aplica a personas y agentes. Ejecutores: 🧠 modelo de frontera (p. ej. GPT-6.1 Sol / Claude Opus 5.5) · 🤖 Junie Lite (Free) en Air · 👤 dueño (ver [AGENTS.md](AGENTS.md)). El modelo elegido define la categoría; la aplicación no la define.
 
-> La rama por defecto es **`development`** (equivale a `main` en GitHub Flow). Renombrarla es una decisión pendiente del dueño.
+> La rama por defecto es **`development`** (equivale a `main` en GitHub Flow). Pasa a llamarse `main` en [T-031](docs/tasks/T-031-rename-default-branch.md).
 
 ## 1. Ramas (GitHub Flow)
 

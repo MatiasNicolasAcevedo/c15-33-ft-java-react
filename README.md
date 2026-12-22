@@ -248,4 +248,4 @@ Gracias a [No Country](https://www.nocountry.tech/) por la simulación.
 
 ## Licencia
 
-Todavía sin licencia (decisión pendiente del dueño: ver [`docs/STATUS.md`](docs/STATUS.md)). Hasta entonces, todos los derechos reservados a sus autores.
+Todavía sin licencia (prevista: MIT, si está de acuerdo todo el equipo; ver [`docs/STATUS.md`](docs/STATUS.md)). Hasta entonces, todos los derechos reservados a sus autores.

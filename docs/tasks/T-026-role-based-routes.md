@@ -11,7 +11,7 @@ Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), U-7. `/adm
 Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si falta.
 
 ## Alcance
-- Incluye: componente de ruta protegida (anónimo, USER, OWNER, ADMIN); matriz de permisos en `docs/ARCHITECTURE.md`; quitar la ruta `/test` y `Test.jsx`; permitir que ADMIN borre propiedades, como ya ofrece el panel (hoy la API responde 403; U-11), después de T-017; forma documentada de crear un ADMIN local, sin endpoint público.
+- Incluye: componente de ruta protegida (anónimo, USER, OWNER, ADMIN); matriz de permisos en `docs/ARCHITECTURE.md`; quitar la ruta `/test` y `Test.jsx`; permitir que ADMIN borre propiedades, como ya ofrece el panel (hoy la API responde 403; U-11), después de T-017; script local y documentado para crear un ADMIN, sin endpoint público (decisión del dueño, 2026-12-22).
 - **No incluye:** otros permisos nuevos en la API, roles nuevos.
 
 ## Leer antes
@@ -28,7 +28,7 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 ## Criterios de aceptación
 - [ ] `./scripts/verify.sh` pasa y la cobertura no baja
 - [ ] `/test` ya no existe
-- [ ] ADMIN local creado siguiendo solo la documentación
+- [ ] ADMIN local creado con el script, siguiendo solo la documentación
 
 ## Notas de implementación
 - Hecho: … · Pendiente: … · Próximo paso: …

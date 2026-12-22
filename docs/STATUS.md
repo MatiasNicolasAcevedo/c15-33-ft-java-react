@@ -4,9 +4,10 @@ _Actualizado: 2026-12-22 · auditoría de cierre_
 
 ## Próximo paso exacto
 
-1. 👤 Mergear [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) (T-010, CI) cuando su segunda revisión quede aprobada.
-2. 👤 Mergear [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16) (auditoría de cierre), apilado sobre #15, con su revisión aprobada.
-3. 🧠 Empezar [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
+1. 👤 Mergear [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) (T-010, CI).
+2. 🧠 Pasar [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16) (auditoría de cierre) a `development`; 👤 mergearlo.
+3. 🧠 [T-031](tasks/T-031-rename-default-branch.md): renombrar la rama principal a `main`.
+4. 🧠 [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -25,14 +26,21 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 
-## Decisiones pendientes del dueño
+## Decisiones del dueño (2026-12-22)
 
-| # | Decisión | Recomendación | Frena |
-|---|---|---|---|
-| 1 | ¿Sigue activo el deploy viejo (Vercel y back)? | Apagarlo: la clave que firmaba las sesiones está en el historial público | T-015 y `v0.1.0` |
-| 2 | ¿Renombrar `development` a `main`? | Sí, junto con T-014; GitHub redirige los PR abiertos y un PR chico actualiza CI, scripts y docs | nada |
-| 3 | ¿Qué hacer con las reservas simuladas? | Ocultarlas en `v0.1.0` y dejarlas como mejora futura | T-028 |
-| 4 | ¿Qué licencia? | MIT, con el acuerdo de las otras cinco personas del equipo; si no responden, dejarlo sin licencia | T-028 |
-| 5 | ¿Cómo se crea un ADMIN? | Solo por base o script local, nunca por la API | T-026 |
+| Decisión | Dónde se hace |
+|---|---|
+| Apagar el deploy viejo, si sigue activo | T-015 |
+| Renombrar `development` a `main` | T-031, apenas estén mergeados #15 y #16 |
+| Ocultar las reservas simuladas en `v0.1.0`; las reales quedan como mejora futura | T-028 |
+| Licencia MIT, con el acuerdo de las otras cinco personas del equipo | T-028 |
+| Un ADMIN se crea solo con un script local, nunca por la API | T-026 |
+
+## Pendiente del dueño
+
+| Qué falta | Frena |
+|---|---|
+| Confirmar si el deploy viejo sigue activo y apagarlo: la clave que firmaba las sesiones está en el historial público | T-015 y `v0.1.0` |
+| Confirmar que las otras cinco personas aceptan MIT; si no responden, queda sin licencia | solo la licencia de T-028 |
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

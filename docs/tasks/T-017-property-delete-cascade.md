@@ -1,7 +1,7 @@
 # T-017 · Evitar que borrar una propiedad elimine a su dueño
 - Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-017-property-delete-cascade` · Depende de: T-010
+- Rama: `fix/T-017-property-delete-cascade` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

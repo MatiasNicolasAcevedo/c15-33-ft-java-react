@@ -57,7 +57,7 @@ Ejecutores: 🧠 modelo de frontera en la nube · 👤 dueño. Junie Lite es opc
 
 ## 7. Git
 
-Rama principal: **`development`** (donde se diga «main», hoy es esta; el cambio de nombre lo decide el dueño). Ramas `<tipo>/T-NNN-slug`, Conventional Commits en inglés con `Refs: T-NNN`, squash. Detalle y PR apilados: [CONTRIBUTING](CONTRIBUTING.md).
+Rama principal: **`development`** (donde se diga «main», hoy es esta; pasa a llamarse `main` en T-031). Ramas `<tipo>/T-NNN-slug`, Conventional Commits en inglés con `Refs: T-NNN`, squash. Detalle y PR apilados: [CONTRIBUTING](CONTRIBUTING.md).
 
 ## 8. Límites
 
