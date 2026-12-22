@@ -12,12 +12,11 @@
 - [T-011](tasks/T-011-home-error-state.md) · La home cae si la API falla · [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), apilado sobre #21: **se mergea después de #21**.
 - [T-020](tasks/T-020-form-feedback-session.md) · Éxitos falsos, login sin mensaje y sesión que se pierde · [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23), apilado sobre #22: **se mergea después de #22**.
 - [T-021](tasks/T-021-detail-and-my-properties.md) · Detalle por enlace y «Propiedades» vacío · [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26), apilado sobre #23: **se mergea después de #23**.
+- [T-029](tasks/T-029-owner-delete-property.md) · El dueño no puede borrar desde la app · [PR #28](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/28), apilado sobre #26: **se mergea después de #26**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
+Todas sus tareas están en revisión.
 
 **Punto sano para frenar:** se puede registrar, publicar, ver y borrar propiedades en local sin perder datos ni tocar lo ajeno.
 

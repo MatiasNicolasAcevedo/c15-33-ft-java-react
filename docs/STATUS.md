@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-22 · T-021_
+_Actualizado: 2026-12-22 · T-029_
 
 ## Próximo paso exacto
 
@@ -12,7 +12,8 @@ _Actualizado: 2026-12-22 · T-021_
 6. 🧠 [T-011](tasks/T-011-home-error-state.md): revisar y mergear el [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), después del #21.
 7. 🧠 [T-020](tasks/T-020-form-feedback-session.md): revisar y mergear el [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23), después del #22.
 8. 🧠 [T-021](tasks/T-021-detail-and-my-properties.md): revisar y mergear el [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26), después del #23.
-9. 🧠 [T-029](tasks/T-029-owner-delete-property.md): que el dueño pueda borrar desde la app.
+9. 🧠 [T-029](tasks/T-029-owner-delete-property.md): revisar y mergear el [PR #28](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/28), después del #26.
+10. 🧠 Seguir con la primera tarea de la [cola](BACKLOG.md) sin PR abierto.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -20,7 +21,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 158 tests del back (92,39 % de líneas, umbral 40 %) y 56 del front (66,77 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 158 tests del back (92,39 % de líneas, umbral 40 %) y 66 del front (67,91 %, umbral 1 %), lint y build |
 | CI en GitHub | ✅ | corre en cada PR y al mergear en `main`; Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | 🔴 | hasta mergear los PR #21 (T-012) y #22 (T-011), la home se rompe con una propiedad publicada o si la API falla |
 | Seguridad y datos | 🔴 | hasta mergear los PR #18 (T-017, pérdida de datos), #19 (T-018, imágenes ajenas y datos sensibles) y #20 (T-019, mails y perfiles expuestos) |
