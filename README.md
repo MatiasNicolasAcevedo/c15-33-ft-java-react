@@ -3,7 +3,7 @@
 <p align="center">Plataforma para publicar, buscar y reservar alojamientos · Spring Boot + React · proyecto de equipo de No Country (c15-33-ft-java-react)</p>
 
 <p align="center">
-  <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Adevelopment"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=development"></a>
+  <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Estado" src="https://img.shields.io/badge/estado-en%20retoma-orange">
   <img alt="Java" src="https://img.shields.io/badge/Java-17-blue">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F">
@@ -209,7 +209,7 @@ El front tiene 6 tests con Vitest, React Testing Library y MSW desde T-009 (PR #
 
 ## Cómo se trabaja
 
-Flujo de ramas, commits y PR en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para agentes: empiezan por [`AGENTS.md`](AGENTS.md), toman la primera tarea de [`docs/BACKLOG.md`](docs/BACKLOG.md), otro agente revisa cada PR y mergea el dueño.
+Flujo de ramas, commits y PR en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para agentes: empiezan por [`AGENTS.md`](AGENTS.md), toman la primera tarea de [`docs/BACKLOG.md`](docs/BACKLOG.md), otro agente revisa cada PR en una sesión nueva y se mergea con esa aprobación y los checks en verde.
 
 ## Estado y roadmap
 
@@ -248,4 +248,4 @@ Gracias a [No Country](https://www.nocountry.tech/) por la simulación.
 
 ## Licencia
 
-Todavía sin licencia (prevista: MIT, si está de acuerdo todo el equipo; ver [`docs/STATUS.md`](docs/STATUS.md)). Hasta entonces, todos los derechos reservados a sus autores.
+Todavía sin licencia: el equipo acordó MIT y se agrega en [T-028](docs/tasks/T-028-release-v0-1-0.md). Hasta entonces, todos los derechos reservados a sus autores.

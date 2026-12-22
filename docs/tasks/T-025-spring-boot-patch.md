@@ -1,7 +1,7 @@
 # T-025 · Actualizar Spring Boot dentro de 3.2 y Tomcat
 - Estado: Lista · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 2
-- Rama: `chore/T-025-spring-boot-patch` · Depende de: T-010
+- Rama: `chore/T-025-spring-boot-patch` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

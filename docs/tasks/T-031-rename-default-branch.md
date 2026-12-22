@@ -1,7 +1,7 @@
 # T-031 · Renombrar la rama principal a main
-- Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `chore/T-031-rename-default-branch` · Depende de: merge de los PR #15 y #16
+- Rama: `claude/project-thread-b11btp` (asignada por la nube, en lugar de `chore/T-031-rename-default-branch`) · Depende de: merge de los PR #15 y #16
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -23,12 +23,17 @@ Decisión del dueño (2026-12-22): la rama principal pasa a llamarse `main`. Se 
 - No aplica a código. `git grep -n development` solo devuelve historia y usos que no son la rama.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 118 tests del back y 6 del front, lint, build y umbral JaCoCo en verde; v8 1,65 %, igual que antes
 - [ ] `gh api repos/{owner}/{repo} --jq .default_branch` devuelve `main` y `development` ya no existe en el remoto
 - [ ] Al mergear el PR, la CI corre sobre `main`
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Hecho: sin PR abiertos antes de empezar; CI, badge, protocolos, SETUP, STATUS, BACKLOG y tareas sin empezar pasan a `main`.
+- El proxy de la nube rechaza `POST /branches/development/rename` (403), así que el cambio de nombre lo hace el dueño en Settings → Default branch. No se crea `main` con un push.
+- **Orden:** primero el cambio de nombre, después el merge de este PR. GitHub pasa solo la base del PR a `main`; comprobarlo.
+- `.claude/settings.json` conserva la denegación de `git push origin development`, para que nadie vuelva a crear la rama vieja.
+- Sumado a la tarea: regla de merge que autorizó el dueño (2026-12-22), cierre de T-010 y T-015, MIT confirmada (T-028) y dependencia de T-031 en T-018, T-019, T-020, T-023 y T-025.
+- Pendiente: cambio de nombre, revisión independiente, merge y comprobar la CI sobre `main`.
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: #PRNUM · Qué cambió: la rama principal es `main` en CI y documentos · Pendientes → criterios 2 y 3, que dependen del cambio de nombre y del merge

@@ -1,7 +1,7 @@
 # T-012 · Alinear el contrato de imágenes entre front y back
 - Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
-- Rama: `fix/T-012-image-contract` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-018 · Spec/ADR: —
+- Rama: `fix/T-012-image-contract` (crearla desde `main` actualizado antes del primer commit) · Depende de: T-018 · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
 
 ## Por qué

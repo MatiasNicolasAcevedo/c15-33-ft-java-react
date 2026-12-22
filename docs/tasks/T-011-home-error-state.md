@@ -1,7 +1,7 @@
 # T-011 · Mostrar estados de carga, error y vacío en la home en vez de romperse
 - Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Fase: P0 Estabilizar
-- Rama: `fix/T-011-home-error-state` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-012 · Spec/ADR: —
+- Rama: `fix/T-011-home-error-state` (crearla desde `main` actualizado antes del primer commit) · Depende de: T-012 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

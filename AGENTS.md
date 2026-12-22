@@ -37,7 +37,7 @@ Los tests del back necesitan Docker corriendo (MySQL efímera). E2E: todavía no
 1. Leé `docs/STATUS.md` y `docs/BACKLOG.md`, y mirá los PR abiertos.
 2. Primero lo que está en vuelo: cambios pedidos o PR sin revisar. Después, la primera tarea de la cola que no dependa de algo pendiente. Las 👤 son del dueño y no frenan la cola.
 3. Implementá con [`docs/agents/implementer.md`](docs/agents/implementer.md): una rama y un PR por tarea, con tests y docs. En una falla, primero el test que la reproduce.
-4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). **Mergea el dueño.**
+4. Otro agente revisa en una **sesión nueva** con [`docs/agents/reviewer.md`](docs/agents/reviewer.md). Un agente puede mergear el PR cuando esa revisión lo aprobó sobre su último commit y los checks están en verde; si falta algo de eso, no.
 5. Si algo depende de una decisión del dueño, preguntá y seguí con otra tarea independiente.
 
 Ejecutores: 🧠 modelo de frontera en la nube · 👤 dueño. Junie Lite es opcional (ver [SETUP](docs/SETUP.md)); no hace falta para avanzar. Sesiones largas y retomas: [`docs/agents/session.md`](docs/agents/session.md).
@@ -57,11 +57,11 @@ Ejecutores: 🧠 modelo de frontera en la nube · 👤 dueño. Junie Lite es opc
 
 ## 7. Git
 
-Rama principal: **`development`** (donde se diga «main», hoy es esta; pasa a llamarse `main` en T-031). Ramas `<tipo>/T-NNN-slug`, Conventional Commits en inglés con `Refs: T-NNN`, squash. Detalle y PR apilados: [CONTRIBUTING](CONTRIBUTING.md).
+Rama principal: **`main`** (hasta T-031 se llamaba `development`; así figura en documentos históricos). Ramas `<tipo>/T-NNN-slug`, Conventional Commits en inglés con `Refs: T-NNN`, squash. Detalle y PR apilados: [CONTRIBUTING](CONTRIBUTING.md).
 
 ## 8. Límites
 
-- No commitear ni pushear a la rama principal, no usar force push, no mergear.
+- No commitear ni pushear a la rama principal, no usar force push, no mergear sin revisión independiente aprobada y checks en verde (§4).
 - No leer ni subir `.env` ni `env.properties`; no poner secretos en docs, PR ni chats.
 - No borrar, deshabilitar ni debilitar tests, ni bajar umbrales.
 - No tocar versiones mayores, esquema ni datos de la base, seguridad, CI, `docker-compose.yml`, deploy ni configuración de producción sin una tarea que lo pida.

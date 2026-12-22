@@ -1,7 +1,7 @@
 # T-020 · Mostrar errores reales en los formularios y conservar la sesión
 - Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-020-form-feedback-session` · Depende de: T-010
+- Rama: `fix/T-020-form-feedback-session` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

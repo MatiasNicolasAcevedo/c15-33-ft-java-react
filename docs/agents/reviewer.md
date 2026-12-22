@@ -1,6 +1,6 @@
 # Protocolo · Revisor
 
-Un PR por sesión, siempre en una **sesión distinta** de la que implementó. No commitees ni mergees: mergea el dueño.
+Un PR por sesión, siempre en una **sesión distinta** de la que implementó. No commitees ni mergees: con tu aprobación y los checks en verde, mergea quien implementó o el dueño (`CONTRIBUTING.md` §5).
 
 ## 1. Leer
 `AGENTS.md`, la tarea, la descripción del PR y el **diff completo** contra su base real (en un PR apilado, la rama de la que depende).
@@ -35,4 +35,4 @@ Commit: <SHA> · verify.sh: <resultado real>
 - Segunda ronda: solo lo pedido y regresiones. Si tampoco queda bien, `DECIDE EL DUEÑO`, con tu recomendación.
 
 ## 5. Cierre
-Decí el veredicto y quién sigue: el dueño mergea (con el orden, si hay PR apilados) o el implementador corrige.
+Decí el veredicto y quién sigue: el implementador mergea (con el orden, si hay PR apilados) o corrige; con `DECIDE EL DUEÑO`, espera su respuesta.

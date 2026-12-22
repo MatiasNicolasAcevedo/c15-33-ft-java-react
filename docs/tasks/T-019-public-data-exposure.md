@@ -1,7 +1,7 @@
 # T-019 · Dejar de exponer mails y perfiles ajenos
 - Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-019-public-data-exposure` · Depende de: T-010
+- Rama: `fix/T-019-public-data-exposure` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

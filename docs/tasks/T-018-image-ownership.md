@@ -1,7 +1,7 @@
 # T-018 · Restringir la escritura de imágenes a su dueño y a formatos de imagen
 - Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-018-image-ownership` · Depende de: T-010
+- Rama: `fix/T-018-image-ownership` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

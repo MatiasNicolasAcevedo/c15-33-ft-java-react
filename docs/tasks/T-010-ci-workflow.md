@@ -1,5 +1,5 @@
 # T-010 · Agregar CI (verify por parte) y Dependabot
-- Estado: Hecha (implementación; revisión independiente y merge pendientes en PR #15) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera
+- Estado: Hecha (mergeada en PR #15, squash `ef2e084`) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
 - Rama: `ci/T-010-ci-workflow` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-005 (y T-002 para el reporte de cobertura) · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
