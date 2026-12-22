@@ -16,6 +16,8 @@
 	<description>Clon de Air Bnb - No Country</description>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Boot 3.2.0 trae 1.19.3, que no funciona con Docker 29 (API mínima 1.40). Quitar al subir a un Boot que traiga 1.21.4 o posterior. -->
+		<testcontainers.version>1.21.4</testcontainers.version>
 	</properties>
 	<dependencies>
 		<dependency>
