@@ -68,6 +68,10 @@ Ninguna.
 **De T-011**
 - La búsqueda, los filtros y las subcategorías dicen que no hay alojamientos cuando la API falla: mostrar el error y «Reintentar», como en la home.
 
+**De la revisión de T-012** (fallas anteriores a ese PR)
+- Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
+- Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
