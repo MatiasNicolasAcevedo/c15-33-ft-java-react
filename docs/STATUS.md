@@ -1,15 +1,17 @@
 # Estado del proyecto
-_Actualizado: 2026-10-13 · por: 🧠 Frontera (Codex) · sesión: cierre de implementación T-010_
+_Actualizado: 2026-12-22 · por: 🧠 Frontera (Claude Opus 5.6) · sesión: cambios pedidos de T-010_
 
 ## ▶ Próxima acción
 
 | Campo | Qué sigue |
 |---|---|
-| **Acción** | **Revisar PR #15**: CI y Dependabot; merge del dueño después del veredicto |
-| **Tarea** | [T-010](tasks/T-010-ci-workflow.md) · Implementación hecha, revisión pendiente |
-| **Ejecutor** | **🧠 Frontera — GPT-6.1 Sol** (sesión nueva e independiente) |
+| **Acción** | **Volver a revisar PR #15**: cambios pedidos atendidos; merge del dueño después del veredicto |
+| **Tarea** | [T-010](tasks/T-010-ci-workflow.md) · Cambios pedidos atendidos, nueva revisión pendiente |
+| **Ejecutor** | **🧠 Frontera — Claude Opus 5.6** (sesión independiente) |
 | **Rama / PR** | `ci/T-010-ci-workflow` · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) |
 | **Prompt** | «Leé AGENTS.md, docs/STATUS.md, docs/BACKLOG.md y docs/tasks/T-010-ci-workflow.md. Seguí docs/agents/reviewer.md para revisar de forma independiente el PR #15, T-010, rama ci/T-010-ci-workflow, base development. Comprobá el HEAD publicado, los jobs server/client y cobertura, las versiones/SHA de actions, Dependabot y la evidencia del test roto revertido. No mergees ni inicies T-012.» |
+
+**Cambios pedidos atendidos (2026-12-22):** la [revisión](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15#issuecomment-7966356655) detectó que Testcontainers 1.19.3 no funciona con Docker 29. Reproducido (44 de 118 tests con error) y corregido con 1.21.4. En GitHub aparecieron además 2 tests que fallaban con JDK 17 por el cliente HTTP del test, también corregidos: gate local verde y [CI](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51162191687) con server/client verdes sobre `afb156d`.
 
 **T-010 implementada:** gate completo final verde (88 s; 118 back/6 front) y v8 separado verde (1,65 %). [CI con Dependabot](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/38408551205) sobre `a56a618`: server/client SUCCESS; JaCoCo 40 % / v8 1 % intactos, artifacts y logs ocultos comprobados. [Test roto](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/38408053751) rechazado por client; server verde, logs publicados. Probe `d307534` revertido en `29d7201`; sin diff final de tests. El cierre documental se publica antes de ready y se comprueba CI sobre el HEAD final. Siguiente: revisión de #15 en sesión nueva; T-012 espera su merge. Dueño: agregar **server** y **client** como checks requeridos en [T-014](tasks/T-014-branch-protection.md) después del merge.
 
@@ -48,7 +50,7 @@ _Actualizado: 2026-10-13 · por: 🧠 Frontera (Codex) · sesión: cierre de imp
 | Check | Estado | Nota |
 |---|---|---|
 | verify.sh | ✅ server + client | T-010: línea de base 121 s, gate final 88 s; 118 tests back/6 front, lint/build/tests y JaCoCo verdes; v8 separado verde |
-| CI | ✅ en PR #15; development espera merge | [Run con Dependabot](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/38408551205): server/client verdes; cobertura front separada, artifacts publicados; test roto rechazado y revertido |
+| CI | ✅ en PR #15; development espera merge | [Run del 2026-12-22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51162191687) con Testcontainers 1.21.4: server/client verdes. Antes: [Run con Dependabot](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/38408551205): server/client verdes; cobertura front separada, artifacts publicados; test roto rechazado y revertido |
 | Levantar en local (README) | ✅ verificado 2026-10-12 | T-008: compose build/wait OK; server/db healthy; health público UP, probes curl y registro/login desde front OK |
 | Cobertura back / front | 82,59 % / 1,65 % | Gate T-009: back 517/626 líneas, umbral 40 %; front 54/3254 líneas, umbral 1 % (floor de la base). Rechazo de cobertura al exigir 100 % verificado; HostCardItem 100 % |
 | E2E smoke | no existe | → T-013 |
@@ -75,8 +77,8 @@ P0 Estabilizar · 9/15 tareas mergeadas (T-001 a T-009). Pendientes T-010 a T-01
   `git switch development && git pull && git tag audit/2026-10-10 && git push origin audit/2026-10-10`
 
 ## Últimas sesiones (máx. 5; las anteriores → archive/log/AAAA-MM.md)
+- 2026-12-22 · 🧠 Frontera (Claude Opus 5.6) · T-010, cambios pedidos del PR #15: Testcontainers 1.21.4 para Docker 29, cliente HTTP de AuthorizationIntegrationTest para JDK 17 y runs de development sin cancelar. Gate completo ✅ (118 back/6 front), [CI](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51162191687) ✅. Próximo: nueva revisión independiente.
 - 2026-10-13 · 🧠 Frontera (Codex) · T-010 implementada en [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) desde development `6c71f89`, árbol inicial limpio y sin PR abiertos. Gate base 121 s/final 88 s, 118 back/6 front, v8 1,65 %. CI server/client verde, prueba d307534 rechazada y revertida en 29d7201; actions SHA vigentes, Dependabot tras CI verde y badge. Documentación/checks T-014 actualizados. Próximo: revisión independiente de frontera en sesión nueva; no mergear ni iniciar T-012.
 - 2026-10-13 · 🧠 Frontera (Codex) · T-009 implementada, revisada APROBADA y mergeada por el dueño en #13 (`dc27563`). 6 tests, 1,65 % global / umbral 1 %, rechazo a 100 % y gates completo/client verdes (118 back). Cierre autorizado en #14, base dc27563 y árbol inicial limpio; revisión de estados y dependencias: T-012 Lista, T-011 espera T-012, T-013 espera los tres merges. Siguiente: integrar #14, luego T-010 en sesión nueva. Diff solo Markdown, sin repetir pruebas funcionales ni iniciar otra tarea.
 - 2026-10-12 · 🧠 Frontera (Codex) · T-008 implementada, revisada y mergeada por el dueño en #11 (squash 1b8ec82). Gate de revisión: 118 tests, lint/build ✅, cobertura 82,59 %, compose/probes OK; límites manuales en la tarea. Cierre documental autorizado en #12, desde base 1b8ec82 y árbol limpio; diff/enlaces/cola verificados, sin repetir tests por cambios solo Markdown. Próximo: dueño integra #12, después sesión nueva de 🧠 para T-009.
 - 2026-10-12 · 🤖 Junie Lite (Free) · T-007: cambios pedidos del PR #10 atendidos. Tests de update y save corregidos. 77 tests OK, verify.sh --server ✅, cobertura 95,07 % PropertyServiceImp. [PR #10](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/10) (ready). Nueva revisión por 🧠.
-- 2026-10-12 · 🤖 Junie Lite (Free) · T-007 completada: 18 tests de caracterización de PropertyServiceImp (94.3 % cobertura). 77 tests OK, verify.sh --server ✅. [PR #10](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/10) creado (draft). Revisión por 🧠.

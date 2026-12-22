@@ -1,6 +1,6 @@
 # Tablero
 
-> **▶ REVISAR PR #15 (T-010):** 🧠 Frontera — GPT-6.1 Sol · sesión nueva e independiente · rama `ci/T-010-ci-workflow` · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15). Gate completo/CI/cobertura verdes; test roto rechazado y revertido. T-012 espera el merge del dueño.
+> **▶ VOLVER A REVISAR PR #15 (T-010), cambios pedidos atendidos el 2026-12-22:** 🧠 Frontera — Claude Opus 5.6 · sesión independiente · rama `ci/T-010-ci-workflow` · [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15). Gate completo/CI/cobertura verdes; test roto rechazado y revertido. T-012 espera el merge del dueño.
 >
 > **Prompt:** «Leé AGENTS.md, docs/STATUS.md, docs/BACKLOG.md y docs/tasks/T-010-ci-workflow.md. Seguí docs/agents/reviewer.md para revisar de forma independiente el PR #15, T-010, rama ci/T-010-ci-workflow, base development. Comprobá el HEAD publicado, los jobs server/client y cobertura, las versiones/SHA de actions, Dependabot y la evidencia del test roto revertido. No mergees ni inicies T-012.»
 
@@ -31,6 +31,7 @@ Sin implementación activa; T-010 implementada en PR #15, pendiente de revisión
 ## 📥 Backlog (sin refinar)
 **P0 Estabilizar**
 - 🧠 Corregir cascada de borrado en `Property.user`: `@Cascade(ALL)` elimina al OWNER al borrar su propiedad. Preexistente, confirmado en probes de T-008; requiere tarea de datos y test de integración que preserve al usuario.
+- 👤 Habilitar las alertas de Dependabot en GitHub (Settings → Advanced Security): hoy están deshabilitadas y T-010 solo agrega actualizaciones de versión (revisión del PR #15).
 - 🧠 Diagnosticar demora de cierre de Surefire/Testcontainers en Windows: T-002 pasa 31 tests y limpia los contenedores, pero Surefire termina el fork tras 30 s de espera al cerrar la JVM.
 - 🧠 Fijar LF para scripts Bash y `backend/mvnw` con `.gitattributes`: en Windows el checkout CRLF rompe el build Docker con `./mvnw: not found` (detectado en T-001; normalizado solo localmente para validar).
 - 🤖 Default `8080` para `APP_PORT` (`application.properties:2`) (X-2)
