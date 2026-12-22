@@ -238,6 +238,46 @@ class RequestValidationIntegrationTest {
         }
     }
 
+    @Test
+    void createProperty_whenListUsesIndexedNames_returns400WithThatField() {
+        MultiValueMap<String, Object> form = propertyForm("Índices " + UUID.randomUUID());
+        form.remove("services");
+        form.add("services[0]", "wifi");
+
+        assertInvalid(create(form), "services");
+    }
+
+    @Test
+    void createProperty_whenThereAreFarTooManyImages_returns400() {
+        // Según la versión, Tomcat corta en 50 partes antes de llegar a la validación.
+        MultiValueMap<String, Object> form = propertyForm("Muchas " + UUID.randomUUID());
+        for (int i = 0; i < 60; i++) {
+            form.add("images", file(jpeg(10)));
+        }
+
+        assertBadRequest(create(form));
+    }
+
+    @Test
+    void createProperty_whenMultipartIsMalformed_returns400() {
+        HttpHeaders headers = authenticate(createOwner());
+        headers.set(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA_VALUE);
+
+        assertBadRequest(restTemplate.exchange(PROPERTIES, HttpMethod.POST,
+                new HttpEntity<>("sin boundary".getBytes(), headers), JsonNode.class));
+    }
+
+    @Test
+    void createProperty_whenUploadExceedsTheTotalLimit_returns413() {
+        MultiValueMap<String, Object> form = propertyForm("Pesada " + UUID.randomUUID());
+        form.add("images", file(jpeg(50 * 1024 * 1024 + 1)));
+
+        ResponseEntity<JsonNode> response = create(form);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+        assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
     private void assertRejectedOnCreateAndUpdate(String field, String value) {
         HttpHeaders auth = authenticate(createOwner());
         String original = "Original " + UUID.randomUUID();
@@ -255,9 +295,13 @@ class RequestValidationIntegrationTest {
         assertThat(count("property where id = ? and title = ?", id, original)).isOne();
     }
 
-    private void assertInvalid(ResponseEntity<JsonNode> response, String... fields) {
+    private void assertBadRequest(ResponseEntity<JsonNode> response) {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    private void assertInvalid(ResponseEntity<JsonNode> response, String... fields) {
+        assertBadRequest(response);
         JsonNode errors = response.getBody().path("errors");
         assertThat(errors.fieldNames()).toIterable().containsExactlyInAnyOrder(fields);
         // Los mensajes son para quien usa la API: ni vacíos ni con clases internas.

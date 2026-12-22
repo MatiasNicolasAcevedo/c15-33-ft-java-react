@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
 import { server } from '../../test/msw/server'
@@ -59,5 +59,26 @@ describe('alta de propiedad', () => {
 
     expect(screen.getByText(/de 1 a 10 fotos .* hasta 10 MB cada una/)).toBeInTheDocument()
     expect(document.querySelector('textarea[name="description"]')).toHaveAttribute('maxlength', '255')
+  })
+
+  it('envía solo la última selección de fotos', async () => {
+    // jsdom no implementa createObjectURL.
+    URL.createObjectURL = vi.fn()
+    let sent
+    server.use(http.post(`${API_URL}/property`, async ({ request }) => {
+      sent = (await request.text()).match(/filename="[^"]*"/g)
+      return new HttpResponse(null, { status: 201 })
+    }))
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+    const user = userEvent.setup()
+    const input = document.querySelector('input[name="images"]')
+    const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
+
+    await user.upload(input, [photo('a.jpg'), photo('b.jpg')])
+    await user.upload(input, [photo('c.jpg')])
+    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+
+    await screen.findByText('¡Propiedad Registrada!')
+    expect(sent).toEqual(['filename="c.jpg"'])
   })
 })
