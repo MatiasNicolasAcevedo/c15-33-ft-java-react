@@ -24,7 +24,7 @@ La API rechaza con 400 y el campo indicado los datos que el formulario ya consid
 - El usuario demo se sigue creando (`seed-demo.sh`).
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 208 tests del back y 42 del front en verde; el back sube de 92,39 % a 92,52 % y el front sigue en 56,24 %
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 213 tests del back y 43 del front en verde; el back sube de 92,39 % a 92,55 % y el front de 56,24 % a 56,70 %
 - [x] `./scripts/seed-demo.sh` sigue en verde. Evidencia: 2026-12-22, con `dev.sh`, usuario demo creado y login correcto
 
 ## Notas de implementación

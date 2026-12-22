@@ -20,7 +20,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 208 tests del back (92,52 % de líneas, umbral 40 %) y 42 del front (56,24 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 213 tests del back (92,55 % de líneas, umbral 40 %) y 43 del front (56,70 %, umbral 1 %), lint y build |
 | CI en GitHub | ✅ | corre en cada PR y al mergear en `main`; Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | 🔴 | hasta mergear los PR #21 (T-012) y #22 (T-011), la home se rompe con una propiedad publicada o si la API falla |
 | Seguridad y datos | 🔴 | hasta mergear los PR #18 (T-017, pérdida de datos), #19 (T-018, imágenes ajenas y datos sensibles) y #20 (T-019, mails y perfiles expuestos) |
