@@ -106,7 +106,6 @@ docker compose --profile app up -d --build --wait
 **Resultado esperado:** `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`
 
 5. Abrir: front http://localhost:8081 · API http://localhost:8080 · Swagger http://localhost:8080/swagger-ui
-   ⚠️ Hoy la home muestra un error en cuanto hay una propiedad publicada ([T-012](docs/tasks/T-012-image-contract.md)).
 6. Apagar y borrar los datos:
 
 ```bash
@@ -164,7 +163,6 @@ npm run dev
 ```
 
 **Resultado esperado:** `VITE … ready` y `Local: http://localhost:5173/`. Abrir esa URL.
-⚠️ Hoy la home muestra un error en cuanto hay una propiedad publicada ([T-012](docs/tasks/T-012-image-contract.md)).
 
 **7. Verificar todo** (desde la raíz):
 
@@ -195,7 +193,7 @@ docker compose down -v
 | `Bind for 0.0.0.0:3306 failed: port is already allocated` | hay otro MySQL local | apagarlo, o `DB_PORT=3307 docker compose up -d --wait` y `DB_PORT=3307` en `env.properties` |
 | `./mvnw: Permission denied` | checkout viejo sin bit de ejecución | `chmod +x backend/mvnw` o `sh mvnw …` |
 | `invalid target release: 17` | JDK menor a 17 | instalar JDK 17 o 21 (ver Prerrequisitos) |
-| El front muestra "Error code: 404" en la home | hay una propiedad publicada (T-012) o la API no responde (T-011) | pendiente; ver [BACKLOG](docs/BACKLOG.md) |
+| La home muestra «No pudimos cargar los alojamientos» | la API no responde | comprobar que `GET /actuator/health` dé 200 y tocar «Reintentar» |
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |
 

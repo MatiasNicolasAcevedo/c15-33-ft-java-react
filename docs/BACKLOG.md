@@ -9,12 +9,12 @@
 - [T-018](tasks/T-018-image-ownership.md) · Cualquier usuario pisa o borra imágenes ajenas · [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19), apilado sobre #18: **se mergea después de #18**.
 - [T-019](tasks/T-019-public-data-exposure.md) · Mails y perfiles expuestos; propiedades inactivas visibles · [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20), apilado sobre #19: **se mergea después de #19**.
 - [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21), apilado sobre #20: **se mergea después de #20**.
+- [T-011](tasks/T-011-home-error-state.md) · La home cae si la API falla · [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), apilado sobre #21: **se mergea después de #21**.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
 | [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
@@ -64,6 +64,9 @@ Ninguna.
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 - Guardar el orden de las fotos: la primera del catálogo no es necesariamente la primera que se subió.
+
+**De T-011**
+- La búsqueda, los filtros y las subcategorías dicen que no hay alojamientos cuando la API falla: mostrar el error y «Reintentar», como en la home.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)

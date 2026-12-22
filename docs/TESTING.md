@@ -4,7 +4,7 @@ Estable. Base de auditoría (2026-10-10): back **1 test, 16,8 % líneas / 1,0 % 
 
 La revisión independiente de T-008 sobre `4eb7e2f` reprodujo el gate con 118 tests y midió 82,59 % (517/626) en su ejecución; PropertyServiceImp conservó 95,07 % (135/142). Se conserva la medición de implementación como referencia y ambas evidencias en la tarea, sin atribuirles el mismo conteo de líneas.
 
-T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 (`dc27563`). Se reprodujeron los 6 tests, cobertura 1,65 %, umbral 1 %, rechazo al exigir 100 %, archivo individual y ambos gates. T-012 alineó el contrato de imágenes (`imageIds`) y agregó `CardContainer.test.jsx`, que prueba las cuatro pantallas del catálogo hasta el detalle; T-011 sigue ahí con los estados de carga y error.
+T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 (`dc27563`). Se reprodujeron los 6 tests, cobertura 1,65 %, umbral 1 %, rechazo al exigir 100 %, archivo individual y ambos gates. T-012 alineó el contrato de imágenes (`imageIds`) y agregó `CardContainer.test.jsx`, que prueba las cuatro pantallas del catálogo hasta el detalle; T-011 agregó ahí los estados de carga, error, vacío y reintento de la home.
 
 ## 1. Pirámide y herramientas
 

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-22 · T-012_
+_Actualizado: 2026-12-22 · T-011_
 
 ## Próximo paso exacto
 
@@ -9,7 +9,8 @@ _Actualizado: 2026-12-22 · T-012_
 3. 🧠 [T-018](tasks/T-018-image-ownership.md): revisar y mergear el [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19), después del #18.
 4. 🧠 [T-019](tasks/T-019-public-data-exposure.md): revisar y mergear el [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20), después del #19.
 5. 🧠 [T-012](tasks/T-012-image-contract.md): revisar y mergear el [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21), después del #20.
-6. 🧠 [T-011](tasks/T-011-home-error-state.md): la home cae si la API falla.
+6. 🧠 [T-011](tasks/T-011-home-error-state.md): revisar y mergear el [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), después del #21.
+7. 🧠 [T-020](tasks/T-020-form-feedback-session.md): éxitos falsos, login sin mensaje y sesión que se pierde.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -17,9 +18,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 158 tests del back (92,39 % de líneas, umbral 40 %) y 14 del front (33,89 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-22, con Docker 29: 158 tests del back (92,39 % de líneas, umbral 40 %) y 20 del front (34,85 %, umbral 1 %), lint y build |
 | CI en GitHub | ✅ | corre en cada PR y al mergear en `main`; Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | 🔴 | hasta mergear el PR #21 (T-012), la home se rompe con una propiedad publicada; si la API falla, también cae (T-011) |
+| Uso en local | 🔴 | hasta mergear los PR #21 (T-012) y #22 (T-011), la home se rompe con una propiedad publicada o si la API falla |
 | Seguridad y datos | 🔴 | hasta mergear los PR #18 (T-017, pérdida de datos), #19 (T-018, imágenes ajenas y datos sensibles) y #20 (T-019, mails y perfiles expuestos) |
 | Dependencias | 🟠 | npm: 31 avisos (4 críticos, 16 altos), 3 altos llegan al navegador; Spring Boot 3.2.0 |
 | Pruebas de punta a punta | no hay | T-013 |
