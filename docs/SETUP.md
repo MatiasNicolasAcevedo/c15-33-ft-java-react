@@ -67,51 +67,39 @@ Con un MySQL 8 propio: crear usuario y base con los valores de `env.properties` 
 Cómo usarlo:
 
 1. Abrir Air en IntelliJ, iniciar sesión con tu cuenta JetBrains y elegir **Junie Lite**. Verificá esa configuración en la sesión: Junie con un modelo de frontera pertenece a 🧠.
-2. Abrir un **chat nuevo** para cada tarea o revisión. Para retomar la misma tarea en otro chat, primero guardar el checkpoint de `AGENTS.md` → Gestión de contexto; conservar rama y PR.
+2. Abrir un **chat nuevo** para cada tarea o revisión. Para retomar la misma tarea en otro chat, primero guardar el checkpoint de `docs/agents/session.md` → Gestión de contexto; conservar rama y PR.
 3. Junie documenta la lectura de `AGENTS.md`. El puntero `.junie/guidelines.md` del repo usa el formato heredado; `.aiassistant/rules/agents.md` sirve para AI Assistant si también lo usás, no define la configuración de Air. Fuente: [instrucciones y orden de búsqueda de Junie](https://junie.jetbrains.com/docs/guidelines-and-memory.html).
 4. Habilitar las herramientas necesarias para editar y ejecutar comandos del proyecto (`verify.sh`, `mvnw`, `npm`, `git`). Comprobar qué herramientas ofrece la instalación; no asumir ausencia de terminal, `gh` o MCP por ser Lite.
 5. Frase de arranque: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». La tarea debe estar asignada a **🤖 Lite**; no saltear una tarea 🧠 anterior.
 6. **PR:** si dispone de `gh` o una integración de GitHub, usarla según el protocolo. Si no, crear la rama, commit y push; dejar al dueño el link `https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/compare/development...<rama>?expand=1`, título y cuerpo listos para abrir el PR en **draft**.
 
-**Traspaso al dueño:** cuando toque una acción de Junie Lite, el agente que cierra la sesión debe entregar un bloque `text` con el prompt completo y concreto para copiar y pegar, y guardarlo también en `STATUS.md` y `BACKLOG.md`. Incluye tarea/archivo, protocolo y rama/PR si existen; para retomas, el punto de continuación. No alcanza con decir "abrí Junie". Ver `AGENTS.md` → Traspasos.
+**Opcional:** desde 2026-12-22 las tareas las ejecutan agentes en la nube. Esta sección queda por si querés volver a usar Junie.
 
 ## 🧠 Modelo de frontera — GPT-6.1 Sol / Claude Opus 5.5
 
 - Elegí, por ejemplo, **GPT-6.1 Sol** en Codex o **Claude Opus 5.5** en Claude Code / un agente compatible. La categoría la define el modelo elegido, no la aplicación. Son ejemplos aceptados para las tareas 🧠; no es obligatorio usar Claude Code.
 - Arranque común: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». Claude Code tiene además el puntero `CLAUDE.md` → `AGENTS.md` y permisos propios en `.claude/settings.json`; esos permisos no se trasladan automáticamente a otros agentes.
 - Comprobá si hay `gh` o integración de GitHub. El protocolo contempla el traspaso al dueño si no los hay; disponer de herramientas no autoriza un merge sin pedido explícito para ese PR (ver `CONTRIBUTING.md`).
-- Sesión nueva para otra tarea o revisión. Durante **la misma tarea larga**, persistí las notas y compactá si la interfaz lo permite; después retomá el mismo ID, rama y PR. En **Codex CLI**, `/compact` resume el chat; comprobá su disponibilidad en otras interfaces. Fuente: [comandos oficiales de Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli). El procedimiento completo y el prompt de retoma están en `AGENTS.md` → Gestión de contexto.
+- Sesión nueva para otra tarea o revisión. Durante **la misma tarea larga**, persistí las notas y compactá si la interfaz lo permite; después retomá el mismo ID, rama y PR. En **Codex CLI**, `/compact` resume el chat; comprobá su disponibilidad en otras interfaces. Fuente: [comandos oficiales de Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli). El procedimiento completo y el prompt de retoma están en `docs/agents/session.md` → Gestión de contexto.
 - Si corre en un contenedor con proxy (como la auditoría): Docker Hub puede devolver 429 (usar el mirror `mirror.gcr.io` en el daemon) y los `docker build` no confían en el CA del proxy (ver `docs/audits/2026-10-10-initial.md` → Verificación).
+
+## Docker en la nube
+
+Probado el 2026-12-22 en la nube de Claude Code. Son ajustes del entorno: **no** se commitean.
+
+| Síntoma | Qué hacer |
+|---|---|
+| `docker` no responde | iniciar `dockerd` en segundo plano |
+| Docker Hub da 429 | mirror `https://mirror.gcr.io` en `/etc/docker/daemon.json` y reiniciar `dockerd` |
+| Maven da 429 (también `verify.sh`: «Maven no llegó a correr los tests») | reintentar; si sigue, mirror `https://maven-central.storage.googleapis.com/maven2` en `~/.m2/settings.xml` |
+| `client version 1.32 is too old` en los tests | Testcontainers anterior a 1.21.4: incorporar T-010 |
+| `docker build` con `PKIX path building failed` | la imagen no conoce el certificado del proxy: agregarlo en una **copia descartable** del repo, sin desactivar la validación TLS; o usar `./scripts/dev.sh`, que no construye imágenes |
 
 ## Prompt de inicio y contexto de nube
 
-Para la próxima tarea, consultá el ejecutor y el prompt concreto en `docs/STATUS.md`. Abrí una sesión nueva con ese ejecutor. Esta plantilla de implementación usa `T-NNN`; el traspaso debe entregarla con el ID real:
-
 ```text
-Leé AGENTS.md y seguí docs/agents/implementer.md para T-NNN.
-Primero comprobá STATUS, BACKLOG, git status y los PR abiertos.
-Al terminar, dejame el traspaso para la revisión que indique la tarea.
-No mergees salvo que te lo pida explícitamente para ese PR.
-Si necesitás compactar o cambiar de chat, primero guardá el punto de retoma
-como indica AGENTS.md; continuá la misma tarea, rama y PR.
+Leé AGENTS.md y seguí docs/agents/implementer.md con la primera tarea disponible de docs/BACKLOG.md.
+Al terminar, abrí el PR y pedí su revisión en una sesión nueva. No mergees.
 ```
 
-El dueño aportó este contexto para **la nube de Claude Code**. Si trabajás allí, podés agregar el siguiente bloque al prompt. Las instrucciones de `dockerd` y `/etc/docker/daemon.json` son para ese entorno Linux; en el Windows local de IntelliJ, comprobá Docker Desktop y el motor disponible.
-
-```text
-Contexto del entorno (solo si corrés en la nube de Claude Code):
-- La rama por defecto es development. Tenés mi permiso para crear la rama
-  exacta indicada por la tarea y pushearla aunque el entorno te asigne otra.
-  Si el push con ese nombre falla por una restricción del entorno, usá la
-  asignada y registrá el fallo y el nombre real en la tarea, STATUS y el PR.
-- Si docker no responde, comprobá el daemon; si no está iniciado, arrancá
-  dockerd en background en ese entorno.
-- Si Docker Hub devuelve 429, configurá el mirror https://mirror.gcr.io
-  en /etc/docker/daemon.json y reiniciá dockerd, conservando la configuración
-  existente. El ajuste es del entorno, no del repositorio.
-- Si docker build falla con PKIX path building failed por el CA del proxy,
-  registrá el bloqueo. No modifiques el Dockerfile del repo para evitar
-  la validación TLS; consultá docs/SETUP.md → Modelo de frontera.
-```
-
-La excepción de nombre de rama requiere esa **autorización explícita del dueño en la sesión**. Primero intentá la rama de la tarea; si necesitás la asignada, documentá la evidencia y conservá el ID T-NNN. No aplica al trabajo local habitual. El contexto de nube proviene del traspaso recibido; no se volvió a probar en esta revisión documental.
+Si el entorno asigna una rama y rechaza el nombre de la tarea, usá la asignada y anotala en la tarea y en el PR.

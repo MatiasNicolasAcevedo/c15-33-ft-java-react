@@ -17,6 +17,8 @@ G-1/G-2: `development` no tiene protección verificable, hay merges sin PR en el
    - Bypass list: vacía (o solo vos, si querés poder arreglar emergencias).
 3. (Opcional) **Renombrar `development` → `main`:** Settings → General → Default branch → ✏️. Si lo hacés, pedile a una sesión 🧠 que actualice docs y scripts (`git grep -n development`).
 
+> Si renombrás a `main`, mergeá antes los PR apilados y pedí el PR que cambia `development` en `ci.yml`, scripts y docs: hasta entonces la CI no corre al mergear.
+
 ## Limpieza de ramas (terminal, desde la raíz del repo)
 Ver qué ramas remotas ya están mergeadas:
 

@@ -1,0 +1,38 @@
+# T-018 · Restringir la escritura de imágenes a su dueño y a formatos de imagen
+- Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Iteración: 1
+- Rama: `fix/T-018-image-ownership` · Depende de: T-010
+- Revisa: 🧠 sesión nueva + 👤
+
+## Por qué
+Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), H-2 y H-3. `ImageController` no controla dueño: con un token `USER` se probó `PUT /img/{id}` (200) y `DELETE /img/{id}` (204) sobre la imagen de otro. `PUT` acepta `text/html` y `GET /img/{id}`, que es público, lo sirve como HTML. Pedir una imagen inexistente da 500.
+
+## Objetivo
+Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JPEG, PNG y WebP; una imagen inexistente da 404.
+
+## Alcance
+- Incluye: `PUT`/`DELETE /img/{id}` con control de dueño (403 si es ajena); `POST /img` y `POST /img/multi`: el front no los usa, eliminarlos o restringirlos a OWNER sin devolver la entidad; validar tipo por contenido (firma), no solo por el `Content-Type` del cliente, también en alta y edición de propiedad; 404 en lugar de 500.
+- **No incluye:** mover imágenes fuera de la DB, miniaturas, contrato con el front (T-012).
+
+## Leer antes
+- `backend/src/main/java/com/clonair/back/image/ImageController.java`
+- `backend/src/main/java/com/clonair/back/image/ImageServiceImp.java`
+- `backend/src/main/java/com/clonair/back/security/config/SecurityConfig.java`
+- `backend/src/main/java/com/clonair/back/common/error/`
+
+## Tests
+- **Primero los tests que fallan**: USER y otro OWNER hacen PUT y DELETE sobre una imagen ajena → 403 y la imagen no cambia.
+- El dueño → 200/204.
+- HTML declarado como `text/html` y HTML declarado como `image/png` → 400.
+- GET de imagen inexistente → 404 `application/problem+json`.
+
+## Criterios de aceptación
+- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
+- [ ] Ningún endpoint de escritura de `/img` funciona con un token USER
+- [ ] Ninguna respuesta de `/img` incluye la entidad `Image` ni sus bytes en JSON
+
+## Notas de implementación
+- Hecho: … · Pendiente: … · Próximo paso: …
+
+## Resultado
+- PR: #N · Qué cambió: … · Pendientes → …

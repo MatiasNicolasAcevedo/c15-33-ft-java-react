@@ -22,10 +22,10 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 - ✅ Registro e inicio de sesión con JWT (roles USER y OWNER).
 - ✅ Alta de propiedades con imágenes, servicios y ubicación (OWNER).
-- 🚧 Búsqueda y filtros por categoría/subcategoría (UI lista; el front llama al back local pero la home se rompe: T-011).
-- 🚧 Detalle de propiedad e imágenes (T-012).
+- 🚧 Búsqueda y filtros por categoría/subcategoría (UI lista; se rompe con propiedades publicadas: T-012).
+- 🚧 Detalle de propiedad e imágenes (T-012, T-021).
 - 🚧 Reservas y "mis viajes" (solo UI; sin back).
-- 🚧 Panel de administración (UI; permisos a corregir: T-003).
+- 🚧 Panel de administración (la API ya exige ADMIN; falta proteger la pantalla: T-026).
 
 🎬 [Video demostración](https://youtu.be/30RxYVl8nh8)
 
@@ -106,7 +106,7 @@ docker compose --profile app up -d --build --wait
 **Resultado esperado:** `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`
 
 5. Abrir: front http://localhost:8081 · API http://localhost:8080 · Swagger http://localhost:8080/swagger-ui
-   ⚠️ Hoy falla: la home muestra la pantalla de error (ver [T-011](docs/tasks/T-011-home-error-state.md)).
+   ⚠️ Hoy la home muestra un error en cuanto hay una propiedad publicada ([T-012](docs/tasks/T-012-image-contract.md)).
 6. Apagar y borrar los datos:
 
 ```bash
@@ -164,7 +164,7 @@ npm run dev
 ```
 
 **Resultado esperado:** `VITE … ready` y `Local: http://localhost:5173/`. Abrir esa URL.
-⚠️ Hoy falla: la home muestra la pantalla de error ([T-011](docs/tasks/T-011-home-error-state.md)).
+⚠️ Hoy la home muestra un error en cuanto hay una propiedad publicada ([T-012](docs/tasks/T-012-image-contract.md)).
 
 **7. Verificar todo** (desde la raíz):
 
@@ -172,7 +172,7 @@ npm run dev
 ./scripts/verify.sh
 ```
 
-**Resultado esperado hoy:** `server: ✅ build ✅ tests (31) ✅ cobertura` y `client: ❌ lint (93 problems) ✅ build` → ⚠️ el lint falla hasta [T-005](docs/tasks/T-005-frontend-lint.md).
+**Resultado esperado:** `server: ✅ build ✅ tests (118) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
 
 **8. Apagar y limpiar:** `Ctrl+C` en las terminales del back y del front, y desde la raíz:
 
@@ -195,11 +195,11 @@ docker compose down -v
 | `Bind for 0.0.0.0:3306 failed: port is already allocated` | hay otro MySQL local | apagarlo, o `DB_PORT=3307 docker compose up -d --wait` y `DB_PORT=3307` en `env.properties` |
 | `./mvnw: Permission denied` | checkout viejo sin bit de ejecución | `chmod +x backend/mvnw` o `sh mvnw …` |
 | `invalid target release: 17` | JDK menor a 17 | instalar JDK 17 o 21 (ver Prerrequisitos) |
-| El front muestra "Error code: 404" en la home | la home no maneja estados de carga/error | pendiente T-011 |
+| El front muestra "Error code: 404" en la home | hay una propiedad publicada (T-012) o la API no responde (T-011) | pendiente; ver [BACKLOG](docs/BACKLOG.md) |
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |
 
-_Verificado el 2026-10-10 en Ubuntu 24.04 con Java 21.0.12 (y 17.0.20 en contenedor), Node 22.22 (y 24 en contenedor), Docker 29.8.2 y Compose v5.6._
+_Verificado el 2026-12-22 en Ubuntu con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios. Opción A: con el certificado del proxy de la nube agregado a una copia de los Dockerfiles; sin proxy no hace falta._
 
 ## Tests y calidad
 
@@ -209,11 +209,11 @@ El front tiene 6 tests con Vitest, React Testing Library y MSW desde T-009 (PR #
 
 ## Cómo se trabaja
 
-Flujo de ramas, commits y PRs en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para desarrollo asistido por agentes ([`AGENTS.md`](AGENTS.md)): 🤖 **Junie Lite (Free)** mediante Air en IntelliJ toma tareas chicas y bien especificadas, 🧠 un **modelo de frontera** (p. ej. **GPT-6.1 Sol / Claude Opus 5.5**) lo complejo, y 👤 el dueño decide y mergea. La tarjeta al inicio de [`docs/STATUS.md`](docs/STATUS.md) indica la **próxima acción, tarea, ejecutor y prompt**; [`docs/BACKLOG.md`](docs/BACKLOG.md) muestra la cola y los cambios entre frontera y Lite. Para compactar y retomar la misma tarea, seguí [`AGENTS.md` → Gestión de contexto](AGENTS.md#5-gestión-de-contexto).
+Flujo de ramas, commits y PR en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para agentes: empiezan por [`AGENTS.md`](AGENTS.md), toman la primera tarea de [`docs/BACKLOG.md`](docs/BACKLOG.md), otro agente revisa cada PR y mergea el dueño.
 
 ## Estado y roadmap
 
-[`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría inicial](docs/audits/2026-10-10-initial.md).
+[`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría de cierre](docs/audits/2026-12-22-closeout.md).
 
 ## Capturas y diagramas
 

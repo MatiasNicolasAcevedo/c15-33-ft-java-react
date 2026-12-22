@@ -1,8 +1,8 @@
 # T-011 · Mostrar estados de carga, error y vacío en la home en vez de romperse
-- Estado: Bloqueada (por merge de T-012; T-004/T-009 satisfechas) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🤖 Junie Lite (Free)
+- Estado: Lista · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Fase: P0 Estabilizar
-- Rama: `fix/T-011-home-error-state` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-004, T-009, T-012 · Spec/ADR: —
-- Revisa: 🤖 Junie Lite (Free) (chat nuevo)
+- Rama: `fix/T-011-home-error-state` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-012 · Spec/ADR: —
+- Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
 F-2: si la API falla, `getAllProperties` (`apiRequests.jsx:228-246`) devuelve `undefined`, `CardContainer.jsx:18` lo guarda y `CardContainer.jsx:76` hace `properties.map` → excepción → la home muestra la pantalla 404 (verificado con Playwright en la auditoría).
@@ -32,6 +32,7 @@ La home muestra "Cargando…", un mensaje de error con botón "Reintentar", o el
 - [ ] Con el front corriendo (`npm run dev`) y el back apagado, la home muestra el mensaje de error y no la pantalla 404
 
 ## Notas de implementación
+- Actualización 2026-12-22: la ejecuta un agente en la nube; las menciones a Junie Lite de abajo son históricas. Con la API caída sigue apareciendo la pantalla 404 (probado).
 - Dependencias revisadas el 2026-10-13: T-009 mergeada en #13 (`dc27563`), runner y mocks disponibles. Se agrega T-012 como dependencia porque la respuesta real tiene imageUrls y CardContainer/HostCardItem esperan images: el caso de lista no vacía rompe antes de poder comprobar el título. Resolver ese contrato primero en frontera; después Lite usa el fixture actualizado, sin agregar un campo ficticio images al mock ni cambiar el contrato en esta tarea.
 - Orden: T-010 → T-012 → T-011 → T-013. Al mergear T-012, pasar esta tarea a la primera de Listas y preparar su prompt completo de implementación en STATUS/BACKLOG. No iniciar mientras haya un PR pendiente.
 - Hecho: … · Pendiente: … · Próximo paso: …

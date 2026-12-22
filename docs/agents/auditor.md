@@ -2,7 +2,7 @@
 
 **Lo puede usar:** solo 🧠 modelo de frontera (p. ej. GPT-6.1 Sol / Claude Opus 5.5).
 **Cuándo:** cada 5–10 PR mergeados, antes de un cambio grande (p. ej. una migración de P1) o cuando hay 2+ tareas `requiere 🧠` en "Bloqueadas".
-Trabajá **por bloques**; si el contexto se alarga, al cerrar un bloque guardá el checkpoint en el documento de la auditoría (bloque hecho, hallazgos, decisiones, pruebas, rama/PR y próximo bloque), actualizá `STATUS.md`, commit + push. Después compactá si la interfaz lo permite, o abrí una sesión nueva para retomar **la misma auditoría, rama y PR**. Seguí `AGENTS.md` → Gestión de contexto; no compactes entre auditoría y próxima tarea.
+Trabajá **por bloques**; si el contexto se alarga, al cerrar un bloque guardá el checkpoint en el documento de la auditoría (bloque hecho, hallazgos, decisiones, pruebas, rama/PR y próximo bloque), actualizá `STATUS.md`, commit + push. Después compactá si la interfaz lo permite, o abrí una sesión nueva para retomar **la misma auditoría, rama y PR**. Seguí `docs/agents/session.md` → Gestión de contexto; no compactes entre auditoría y próxima tarea.
 
 ## 0. Rama
 ```bash
@@ -30,7 +30,7 @@ git switch development && git pull && git switch -c docs/audit-AAAA-MM-DD
 - Decisiones del dueño tomadas desde la última vez → ADR en `docs/adr/` (plantilla `docs/agents/templates/adr.md`).
 - Tareas 🧠 prioritarias: **de a una**, cada una en su rama/PR con `implementer.md` (no dentro del PR de la auditoría).
 - Relevamiento liviano de lo que cambió (dimensiones de la auditoría inicial que se tocaron).
-- Reordená la cola y refiná 5–10 tareas en "Listas" en orden de ejecución, con 3–5 para 🤖 Junie Lite (Free) que cumplan la Definición de Listo (S/M, < ~400 líneas y < ~8 archivos, test de referencia existente, "Leer antes" + "Archivos previstos" acotados). No fijes un tamaño de contexto ni conviertas caracteres en tokens como medida exacta: si hay un indicador de contexto, usalo; si no, reducí lecturas y dividí tareas que no entren cómodamente.
+- Reordená la cola y refiná 5–10 tareas en "Listas" en orden de ejecución; que cumplan la Definición de Listo (S/M, < ~400 líneas y < ~8 archivos, test de referencia existente, "Leer antes" + "Archivos previstos" acotados). No fijes un tamaño de contexto ni conviertas caracteres en tokens como medida exacta: si hay un indicador de contexto, usalo; si no, reducí lecturas y dividí tareas que no entren cómodamente.
 - Si algo falla repetidamente (el 🤖 escala por lo mismo, revisiones flojas), ajustá `AGENTS.md`, plantillas o protocolos.
 
 ## 5. Cerrar

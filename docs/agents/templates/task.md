@@ -1,8 +1,8 @@
 # T-NNN · <Título en imperativo>
-- Estado: Lista · Prioridad: P0–P3 · Esfuerzo: S/M/L · Ejecuta: 🤖 Junie Lite (Free) | 🧠 modelo de frontera | 👤 dueño
-- Fase: <P0 Estabilizar | P1 Actualizar | P2 Terminar | P3 Pulir>
+- Estado: Lista · Prioridad: P0–P3 · Esfuerzo: S/M/L · Ejecuta: 🧠 modelo de frontera (nube) | 👤 dueño
+- Iteración: <1 | 2 | 3 | después de v0.1.0>
 - Rama: `<tipo>/T-NNN-slug` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-NNN · Spec/ADR: <links o "—">
-- Revisa: <🤖 Junie Lite (Free) (chat nuevo) | 🧠 modelo de frontera | 👤 dueño> (según la matriz de CONTRIBUTING)
+- Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
 <2–4 líneas: problema y evidencia (archivo:línea o hallazgo de la auditoría)>
