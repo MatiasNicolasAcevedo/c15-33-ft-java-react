@@ -53,4 +53,11 @@ describe('alta de propiedad', () => {
     expect(await screen.findByText('¡Propiedad Registrada!')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('avisa los límites de la API antes de enviar', () => {
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+
+    expect(screen.getByText(/de 1 a 10 fotos .* hasta 10 MB cada una/)).toBeInTheDocument()
+    expect(document.querySelector('textarea[name="description"]')).toHaveAttribute('maxlength', '255')
+  })
 })
