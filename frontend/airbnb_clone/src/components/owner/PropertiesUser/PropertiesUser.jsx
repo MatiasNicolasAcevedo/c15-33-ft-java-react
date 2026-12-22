@@ -1,6 +1,6 @@
 import { Heading, PropertieCard } from "../../cards";
 
-export const PropertiesUser = ({ properties }) => {
+export const PropertiesUser = ({ properties, onDelete }) => {
   return (
     <>
       <Heading
@@ -27,6 +27,7 @@ export const PropertiesUser = ({ properties }) => {
             location={property.location}
             value={property.value}
             imageIds={property.imageIds}
+            onDelete={() => onDelete(property)}
           />
         ))}
       </div>

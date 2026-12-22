@@ -127,10 +127,11 @@ describe('Eliminar una propiedad', () => {
     expect(deletedIds).toEqual([])
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
 
-    await waitFor(() => expect(screen.queryByRole('link', { name: /Casa/ })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(deletedIds).toEqual(['1'])
     expect(screen.getByText('Eliminaste «Casa».')).toBeVisible()
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Eliminaste «Casa».')).toHaveFocus()
+    expect(screen.queryByRole('link', { name: /Casa/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Cabaña/ })).toBeVisible()
     expect(localStorage.getItem('token')).toBe(token)
   })
@@ -197,7 +198,8 @@ describe('Eliminar una propiedad', () => {
     server.use(deleteHandler([], noContent))
     await user.click(second.getByRole('button', { name: 'Eliminar' }))
 
-    await waitFor(() => expect(screen.queryByRole('link', { name: /Cabaña/ })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('link', { name: /Cabaña/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
   })
 
