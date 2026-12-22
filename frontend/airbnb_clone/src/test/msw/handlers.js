@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { API_URL } from '../../services/config'
 
 // GET /v1/api/property → PropertyResponse[] de /v3/api-docs (T-009).
-// La API expone imageUrls; HostCardItem todavía recibe images (T-012).
+// imageIds: cada imagen se sirve en GET /v1/api/img/{id} (T-012).
 export const handlers = [
   http.get(`${API_URL}/property`, () => HttpResponse.json([
     {
@@ -14,7 +14,7 @@ export const handlers = [
       description: 'Alojamiento ficticio para tests',
       value: 120,
       active: true,
-      imageUrls: ['property-test-1.jpg'],
+      imageIds: ['image-test-1', 'image-test-2'],
       location: { id: 'location-test-1', country: 'Argentina', city: 'Mar del Plata' },
       bathroom: 1,
       bed: 2,

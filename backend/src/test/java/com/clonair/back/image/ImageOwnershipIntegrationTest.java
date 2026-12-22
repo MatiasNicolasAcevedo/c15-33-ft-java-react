@@ -6,6 +6,7 @@ import com.clonair.back.security.request.LoginRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -206,6 +207,24 @@ class ImageOwnershipIntegrationTest {
         assertProblem(restTemplate.getForEntity(IMAGES + "/missing/url", String.class), HttpStatus.NOT_FOUND);
         assertProblem(replace("missing", owner, PNG, "image/png"), HttpStatus.NOT_FOUND);
         assertProblem(delete("missing", owner), HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void property_whenItHasImages_returnsIdsThatServeThemWithoutToken() {
+        StoredImage image = createPropertyWithImage(createUser(Role.OWNER), filePart(PNG, "foto.png", "image/png"));
+
+        JsonNode detail = restTemplate.getForObject(PROPERTIES + "/" + image.propertyId(), JsonNode.class);
+        JsonNode catalog = restTemplate.getForObject(PROPERTIES, JsonNode.class);
+
+        assertThat(detail.path("imageIds")).extracting(JsonNode::asText).containsExactly(image.id());
+        assertThat(catalog).filteredOn(item -> image.propertyId().equals(item.path("id").asText()))
+                .singleElement()
+                .satisfies(item -> assertThat(item.path("imageIds")).isEqualTo(detail.path("imageIds")));
+        ResponseEntity<byte[]> served = restTemplate.getForEntity(
+                IMAGES + "/" + detail.path("imageIds").path(0).asText(), byte[].class);
+        assertThat(served.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(served.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
+        assertThat(served.getBody()).isEqualTo(PNG);
     }
 
     private record StoredImage(String id, String propertyId) { }
