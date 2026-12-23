@@ -15,7 +15,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 409 tests del back (95,15 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 364 del front (94,12 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 409 tests del back (95,15 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 365 del front (94,12 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |

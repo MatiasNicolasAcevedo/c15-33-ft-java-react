@@ -42,8 +42,9 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - El README todavía no enlaza la demo, porque falta activar GitHub Pages (T-044). El enlace va en un PR chico cuando abra; hasta entonces la tarea queda abierta.
 - En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
 - **`client` en rojo, también en `main`** desde T-042: fallaba `AdminPanel.test.jsx:210` (`toHaveFocus`), a veces. El test confirmaba el borrado antes de que el diálogo tomara su foco inicial, que llega con `requestAnimationFrame`; el diálogo le sacaba el foco al aviso y, al cerrarse, se perdía. Con ese cuadro demorado 60 ms fallan siempre cuatro tests (panel, propiedades y viajes); con `findFocusedDialog` pasan. La app no cambia: una persona no llega a confirmar en un cuadro.
+- **`demo` en rojo:** una falla del código, no del test (T-041). Al pasar de una pantalla con la barra de ambientes a otra sin ella, el aviso de tamaño podía llegar con la barra ya quitada: `Cannot destructure property 'scrollLeft' of 'bar.current' as it is null`. No se veía en pantalla. Test que la reproduce en `NavBar.test.jsx`; el recorrido de la demo que fallaba 2 de 24 veces pasa 60 de 60.
 - `verify.sh` ahora nombra los tests del front que fallan: el log de la CI no lo decía.
 
 ## Resultado  _(al cerrar)_
 - PR: [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50)
-- `verify.sh` en verde, con T-044 incorporada: 409 tests del back y 364 del front, lint y build.
+- `verify.sh` en verde, con T-044 incorporada: 409 tests del back y 365 del front, lint y build.

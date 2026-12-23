@@ -40,6 +40,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - El panel de ADMIN avisa cuando falla la carga y permite reintentar.
 - Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.
 - Un ambiente desconocido en la URL ya no queda cargando para siempre.
+- Un error de JavaScript, sin efecto a la vista, al salir de una pantalla con la barra de ambientes.
 - Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
 
 ## [0.1.0] - 2026-12-23
