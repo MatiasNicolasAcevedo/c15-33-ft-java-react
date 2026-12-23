@@ -17,6 +17,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - «Información personal» se puede editar: nombre, apellido, país, teléfono y descripción. Cada usuario edita solo su perfil; el mail, la contraseña y el rol no se cambian por ahí.
 
 ### Cambiado
+- Publicar pide la ciudad, usa el mismo formulario que la edición y termina en «Propiedades», con un aviso.
+- «Propiedades» marca las inactivas y permite publicar otra.
+- El panel de ADMIN está en español, sin identificadores, busca por nombre, apellido o mail y en celular usa tarjetas.
 - Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.
 - El buscador ofrece, en español, solo los países con alojamientos, y conserva la búsqueda al reabrirlo.
 - La barra de ambientes ocupa todo el ancho, marca el elegido y en celular muestra que hay más.
@@ -32,6 +35,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
+- Las propiedades nuevas se guardaban con «ciudad» como ciudad.
+- El panel de ADMIN avisa cuando falla la carga y permite reintentar.
 - Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.
 - Un ambiente desconocido en la URL ya no queda cargando para siempre.
 - Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.

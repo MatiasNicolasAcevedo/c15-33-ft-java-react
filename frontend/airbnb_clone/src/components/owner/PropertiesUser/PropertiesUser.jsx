@@ -1,12 +1,13 @@
-import { Heading, PropertieCard } from "../../cards";
+import { PropertieCard } from "../../cards";
+import { ButtonLink } from "../../shared";
 
 export const PropertiesUser = ({ properties, onDelete }) => {
   return (
     <>
-      <Heading
-        title="Propiedades"
-        subtitle="Lista de tus propiedades"
-      />
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
+        <h1 className="text-2xl font-bold">Propiedades</h1>
+        <ButtonLink to="/property-register">Publicar una propiedad</ButtonLink>
+      </div>
       <div
         className="
           pt-6
@@ -27,6 +28,7 @@ export const PropertiesUser = ({ properties, onDelete }) => {
             location={property.location}
             value={property.value}
             imageIds={property.imageIds}
+            active={property.active}
             onDelete={() => onDelete(property)}
           />
         ))}
