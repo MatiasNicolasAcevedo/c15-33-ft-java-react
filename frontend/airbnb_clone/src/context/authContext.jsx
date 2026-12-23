@@ -36,6 +36,11 @@ export const AuthProvider = ({ children }) => {
       }
     }, [loadUser, logoutUser]);
 
+    /** Muestra el perfil recién guardado, salvo que mientras tanto se haya cerrado o cambiado la sesión. */
+    const updateSessionUser = useCallback((profile) => {
+      setUser((current) => (current?.id === profile.id ? profile : current));
+    }, []);
+
     // Al abrir la app, recupera la sesión del token guardado. Si no se puede, se sigue sin sesión.
     useEffect(() => {
       loadUser().catch(() => {});
@@ -45,7 +50,7 @@ export const AuthProvider = ({ children }) => {
     const isOwner = user && user.role === 'OWNER';
 
   return (
-    <AuthContext.Provider value={{ user, isRestoring, startSession, logoutUser, isAdmin, isOwner }}>
+    <AuthContext.Provider value={{ user, isRestoring, startSession, logoutUser, updateSessionUser, isAdmin, isOwner }}>
       {children}
     </AuthContext.Provider>
   );

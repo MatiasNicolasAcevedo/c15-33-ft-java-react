@@ -1,5 +1,5 @@
 # T-037 · Armar un catálogo de demo con más propiedades
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #44 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-o2ay2s`, asignada por el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -34,7 +34,7 @@ La app de demo se ve llena, cada ambiente tiene al menos un resultado y la prime
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, corrido por partes (`--server` y `--client`): con `main` incorporada (PR 41, 42 y 43), 381 tests del back (93,59 → 93,61 % de líneas) y 213 del front (91,34 → 91,35 %)
 - [x] Correr `seed-demo.sh` dos veces: la segunda informa 0 creadas. Evidencia: con la base vacía, `12 creadas, 0 ya existían`; al repetir, `0 creadas, 12 ya existían`
 - [x] Con una base creada antes del cambio, la app levanta y muestra las fotos que ya había. Evidencia: base creada con `main` (3593955), cuatro propiedades de demo y una con tres fotos; al levantar este cambio, los mismos `imageIds` en el mismo orden, y el seed sumó las 8 que faltaban
-- [ ] El job `e2e` pasa en GitHub
+- [x] El job `e2e` pasa en GitHub. Evidencia: [PR #44](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/44), 28 de 28
 - [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: Chromium contra `dev.sh`; capturas en los archivos del proyecto (`etapa2/T-037/`) y 28 pruebas de punta a punta en verde en los dos anchos
 
 ## Notas de implementación  _(las completa quien implementa)_
@@ -47,4 +47,4 @@ La app de demo se ve llena, cada ambiente tiene al menos un resultado y la prime
 - **Tests cambiados:** los de `PropertiesContainer` y `HostCardItem` buscaban solo el país; ahora piden «Ciudad, País».
 
 ## Resultado  _(al cerrar)_
-- 12 propiedades (nueve ambientes, cuatro tipos; cinco con tres fotos), `demo-guest@clonair.local` y fotos en orden de subida. Pendiente: revisión y job `e2e` en GitHub.
+- 12 propiedades (nueve ambientes, cuatro tipos; cinco con tres fotos), `demo-guest@clonair.local` y fotos en orden de subida. Mergeada en el [PR #44](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/44).

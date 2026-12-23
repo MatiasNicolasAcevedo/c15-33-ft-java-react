@@ -63,6 +63,14 @@ test('alta y cuenta son accesibles', async ({ page }) => {
     await expectAccessible(page)
   })
 
+  await test.step('perfil, con un error a la vista', async () => {
+    await page.goto('/personal-info')
+    await page.getByLabel('Apellido').fill('')
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByLabel('Apellido')).toHaveAccessibleDescription('es obligatorio')
+    await expectAccessible(page)
+  })
+
   await test.step('menú de la cuenta', async () => {
     await page.getByRole('button', { name: 'Menu' }).click()
     await expect(page.getByRole('menu')).toBeVisible()
