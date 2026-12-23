@@ -216,7 +216,7 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `18 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `20 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
 
 ## Cómo se trabaja
 

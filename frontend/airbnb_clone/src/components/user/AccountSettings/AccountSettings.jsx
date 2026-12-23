@@ -6,6 +6,7 @@ import {
   faHotel,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../../context/authContext";
+import { useTitle } from "../../../hooks/useTitle";
 
 const ownerSections = [
     {
@@ -41,6 +42,7 @@ const roleNames = {
 };
 
 export const AccountSettings = () => {
+  useTitle("Cuenta");
   const { user, isRestoring } = useAuth();
 
   if (!user) {
