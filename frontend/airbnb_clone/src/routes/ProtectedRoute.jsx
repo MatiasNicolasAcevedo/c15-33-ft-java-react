@@ -4,6 +4,7 @@ import { Button } from "@material-tailwind/react";
 import Forms from "../components/forms/Forms";
 import { LoadingState } from "../components/shared";
 import { useAuth } from "../context/authContext";
+import { useTitle } from "../hooks/useTitle";
 
 const onlyFor = {
   OWNER: "Esta página es solo para propietarios.",
@@ -11,6 +12,7 @@ const onlyFor = {
 };
 
 const LoginNotice = () => {
+  useTitle("Iniciá sesión");
   const [openLogin, setOpenLogin] = useState(false);
   const [openSignUp, setOpenSignUp] = useState(false);
 
@@ -28,12 +30,16 @@ const LoginNotice = () => {
   );
 }
 
-const ForbiddenNotice = ({ role }) => (
-  <div className="mt-8 flex flex-col items-center gap-4 px-4 text-center">
-    <p role="status">{onlyFor[role]}</p>
-    <Link to="/" className="underline">Volver al inicio</Link>
-  </div>
-);
+const ForbiddenNotice = ({ role }) => {
+  useTitle("Sin permiso");
+
+  return (
+    <div className="mt-8 flex flex-col items-center gap-4 px-4 text-center">
+      <p role="status">{onlyFor[role]}</p>
+      <Link to="/" className="underline">Volver al inicio</Link>
+    </div>
+  );
+}
 
 /**
  * Muestra la pantalla solo con sesión iniciada y, si se indica, con ese rol. Es una ayuda de uso:

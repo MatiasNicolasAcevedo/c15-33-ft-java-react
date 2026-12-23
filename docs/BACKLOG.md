@@ -4,7 +4,7 @@
 
 ## En revisión
 
-Nada por ahora.
+- [T-035](tasks/T-035-own-brand.md) · Marca propia, título e ícono de la pestaña y pie de página.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -32,7 +32,6 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-035](tasks/T-035-own-brand.md) | Marca propia, título e ícono de la pestaña y pie de página | — |
 | [T-036](tasks/T-036-property-detail.md) | Detalle en español, con ciudad, servicios y galería | — |
 | [T-037](tasks/T-037-demo-catalogue.md) | 12 propiedades de demo, un huésped de prueba y fotos en orden | — |
 | [T-038](tasks/T-038-reservations-api.md) | Reservas en la API ([spec](specs/reservations.md)) | — |

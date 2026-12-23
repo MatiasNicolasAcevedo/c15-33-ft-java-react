@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Marca de Clonair: dos casas iguales, una detrás de la otra. -->
+  <rect width="32" height="32" rx="8" fill="#d32f2f"/>
+  <path d="M20 6.5 28 13.5V23H12V13.5Z" fill="#ff9e94" stroke="#ff9e94" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M12.5 10 21 17.5V26H4V17.5Z" fill="#fff" stroke="#d32f2f" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M10 26V21.5a2.5 2.5 0 0 1 5 0V26Z" fill="#d32f2f"/>
+</svg>

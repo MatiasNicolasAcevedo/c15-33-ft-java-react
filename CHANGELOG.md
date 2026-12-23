@@ -2,6 +2,16 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- Marca propia: logo, ícono de la pestaña y título en cada pantalla («Casa del lago · Clonair»).
+- Pie de página con el aviso de proyecto de portfolio, el código y el equipo.
+- Enlace «Saltar al contenido» para quien navega con teclado.
+
+### Quitado
+- El logo y el nombre de Airbnb, que son marcas ajenas.
+
 ## [0.1.0] - 2026-12-23
 
 Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Spinner } from "@material-tailwind/react";
 import { Container, EmptyState, HostCardItem } from "..";
+import { useTitle } from "../../hooks/useTitle";
 import { getAllProperties } from "../../services/apiRequests";
 
 
@@ -21,6 +22,7 @@ const parseServices = (text) => {
 };
 
 const FilteredFilters = () => {
+    useTitle('Alojamientos filtrados');
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
     

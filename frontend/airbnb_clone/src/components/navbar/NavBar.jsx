@@ -1,11 +1,11 @@
-import LogoIcon from "../../assets/logoicon/LogoIcon";
+import { Logo } from "../shared";
 import { Button, Menu, MenuHandler, MenuItem, MenuList, Typography } from "@material-tailwind/react";
 import  { useEffect, useRef, useState } from 'react';
 import { Search } from "../search/Search";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import Forms from "../forms/Forms";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/authContext";
 
 
@@ -58,7 +58,7 @@ export const NavBar = ({ hideSearch }) => {
     return ( 
             <> 
                 <section className="py-3 px-4 sm:px-8 flex flex-wrap sm:flex-nowrap gap-y-2 justify-between items-center">        
-                <Link to="/" aria-label="Ir al inicio"><LogoIcon/></Link>
+                <Logo/>
                     {!hideSearch && <div className="flex flex-col justify-center items-center sm:-ml-8 sm:mr-4" ref={navRef}>
                         <Button variant="outlined" onClick={openSearch} aria-expanded={isSearchOpen} className="box-border flex items-center gap-2 rounded-3xl border border-gray-300 shadow-md hover:shadow-lg px-3 py-1">                              
                             <div className="flex items-center">
