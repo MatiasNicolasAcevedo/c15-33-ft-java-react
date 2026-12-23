@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-013](tasks/T-013-e2e-infra.md) · Pruebas de punta a punta en celular y escritorio · [PR #29](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/29).
+- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -24,7 +24,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-017, T-020 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
 | [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
@@ -36,6 +35,9 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
+
+**De T-026** (conviene antes de `v0.1.0`)
+- «Borrar usuario» del panel de ADMIN borra a otro: abre un diálogo por fila y confirma sobre el último usuario de la lista, con todas sus propiedades. Además, el panel no avisa los errores. Hasta corregirlo, no borrar usuarios desde el panel.
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
@@ -70,6 +72,9 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 **De T-030**
 - Agregar o quitar una sola foto: hoy, elegir fotos nuevas reemplaza todas las que había.
 - El alta no pide la ciudad y guarda siempre «ciudad» (`PropertyRegister.jsx`); al editar sí se puede corregir.
+- Corregir «Parilla» → «Parrilla» en `components/property/propertyOptions.js`.
+- Test: editar con una foto válida junto a una inválida.
+- Test del filtro por servicio.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
@@ -97,4 +102,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

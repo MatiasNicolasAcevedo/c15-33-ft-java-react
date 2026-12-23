@@ -163,11 +163,12 @@ public class PropertyServiceImp implements PropertyService {
                 Optional<User> userOptional = userService.findByUsername(userDetails.getUsername());
                 User user = userOptional.orElseThrow(() -> new NotFoundException("User not found"));
 
-                if (user.getRole() == Role.OWNER) {
+                if (user.getRole() == Role.OWNER || user.getRole() == Role.ADMIN) {
                     Property property = propertyRepository.findById(id)
                             .orElseThrow(() -> new NotFoundException("Property not found"));
 
-                    if (property.getUser().getUsername().equals(userDetails.getUsername())) {
+                    if (user.getRole() == Role.ADMIN
+                            || property.getUser().getUsername().equals(userDetails.getUsername())) {
                         propertyRepository.delete(property);
                     } else {
                         throw new ForbiddenException("No tiene permiso para eliminar esta propiedad");
