@@ -2,7 +2,7 @@ import { DetailCardCategory } from "../";
 
 export const DetailCardInfo = ({ 
   description,
-  userName,
+  hostName,
   bed,
   bedroom,
   bathroom,
@@ -26,7 +26,7 @@ export const DetailCardInfo = ({
           items-center
           gap-2"
         >
-          <div>Anfitrión: {userName}</div>
+          <div>Anfitrión: {hostName}</div>
         </div>
 
         <div className="

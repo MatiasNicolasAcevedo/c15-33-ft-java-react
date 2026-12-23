@@ -12,6 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -140,8 +143,21 @@ class PropertyServiceImpTest {
             assertThat(response).isNotNull();
             assertThat(response.id()).isEqualTo("prop-1");
             assertThat(response.title()).isEqualTo("Test Property");
-            assertThat(response.username()).isEqualTo("owner@example.test");
+            assertThat(response.hostName()).isEqualTo("Owner");
             assertThat(response.category()).isEqualTo(Category.APARTMENT);
+        }
+
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(strings = {"", " "})
+        void getOne_whenOwnerHasNoFirstname_returnsGenericHostName(String firstname) throws Exception {
+            ownerUser.setFirstname(firstname);
+            when(propertyRepository.findById("prop-1"))
+                    .thenReturn(Optional.of(createProperty("prop-1", ownerUser)));
+
+            PropertyResponse response = propertyService.getOne("prop-1");
+
+            assertThat(response.hostName()).isEqualTo("Anfitrión");
         }
     }
 

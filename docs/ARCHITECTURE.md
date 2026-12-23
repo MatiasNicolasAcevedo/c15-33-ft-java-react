@@ -63,7 +63,7 @@ sequenceDiagram
 ```
 
 - Stateless (`SessionCreationPolicy.STATELESS`), CSRF deshabilitado. Públicos: `/v1/api/auth/*`, `/swagger-ui/**`, `/v3/api-docs/**`, GET de catálogo/imágenes, `/error` y `GET /actuator/health`.
-- Roles `USER`, `OWNER`, `ADMIN` (`Role.java`) como authorities **sin prefijo** `ROLE_`. `SecurityConfig` restringe listado y borrado de usuarios a ADMIN; el chequeo OWNER/dueño permanece en `PropertyServiceImp` e `ImageServiceImp`.
+- Roles `USER`, `OWNER`, `ADMIN` (`Role.java`) como authorities **sin prefijo** `ROLE_`. `SecurityConfig` restringe listado y borrado de usuarios a ADMIN; el chequeo OWNER/dueño permanece en `PropertyServiceImp` e `ImageServiceImp`, y el de perfil propio en `UserServiceImp`.
 
 ## Modelo de datos
 
@@ -88,14 +88,14 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | Endpoint | Pantalla (front) | Estado |
 |---|---|---|
 | `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN se asigna por base/seed. |
-| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token) |
-| `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token) |
-| `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token) |
+| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
+| `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
+| `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER |
 | `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | |
 | `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
-| `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Requiere autenticación |
+| `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. ⚠️ contrato de URLs pendiente (T-012) |

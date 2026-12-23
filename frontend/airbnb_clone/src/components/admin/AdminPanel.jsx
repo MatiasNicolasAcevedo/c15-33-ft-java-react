@@ -243,7 +243,7 @@ export const AdminPanel = () => {
                                       </tr>
                                     </thead>
                                     <tbody>
-                                      {userProperties==""? <Typography>No hay propiedades registradas</Typography> :userProperties.map(({ title, id,  username, active }) => (
+                                      {userProperties==""? <Typography>No hay propiedades registradas</Typography> :userProperties.map(({ title, id, hostName, active }) => (
                                         <tr key={id} className="even:bg-blue-gray-50/50">
                                           <td className="p-4">
                                             <Typography variant="small" color="blue-gray" className="font-normal">
@@ -257,7 +257,7 @@ export const AdminPanel = () => {
                                           </td>
                                           <td className="p-4">
                                             <Typography variant="small" color="blue-gray" className="font-normal">
-                                              {username}
+                                              {hostName}
                                             </Typography>
                                           </td>
                                           <td className="p-4">                                            

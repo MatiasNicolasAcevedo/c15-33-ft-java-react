@@ -1,11 +1,14 @@
 package com.clonair.back.user;
 
 import com.clonair.back.property.Property;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +24,16 @@ class UserServiceImpTest {
     private UserRepository userRepository;
     @InjectMocks
     private UserServiceImp userService;
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private void authenticate(User user) {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
+    }
 
     @Test
     void getOne_whenIdDoesNotExist_throws() {
@@ -39,6 +52,7 @@ class UserServiceImpTest {
                 .firstname("Test").lastname("Owner").country("Argentina").role(Role.OWNER)
                 .properties(List.of(property)).contact("test-contact").description("test-description")
                 .build();
+        authenticate(user);
         when(userRepository.findByUsername(user.getUsername())).thenReturn(Optional.of(user));
 
         UserResponse response = userService.getByUsername(user.getUsername(), "unused-token");

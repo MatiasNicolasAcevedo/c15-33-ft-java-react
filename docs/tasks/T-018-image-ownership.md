@@ -1,5 +1,5 @@
 # T-018 · Restringir la escritura de imágenes a su dueño y a formatos de imagen
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #19 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-0zbgko` (asignada por la nube, en lugar de `fix/T-018-image-ownership`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -42,8 +42,6 @@ Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JP
 - `POST /img` y `POST /img/multi` se eliminaron: sin una propiedad, la imagen no tiene dueño.
 - El tipo guardado sale de la firma del contenido (`ImageFormat`), en un único lugar que usan el alta, la edición y el reemplazo.
 - Las filas anteriores con un tipo no permitido se sirven como descarga; no se tocan datos de la base.
-- Apilado sobre el PR #18 (T-017): se mergea después, con la base en `main`.
-- Pendiente: revisión independiente y merge.
 
 ## Resultado
 - PR: [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19) · Qué cambió: solo el dueño modifica o borra sus fotos, solo se aceptan JPEG, PNG y WebP, y `/img` no devuelve datos internos · Pendientes → foto nueva al editar (T-030); contrato de URLs (T-012)

@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-018](tasks/T-018-image-ownership.md) · Cualquier usuario pisa o borra imágenes ajenas · [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19).
+- [T-019](tasks/T-019-public-data-exposure.md) · Mails y perfiles expuestos; propiedades inactivas visibles · [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -12,7 +12,6 @@
 |---|---|---|
 | [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
 | [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
-| [T-019](tasks/T-019-public-data-exposure.md) | Mails y perfiles expuestos; propiedades inactivas visibles | T-010, T-031 |
 | [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
@@ -50,6 +49,7 @@
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
 **De la auditoría de cierre**
+- Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
 - Límite de intentos de login (H-7): necesario antes de una demo pública.
 - Subir los umbrales de cobertura a medida que crece (C-3): conviene hacerlo en cada tarea.
 - 🧠 `.gitattributes` con LF para scripts y `backend/mvnw` (el build falla con CRLF en Windows).
@@ -84,4 +84,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-015, T-016 y T-017, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-015, T-016, T-017 y T-018, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

@@ -12,7 +12,7 @@ describe('getAllProperties', () => {
       {
         id: 'property-test-1',
         title: 'Casa de prueba',
-        username: 'owner@example.test',
+        hostName: 'Ana',
         category: 'HOUSE',
         subCategory: 'BEACH',
         description: 'Alojamiento ficticio para tests',
