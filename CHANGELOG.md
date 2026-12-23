@@ -10,6 +10,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - Enlace «Saltar al contenido» para quien navega con teclado.
 - El detalle muestra ciudad y país, los servicios con su ícono y una galería con todas las fotos, que se recorre con botones, teclado o deslizando.
 - Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas. Todavía sin pantallas y sin pagos.
+- «Información personal» se puede editar: nombre, apellido, país, teléfono y descripción. Cada usuario edita solo su perfil; el mail, la contraseña y el rol no se cambian por ahí.
 
 ### Cambiado
 - Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.

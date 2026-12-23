@@ -23,11 +23,12 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 - Registrarse e iniciar sesión con JWT, con los roles USER y OWNER.
 - Buscar alojamientos por país y capacidad, y filtrarlos por tipo, ambiente, precio y servicios.
+- Editar el perfil propio.
 - Ver el detalle de un alojamiento, con su galería de fotos y sus servicios, y compartir su enlace.
 - Publicar, editar y borrar propiedades con fotos (OWNER).
 - Administrar usuarios y propiedades (ADMIN). Para probarlo en local: `./scripts/create-admin.sh`.
 
-**Qué falta:** las pantallas de reservas y «mis viajes», que la API ya tiene, y la edición del perfil. Están en el [backlog](docs/BACKLOG.md).
+**Qué falta:** las pantallas de reservas y «mis viajes», que la API ya tiene. Están en el [backlog](docs/BACKLOG.md).
 
 🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
 

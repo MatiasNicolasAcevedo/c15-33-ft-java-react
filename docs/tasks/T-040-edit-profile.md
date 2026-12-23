@@ -1,7 +1,7 @@
 # T-040 · Editar el perfil propio
-- Estado: Lista · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `feat/T-040-edit-profile` (desde `main` actualizado) · Depende de: — · Spec/ADR: —
+- Rama: `claude/project-thread-64p996` (la que asignó el entorno, en lugar de `feat/T-040-edit-profile`) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
@@ -31,12 +31,17 @@ Cada usuario edita sus datos y los ve guardados al recargar.
 - RTL: guardar, error por campo, error de la API sin perder lo escrito.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
-- [ ] Los usuarios creados por los scripts, con país `AR`, pueden guardar
-- [ ] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa. Evidencia: 2026-12-23, 378 → 406 tests del back (93,59 % → 95,13 % de líneas) y 212 → 219 del front (91,34 % → 91,58 %, con Node 24)
+- [x] Los usuarios creados por los scripts, con país `AR`, pueden guardar. Evidencia: `demo-owner` desde el navegador; `demo-admin` por la API con el país en `AR`; `profile.spec.ts` usa una cuenta con `AR`
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: guardado y error por campo; 26 pruebas de punta a punta contra `dev.sh`. Las capturas están en los archivos del proyecto (`etapa4/T-040/`), no incrustadas en el PR
 
-## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+## Notas de implementación
+- Permisos primero: sin el endpoint, los tests nuevos daban 405 en lugar de 200 y 403.
+- El permiso se comprueba antes de leer el perfil: un id que no existe da 403, igual que uno ajeno.
+- `AR` se muestra como «Argentina» y se guarda así, que es lo que usan el registro y la lista. Un país que no está en la lista se conserva.
+- `ApiError` lleva ahora `errors`, el motivo de cada campo que rechazó la API. Las demás pantallas no lo usan todavía (Backlog, De T-022).
+- El campo de descripción es un `textarea` propio: el de Material Tailwind no asocia su etiqueta.
+- `demo.spec.ts` deja de comprobar que el perfil no se edite; lo reemplaza `profile.spec.ts`.
 
-## Resultado  _(al cerrar)_
-- Pendiente.
+## Resultado
+- Qué cambió: `PUT /v1/api/user/{id}` y «Información personal» editable · Pendientes → el teléfono del registro (Backlog, De T-040)
