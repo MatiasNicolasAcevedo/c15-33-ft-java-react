@@ -26,7 +26,7 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 - Back: test de matriz rol × endpoint que falle si se agrega un endpoint sin regla.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 296 tests del back (92,01 % → 92,18 % de líneas) y 108 del front (68,45 % → 80,82 %)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, con T-030 incorporada, 300 tests del back (92,33 % → 92,51 % de líneas) y 124 del front (72,87 % → 84,73 %)
 - [x] `/test` ya no existe. Evidencia: la URL muestra la página 404 (test y Chromium)
 - [ ] ADMIN local creado con el script, siguiendo solo la documentación. Evidencia: `./scripts/dev.sh` y `./scripts/create-admin.sh` (dos veces: es idempotente); el ADMIN entró al panel
 
@@ -45,4 +45,4 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 - Fuera de alcance, encontrado al probar: «Borrar usuario» tiene la misma falla y borra a otro (Backlog, De T-026).
 
 ## Resultado
-- PR: [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31) · Qué cambió: pantallas según el rol, matriz de permisos probada, borrado de propiedades por ADMIN y script para crear un ADMIN local · Pendientes → «Borrar usuario» (Backlog), edición (T-030)
+- PR: [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31) · Qué cambió: pantallas según el rol, matriz de permisos probada, borrado de propiedades por ADMIN y script para crear un ADMIN local · Pendientes → «Borrar usuario» (Backlog)

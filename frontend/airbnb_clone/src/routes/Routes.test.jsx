@@ -16,6 +16,7 @@ vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
 const screens = {
   '/property-register': () => screen.findByText('Información de la propiedad'),
   '/properties': () => screen.findByText('No tenés ninguna propiedad publicada... ¡por ahora!'),
+  '/properties-form/casa-1': () => screen.findByText('No encontramos esta propiedad entre las tuyas'),
   '/admin-panel': () => screen.findByText('Panel de Administración de Usuarios'),
   '/account-settings': () => screen.findByText(`Ana, ${ana.username}`),
   '/personal-info': () => screen.findByDisplayValue('Prueba'),
@@ -53,14 +54,13 @@ describe('acceso a cada pantalla según el rol', () => {
     // ruta, sin sesión, USER, OWNER, ADMIN
     ['/property-register', login, onlyOwners, allowed, onlyOwners],
     ['/properties', login, onlyOwners, allowed, onlyOwners],
-    ['/properties-form', login, onlyOwners, null, onlyOwners], // con OWNER: T-030
+    ['/properties-form/casa-1', login, onlyOwners, allowed, onlyOwners],
     ['/admin-panel', login, onlyAdmins, onlyAdmins, allowed],
     ['/account-settings', login, allowed, allowed, allowed],
     ['/personal-info', login, allowed, allowed, allowed],
     ['/trips', login, allowed, allowed, allowed],
   ].flatMap(([path, ...expected]) => ['sin sesión', 'USER', 'OWNER', 'ADMIN']
     .map((role, index) => ({ path, role, expected: expected[index] }))
-    .filter((testCase) => testCase.expected)
   ))('$path · $role', async ({ path, role, expected }) => {
     if (role !== 'sin sesión') signInAs(role)
 

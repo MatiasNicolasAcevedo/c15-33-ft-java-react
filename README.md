@@ -22,7 +22,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 - ✅ Registro e inicio de sesión con JWT (roles USER y OWNER).
 - ✅ Alta de propiedades con imágenes, servicios y ubicación (OWNER).
-- 🚧 Búsqueda y filtros por categoría/subcategoría (el filtro por servicio todavía no da resultados: Backlog).
+- ✅ Búsqueda y filtros por categoría, subcategoría y servicios.
 - ✅ Detalle de propiedad e imágenes.
 - 🚧 Reservas y "mis viajes" (solo UI; sin back).
 - 🚧 Panel de administración, solo para ADMIN (borrar usuarios desde el panel tiene una falla: Backlog). Para probarlo en local: `./scripts/create-admin.sh`.

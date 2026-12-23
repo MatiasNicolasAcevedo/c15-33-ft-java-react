@@ -65,7 +65,7 @@ const router = createBrowserRouter([
                 element: <ProtectedRoute role="OWNER"><PropertiesContainer /></ProtectedRoute>
             },
             {
-                path: "/properties-form",
+                path: "/properties-form/:id",
                 element: <ProtectedRoute role="OWNER"><PropertiesUpdateForm /></ProtectedRoute>
             }
         ],

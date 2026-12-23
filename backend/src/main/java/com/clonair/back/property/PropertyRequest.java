@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.groups.Default;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -38,7 +39,8 @@ public record PropertyRequest(
         @NotNull(message = "es obligatorio")
         Boolean active,
 
-        @NotNull(message = "es obligatorio")
+        // Al editar puede faltar: se conservan las fotos que ya tiene la propiedad.
+        @NotNull(message = "es obligatorio", groups = OnCreate.class)
         @UploadedImages
         List<MultipartFile> images,
 
@@ -66,7 +68,14 @@ public record PropertyRequest(
         List<@OneOf(ServiceType.class) String> services
     ){
 
+    /** Reglas del alta: todas las de la edición y, además, al menos una foto. */
+    public interface OnCreate extends Default { }
+
     public PropertyRequest {
+        // Un selector de archivos sin elegir nada manda una parte vacía: es lo mismo que no mandar fotos.
+        if (images != null && !images.isEmpty() && images.stream().allMatch(MultipartFile::isEmpty)) {
+            images = null;
+        }
         // En multipart los navegadores mandan cada salto de línea como \r\n: contaría doble contra el máximo.
         if (description != null) {
             description = description.replace("\r\n", "\n");

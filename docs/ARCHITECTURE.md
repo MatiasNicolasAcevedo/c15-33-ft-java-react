@@ -92,7 +92,7 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
 | `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER. Reglas en `PropertyRequest` |
-| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | Mismas reglas que el alta |
+| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | 200 sin cuerpo; solo dueño. Mismas reglas que el alta, pero las fotos son opcionales: sin fotos nuevas conserva las que tiene; con fotos nuevas, reemplazan a todas |
 | `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
@@ -128,7 +128,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 |---|---|---|---|---|
 | `/`, `/property-detail/:id`, `/filtered-*` | ✅ | ✅ | ✅ | ✅ |
 | `/account-settings`, `/personal-info`, `/trips` | pide login | ✅ | ✅ | ✅ |
-| `/property-register`, `/properties`, `/properties-form` | pide login | aviso | ✅ | aviso |
+| `/property-register`, `/properties`, `/properties-form/:id` | pide login | aviso | ✅ | aviso |
 | `/admin-panel` | pide login | aviso | aviso | ✅ |
 
 Mientras se restaura la sesión se muestra «Cargando…». Si la sesión vence con una pantalla abierta, la pantalla sigue a la vista para no perder lo escrito.
@@ -141,7 +141,7 @@ La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginReques
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `imageIds`: cada imagen se pide en `GET /v1/api/img/{id}`.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`: cada imagen se pide en `GET /v1/api/img/{id}`.
 
 ## Arquitectura objetivo
 
