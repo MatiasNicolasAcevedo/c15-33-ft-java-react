@@ -4,8 +4,7 @@
 
 ## En revisión
 
-- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
-- [T-032](tasks/T-032-admin-delete-user.md) · «Borrar usuario» del panel de ADMIN borra al elegido · [PR #33](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/33), apilado sobre #31
+- [T-032](tasks/T-032-admin-delete-user.md) · «Borrar usuario» del panel de ADMIN borra al elegido · [PR #33](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/33)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -103,4 +102,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
