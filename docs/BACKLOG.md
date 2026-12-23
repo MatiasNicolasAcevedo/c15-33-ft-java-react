@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-042](tasks/T-042-owner-admin-polish.md) · Alta con ciudad, propiedades propias y panel de ADMIN.
+- [T-042](tasks/T-042-owner-admin-polish.md) · Alta con ciudad, propiedades propias y panel de ADMIN · [PR #47](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/47).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
