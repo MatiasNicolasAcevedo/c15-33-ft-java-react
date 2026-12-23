@@ -74,8 +74,8 @@ la suite después de lint/build; la medición de cobertura se corre por separado
 
 Vitest y `@vitest/coverage-v8` están fijados en **3.2.7** (ambos iguales, compatibles
 con Vite 5), jsdom **26.1.0**, RTL **16.3.0** con su peer `@testing-library/dom`
-**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. Se conservan
-Vite **5.0.2** y React/React DOM **18.2.0** del lockfile. Fuentes:
+**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. El
+lockfile fija Vite **5.4.21** (T-023) y React/React DOM **18.2.0**. Fuentes:
 [configuración de Vitest 3](https://v3.vitest.dev/config/),
 [RTL](https://testing-library.com/docs/react-testing-library/intro/) y
 [MSW en Node](https://mswjs.io/api/setup-server/).

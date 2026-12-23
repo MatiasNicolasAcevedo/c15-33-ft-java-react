@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-020](tasks/T-020-form-feedback-session.md) · Éxitos falsos, login sin mensaje y sesión que se pierde · [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23).
+- [T-023](tasks/T-023-npm-safe-updates.md) · Dependencias del front sin cambios mayores · [PR #24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -20,7 +20,6 @@
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
-| [T-023](tasks/T-023-npm-safe-updates.md) | Dependencias del front sin cambios mayores | T-010, T-031 |
 | [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010, T-031 |
 | [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |
 
@@ -66,6 +65,9 @@
 - Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
 - Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
 
+**De T-023**
+- Vite 5 tiene un aviso crítico: ejecución de código si el servidor de desarrollo se expone a la red. Se corrige desde 6.4.6 (cambio mayor). `npm run dev` y `dev.sh` escuchan solo en `localhost`: no usar `--host` hasta actualizar. Resolverlo junto con T-024: Vitest 5 ya pide Vite 6.4 o posterior.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -92,4 +94,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018 y T-019, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019 y T-020, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
