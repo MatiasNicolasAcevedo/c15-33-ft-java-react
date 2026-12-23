@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DetailContainerCard } from './DetailContainerCard'
+import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
@@ -32,9 +33,11 @@ const detailUrl = `${API_URL}/property/:id`
 const openDetail = (id = property.id) => render(
   <MemoryRouter initialEntries={[`/property-detail/${id}`]}>
     <Link to="/property-detail/otra">Otra propiedad</Link>
-    <Routes>
-      <Route path="/property-detail/:id" element={<DetailContainerCard />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/property-detail/:id" element={<DetailContainerCard />} />
+      </Routes>
+    </AuthProvider>
   </MemoryRouter>
 )
 
@@ -54,12 +57,12 @@ describe('DetailContainerCard', () => {
     expect(await screen.findByText('Anfitrión: Ana')).toBeVisible()
   })
 
-  it('muestra el precio por noche sin ofrecer una reserva que no existe', async () => {
+  it('muestra el precio por noche y ofrece reservar, sin un total hasta elegir fechas', async () => {
     openDetail()
 
     expect(await screen.findByText('$ 120')).toBeVisible()
     expect(screen.getByText('la noche')).toBeVisible()
-    expect(screen.queryByRole('button', { name: /reservar/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reservar' })).toBeVisible()
     expect(screen.queryByText('Total')).not.toBeInTheDocument()
   })
 

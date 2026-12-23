@@ -4,9 +4,18 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
   faAddressCard,
   faHotel,
+  faSuitcaseRolling,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../../context/authContext";
 import { useTitle } from "../../../hooks/useTitle";
+
+const tripsSection = {
+  id: 2,
+  title: "Mis viajes",
+  description: "Mirá los alojamientos que reservaste o cancelá un viaje.",
+  path: "/trips",
+  icon: <FontAwesomeIcon icon={faSuitcaseRolling} />,
+};
 
 const ownerSections = [
     {
@@ -16,6 +25,7 @@ const ownerSections = [
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },
+    tripsSection,
     {
       id: 3,
       title: "Información de las propiedades",
@@ -33,7 +43,13 @@ const ownerSections = [
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },
+    tripsSection,
 ];
+
+// Un ADMIN no puede reservar.
+const adminSections = userSections.filter((section) => section !== tripsSection);
+
+const sectionsByRole = { USER: userSections, OWNER: ownerSections, ADMIN: adminSections };
 
 const roleNames = {
   USER: "Huesped",
@@ -88,15 +104,7 @@ export const AccountSettings = () => {
           gap-8
           "
         >
-          {role === "OWNER" ? ownerSections.map((section) => (
-            <Link 
-              key={section.id}
-              to={section.path}
-            >
-              <UserCardDashboard section={section} />
-            </Link>
-          )) : 
-          userSections.map((section) => (
+          {sectionsByRole[role].map((section) => (
             <Link
               key={section.id}
               to={section.path}

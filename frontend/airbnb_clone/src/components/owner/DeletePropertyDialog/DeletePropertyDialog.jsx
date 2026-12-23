@@ -12,7 +12,7 @@ export const DeletePropertyDialog = ({ property, onClose, onDeleted }) => (
   <ConfirmDeleteDialog
     item={property}
     question={`¿Eliminar «${property?.title}»?`}
-    warning="Se borran también sus fotos. Esta acción no se puede deshacer."
+    warning="Se borran también sus fotos y sus reservas, incluidas las futuras. Esta acción no se puede deshacer."
     errorMessages={errorMessages}
     onDelete={deleteProperty}
     onClose={onClose}

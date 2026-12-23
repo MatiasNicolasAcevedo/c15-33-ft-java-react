@@ -259,6 +259,47 @@ export async function deleteProperty (id) {
     })
 }
 
+/** Fechas ocupadas de una propiedad: [{ checkIn, checkOut }], o lanza ApiError. Es público. */
+export async function getReservedDates (propertyId) {
+    return (await requestOrThrow(`/property/${encodeURIComponent(propertyId)}/reserved-dates`)).json()
+}
+
+/** Reserva { propertyId, checkIn, checkOut, guests } y devuelve la reserva, o lanza ApiError. */
+export async function createReservation (reservation) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const response = await requestOrThrow('/reservation', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(reservation)
+    })
+    return await response.json()
+}
+
+/** Reservas propias por fecha de llegada, incluidas las canceladas, o lanza ApiError. */
+export async function getMyReservations () {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const response = await requestOrThrow('/reservation/mine', {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    return await response.json()
+}
+
+/** Cancela una reserva propia, o lanza ApiError. */
+export async function cancelReservation (id) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    await requestOrThrow(`/reservation/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+}
+
 export async function getImageUrlById (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
 

@@ -42,9 +42,10 @@ Publicar, administrar las propias propiedades y usar el panel se ve terminado y 
 - El panel es una sola tabla que en celular se muestra como tarjetas. Lleva los roles de ARIA a mano porque, con otro `display`, los navegadores dejan de anunciarla como tabla.
 - Las pestañas del filtro por rol, que no se podían usar con el teclado, pasan a ser una lista. La búsqueda solo miraba el nombre: ahora también apellido y mail.
 - Los campos obligatorios los controla el navegador, como en la edición. jsdom no ve los archivos que carga `user-event`, así que los tests usan `src/test/upload.js`; el recorrido de punta a punta lo prueba de verdad.
+- Revisión: la prueba de punta a punta buscaba la ciudad en toda la página y coincidía con una propiedad de demo de la lista; ahora la busca en el detalle. Al repetirla en paralelo, dos copias podían publicar con el mismo título por empezar en el mismo milisegundo: el título lleva el número de repetición.
 - Los tests del alta se reescribieron porque cambió la pantalla: cubren los mismos casos (400, 401, 403, red, éxito, fotos, límites, axe) y suman 413, 500, campos obligatorios y pedido único.
 
 ## Resultado  _(al cerrar)_
-- `verify.sh` en verde, con T-037 incorporada: 381 tests del back y 235 del front. Cobertura del front: 92,71 % de líneas (antes 91,35 %).
-- Punta a punta contra `dev.sh`: las 30 pruebas pasan, en 1280 y 375 px. Axe en el navegador suma «Propiedades», el panel y su listado, sin fallas graves ni desplazamiento de costado. El ADMIN se simula en el navegador.
+- `verify.sh` en verde, con T-037, T-039, T-040 y T-041 incorporadas: 409 tests del back y 331 del front. Cobertura del front: 94,19 % de líneas (antes 93,01 %).
+- Punta a punta contra `dev.sh`: las 42 pruebas pasan, en 1280 y 375 px. Axe en el navegador suma «Propiedades», el panel y su listado, sin fallas graves ni desplazamiento de costado. El ADMIN se simula en el navegador.
 - Capturas a 375 y 1280 px en el hilo del PR (`etapa4/T-042/` de los archivos del proyecto).

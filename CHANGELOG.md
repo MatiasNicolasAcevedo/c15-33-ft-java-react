@@ -11,7 +11,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - Catálogo de demo con 12 propiedades en los nueve ambientes, 18 ilustraciones propias nuevas y un huésped de prueba.
 - El detalle muestra ciudad y país, los servicios con su ícono y una galería con todas las fotos, que se recorre con botones, teclado o deslizando.
 - Los resultados dicen qué se buscó, cuántos alojamientos hay y qué filtros se aplicaron, con «Quitar filtros».
-- Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas. Todavía sin pantallas y sin pagos.
+- Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas.
+- Reservar desde el detalle: fechas, huéspedes, noches y total, con las fechas ocupadas a la vista. No hay pagos y la app lo dice antes de confirmar.
+- «Mis viajes»: próximos, pasados y cancelados, con cancelación. El huésped de demo ya tiene un viaje.
 - «Información personal» se puede editar: nombre, apellido, país, teléfono y descripción. Cada usuario edita solo su perfil; el mail, la contraseña y el rol no se cambian por ahí.
 
 ### Cambiado
@@ -24,6 +26,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - El detalle solo avisa la disponibilidad cuando la propiedad está inactiva.
 - Un dato con formato inválido en un JSON indica qué campo es.
 - Las tarjetas del catálogo muestran la ciudad además del país.
+- La confirmación para borrar una propiedad o un usuario avisa que también se borran sus reservas.
 
 ### Corregido
 - Las fotos se muestran en el orden en que se subieron: la primera es la portada.

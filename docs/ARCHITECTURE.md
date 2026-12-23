@@ -105,10 +105,10 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
-| `POST reservation` | — (T-039) | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva: 404 |
-| `GET reservation/mine` | — (T-039) | 200, por fecha de llegada; con `propertyActive`, `cancellable` y la primera foto (`imageId`) |
-| `DELETE reservation/{id}` | — (T-039) | 204 y pasa a `CANCELLED`, también si se repite; solo su huésped. Viaje ya empezado: 409 |
-| `GET property/{id}/reserved-dates` | — (T-039) | Público (sin token). Solo `checkIn` y `checkOut` de las confirmadas que no terminaron. Inactiva: 404, como el detalle |
+| `POST reservation` | `reservation/ReservationCard` | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva: 404 |
+| `GET reservation/mine` | `user/Trips` | 200, por fecha de llegada; con `propertyActive`, `cancellable` y la primera foto (`imageId`) |
+| `DELETE reservation/{id}` | `user/Trips` | 204 y pasa a `CANCELLED`, también si se repite; solo su huésped. Viaje ya empezado: 409 |
+| `GET property/{id}/reserved-dates` | `reservation/ReservationCard` | Público (sin token). Solo `checkIn` y `checkOut` de las confirmadas que no terminaron. Inactiva: 404, como el detalle |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
 
@@ -141,6 +141,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 |---|---|---|---|---|
 | `/`, `/property-detail/:id`, `/filtered-*` | ✅ | ✅ | ✅ | ✅ |
 | `/account-settings`, `/personal-info` | pide login | ✅ | ✅ | ✅ |
+| `/trips` | pide login | ✅ | ✅ | aviso |
 | `/property-register`, `/properties`, `/properties-form/:id` | pide login | aviso | ✅ | aviso |
 | `/admin-panel` | pide login | aviso | aviso | ✅ |
 

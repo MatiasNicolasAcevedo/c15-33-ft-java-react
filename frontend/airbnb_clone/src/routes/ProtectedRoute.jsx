@@ -11,6 +11,10 @@ const onlyFor = {
   ADMIN: "Esta página es solo para administradores.",
 };
 
+const notForMessages = {
+  ADMIN: "Las cuentas de administrador no tienen esta página.",
+};
+
 const LoginNotice = () => {
   useTitle("Iniciá sesión");
   const [openLogin, setOpenLogin] = useState(false);
@@ -30,27 +34,27 @@ const LoginNotice = () => {
   );
 }
 
-const ForbiddenNotice = ({ role }) => {
+const ForbiddenNotice = ({ message }) => {
   useTitle("Sin permiso");
 
   return (
     <div className="mt-8 flex flex-col items-center gap-4 px-4 text-center">
-      <p role="status">{onlyFor[role]}</p>
+      <p role="status">{message}</p>
       <Link to="/" className="underline">Volver al inicio</Link>
     </div>
   );
 }
 
 /**
- * Muestra la pantalla solo con sesión iniciada y, si se indica, con ese rol. Es una ayuda de uso:
+ * Muestra la pantalla solo con sesión iniciada y, si se indica, con ese rol o con cualquiera menos `notFor`. Es una ayuda de uso:
  * los permisos los aplica la API.
  */
-export const ProtectedRoute = ({ role, children }) => {
+export const ProtectedRoute = ({ role, notFor, children }) => {
   const { user, isRestoring } = useAuth();
   const { pathname } = useLocation();
   const [grantedPath, setGrantedPath] = useState(null);
 
-  const allowed = Boolean(user) && (!role || user.role === role);
+  const allowed = Boolean(user) && (!role || user.role === role) && user.role !== notFor;
   if (allowed && grantedPath !== pathname) setGrantedPath(pathname);
 
   // Si la sesión vence con la pantalla abierta, sigue a la vista: desmontarla perdería lo escrito y el aviso de error.
@@ -68,5 +72,5 @@ export const ProtectedRoute = ({ role, children }) => {
   if (isVisible) return <div ref={screen} tabIndex={-1} className="outline-none">{children}</div>;
   if (isRestoring) return <LoadingState />;
   if (!user) return <LoginNotice />;
-  return <ForbiddenNotice role={role} />;
+  return <ForbiddenNotice message={role ? onlyFor[role] : notForMessages[notFor]} />;
 }

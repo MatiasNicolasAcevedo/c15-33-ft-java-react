@@ -15,7 +15,7 @@ describe('cuenta', () => {
     render(<MemoryRouter><AuthProvider><AccountSettings /></AuthProvider></MemoryRouter>)
 
     expect(await screen.findByRole('link', { name: /Información personal/ })).toHaveAttribute('href', '/personal-info')
-    expect(screen.queryByText(/reserva/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Mis viajes/ })).toHaveAttribute('href', '/trips')
     expect(await seriousViolations()).toEqual([])
   })
 })

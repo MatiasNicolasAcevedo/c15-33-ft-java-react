@@ -12,7 +12,7 @@ export const DeleteUserDialog = ({ user, onClose, onDeleted }) => (
   <ConfirmDeleteDialog
     item={user}
     question={`¿Eliminar a «${user?.username}»?`}
-    warning={`Se borra la cuenta de ${user?.firstname} ${user?.lastname}, con todas sus propiedades y fotos. Esta acción no se puede deshacer.`}
+    warning={`Se borra la cuenta de ${user?.firstname} ${user?.lastname}, con todas sus propiedades y fotos, las reservas de esas propiedades y sus propios viajes. Esta acción no se puede deshacer.`}
     errorMessages={errorMessages}
     onDelete={deleteUser}
     onClose={onClose}
