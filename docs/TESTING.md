@@ -76,8 +76,8 @@ la suite después de lint/build; la medición de cobertura se corre por separado
 
 Vitest y `@vitest/coverage-v8` están fijados en **3.2.7** (ambos iguales, compatibles
 con Vite 5), jsdom **26.1.0**, RTL **16.3.0** con su peer `@testing-library/dom`
-**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. Se conservan
-Vite **5.0.2** y React/React DOM **18.2.0** del lockfile. Fuentes:
+**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. El
+lockfile fija Vite **5.4.21** (T-023) y React/React DOM **18.2.0**. Fuentes:
 [configuración de Vitest 3](https://v3.vitest.dev/config/),
 [RTL](https://testing-library.com/docs/react-testing-library/intro/) y
 [MSW en Node](https://mswjs.io/api/setup-server/).
@@ -95,7 +95,7 @@ obtenido el 2026-10-13 con configuración de tests y MySQL efímera. `Location.i
 es string, las categorías son enums y la API devuelve `imageIds`, el mismo
 nombre que usan las cards y el detalle (T-012).
 El caso 500 usa `application/problem+json` y conserva `undefined` como resultado
-actual del cliente; los estados de error de la home corresponden a T-011.
+actual del cliente; la home muestra ese error con «Reintentar» (T-011).
 
 `test.env` fija `VITE_API_URL` a `http://localhost:8080` para que los tests sean
 independientes del entorno local. MSW usa `onUnhandledRequest: 'error'`: ningún

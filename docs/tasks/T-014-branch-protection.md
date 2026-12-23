@@ -15,7 +15,7 @@ G-1/G-2: `main` (antes `development`) no tiene protección verificable, hay merg
 1. **Settings → General → Pull Requests:** dejar tildado solo **Allow squash merging** (destildar merge commits y rebase); en "Default commit message" elegir **Pull request title and description**; tildar **Automatically delete head branches**.
 2. **Settings → Rules → Rulesets → New ruleset → New branch ruleset:**
    - Name: `protect-main` · Enforcement status: **Active** · Target branches: **Include default branch**.
-   - Tildar: **Restrict deletions** · **Require linear history** · **Require a pull request before merging** (Required approvals: **0** mientras seas el único humano; tildar "Require conversation resolution") · **Require status checks to pass** → "Require branches to be up to date" y agregar `conventional-title` (aparece después del primer PR con el workflow); cuando T-010 se mergee, agregar `server` y `client` · **Block force pushes**.
+   - Tildar: **Restrict deletions** · **Require linear history** · **Require a pull request before merging** (Required approvals: **0** mientras seas el único humano; tildar "Require conversation resolution") · **Require status checks to pass** → "Require branches to be up to date" y agregar `conventional-title`, `server` y `client` · **Block force pushes**.
    - Bypass list: vacía (o solo vos, si querés poder arreglar emergencias).
 3. **Settings → Advanced Security:** habilitar **Dependabot alerts** (hoy deshabilitadas; T-010 solo agrega actualizaciones de versión) y comprobar que **Dependabot version updates** esté activo.
 
