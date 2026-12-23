@@ -1,6 +1,7 @@
 
 package com.clonair.back.user;
 
+import com.clonair.back.common.error.ForbiddenException;
 import com.clonair.back.common.error.NotFoundException;
 import com.clonair.back.property.Property;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import static com.clonair.back.security.utils.Utils.obtenerUsuarioActual;
 
 @Service
 @RequiredArgsConstructor
@@ -17,13 +19,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public UserResponse getByUsername(String username, String token) throws Exception{
-        Optional<User> userOptional = findByUsername(username);
-        User user = userOptional.orElse(null);
-        if (user != null) {
-            return mapUserToResponse(user);
-        } else {
-            throw new NotFoundException("User not found");
-        }
+        return mapUserToResponse(requireReadable(findByUsername(username)));
     }
 
     @Override
@@ -38,12 +34,7 @@ public class UserServiceImp implements UserService {
 
     @Override
     public UserResponse getOne(String id, String token) throws Exception {
-        User user = findById(id);
-        if (user != null) {
-            return mapUserToResponse(user);
-        } else {
-            throw new NotFoundException("User not found");
-        }
+        return mapUserToResponse(requireReadable(userRepository.findById(id)));
     }
 
     @Override
@@ -84,6 +75,15 @@ public class UserServiceImp implements UserService {
         } else {
             throw new NotFoundException("User not found");
         }
+    }
+
+    /** Cada usuario lee solo su propio perfil; ADMIN, todos. */
+    private User requireReadable(Optional<User> requested) {
+        User user = requested.orElseThrow(() -> new NotFoundException("User not found"));
+        return obtenerUsuarioActual()
+                .filter(current -> current.getRole() == Role.ADMIN || current.getId().equals(user.getId()))
+                .map(current -> user)
+                .orElseThrow(() -> new ForbiddenException("No tiene permiso para ver este perfil"));
     }
 
     private UserResponse mapUserToResponse(User user) {

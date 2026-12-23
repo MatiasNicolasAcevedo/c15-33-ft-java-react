@@ -4,7 +4,7 @@ Estable. Base de auditoría (2026-10-10): back **1 test, 16,8 % líneas / 1,0 % 
 
 La revisión independiente de T-008 sobre `4eb7e2f` reprodujo el gate con 118 tests y midió 82,59 % (517/626) en su ejecución; PropertyServiceImp conservó 95,07 % (135/142). Se conserva la medición de implementación como referencia y ambas evidencias en la tarea, sin atribuirles el mismo conteo de líneas.
 
-T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 (`dc27563`). Se reprodujeron los 6 tests, cobertura 1,65 %, umbral 1 %, rechazo al exigir 100 %, archivo individual y ambos gates. Próxima caracterización de UI: primero T-012 alinea imágenes y actualiza los mocks reales; después T-011 usa ese contrato para probar una home con catálogo no vacío. No agregar images al fixture de la API para ocultar el desalineamiento actual con imageUrls.
+T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 (`dc27563`). Se reprodujeron los 6 tests, cobertura 1,65 %, umbral 1 %, rechazo al exigir 100 %, archivo individual y ambos gates. T-012 alineó el contrato de imágenes (`imageIds`) y agregó `CardContainer.test.jsx`, que prueba las cuatro pantallas del catálogo hasta el detalle; T-011 agregó ahí los estados de carga, error, vacío y reintento de la home.
 
 ## 1. Pirámide y herramientas
 
@@ -48,6 +48,14 @@ T-008 agrega `ErrorHandlingIntegrationTest` (HTTP real: errores, JWT inválidos,
 
 T-003 agrega [AuthorizationIntegrationTest](../backend/src/test/java/com/clonair/back/security/AuthorizationIntegrationTest.java) para roles, catálogo público y CORS, y [CorsConfigTest](../backend/src/test/java/com/clonair/back/security/config/CorsConfigTest.java) para denegar configuración vacía y comodines. Sus preflight usan `JdkClientHttpRequestFactory`: `HttpURLConnection` descarta el encabezado `Origin`, lo que impediría probar CORS real.
 
+T-017 agrega [PropertyLifecycleIntegrationTest](../backend/src/test/java/com/clonair/back/property/PropertyLifecycleIntegrationTest.java): alta, edición y borrado por HTTP, comprobando en la base qué filas se borran y cuáles quedan.
+
+T-018 agrega [ImageOwnershipIntegrationTest](../backend/src/test/java/com/clonair/back/image/ImageOwnershipIntegrationTest.java) (dueño, formatos y datos expuestos) e [ImageFormatTest](../backend/src/test/java/com/clonair/back/image/ImageFormatTest.java). Los archivos de prueba necesitan una firma JPEG, PNG o WebP real.
+
+T-019 agrega [DataExposureIntegrationTest](../backend/src/test/java/com/clonair/back/security/DataExposureIntegrationTest.java) (qué ve cada rol de perfiles y propiedades) y [DetailContainerCard.test.jsx](../frontend/airbnb_clone/src/components/cards/DetailContainerCard/DetailContainerCard.test.jsx) (nombre del anfitrión).
+
+T-020 agrega en el front `Forms.test.jsx`, `PropertyRegister.test.jsx` y `authContext.test.jsx` (errores de formularios y sesión), con los datos comunes en `src/test/session.js`. El setup simula `element.animate`, que jsdom no implementa y los botones de Material Tailwind usan al hacer clic.
+
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 
 Mientras una referencia no exista, la tarea que la necesita está bloqueada por la tarea de infra.
@@ -66,8 +74,8 @@ la suite después de lint/build; la medición de cobertura se corre por separado
 
 Vitest y `@vitest/coverage-v8` están fijados en **3.2.7** (ambos iguales, compatibles
 con Vite 5), jsdom **26.1.0**, RTL **16.3.0** con su peer `@testing-library/dom`
-**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. Se conservan
-Vite **5.0.2** y React/React DOM **18.2.0** del lockfile. Fuentes:
+**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. El
+lockfile fija Vite **5.4.21** (T-023) y React/React DOM **18.2.0**. Fuentes:
 [configuración de Vitest 3](https://v3.vitest.dev/config/),
 [RTL](https://testing-library.com/docs/react-testing-library/intro/) y
 [MSW en Node](https://mswjs.io/api/setup-server/).
@@ -82,10 +90,10 @@ con `await`; el componente puro de referencia no tiene controles interactivos.
 Los [handlers](../frontend/airbnb_clone/src/test/msw/handlers.js) siguen
 `GET /v1/api/property` → `PropertyResponse[]` y `Location` de `/v3/api-docs`,
 obtenido el 2026-10-13 con configuración de tests y MySQL efímera. `Location.id`
-es string, las categorías son enums y la API devuelve `imageUrls`. La referencia
-pura conserva la prop `images` de HostCardItem: la alineación corresponde a T-012.
+es string, las categorías son enums y la API devuelve `imageIds`, el mismo
+nombre que usan las cards y el detalle (T-012).
 El caso 500 usa `application/problem+json` y conserva `undefined` como resultado
-actual del cliente; los estados de error de la home corresponden a T-011.
+actual del cliente; la home muestra ese error con «Reintentar» (T-011).
 
 `test.env` fija `VITE_API_URL` a `http://localhost:8080` para que los tests sean
 independientes del entorno local. MSW usa `onUnhandledRequest: 'error'`: ningún
@@ -106,7 +114,7 @@ Medir la base, fijar el umbral en ese valor redondeado hacia abajo y **no bajarl
 
 | Parte | Base | Umbral inicial | Meta |
 |---|---|---|---|
-| Back (línea) | 82,54 % (520/630, T-008; base T-007: 76,20 %) | **40 %** (JaCoCo en `verify`) | ≥ 70–80 % en servicios/dominio |
+| Back (línea) | 91,81 % (605/659, T-018; T-017: 88,25 %; T-008: 82,54 %; base T-007: 76,20 %) | **40 %** (JaCoCo en `verify`) | ≥ 70–80 % en servicios/dominio |
 | Front (línea) | **1,65 % (54/3254, T-009)** | **1 %** (v8 en `npm run test:coverage`) | ≥ 70 % en lógica (services, hooks) |
 
 Medir y comprobar la cobertura del back (desde `backend/`):

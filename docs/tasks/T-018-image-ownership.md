@@ -1,7 +1,7 @@
 # T-018 · Restringir la escritura de imágenes a su dueño y a formatos de imagen
-- Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #19 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-018-image-ownership` · Depende de: T-010, T-031
+- Rama: `claude/project-thread-0zbgko` (asignada por la nube, en lugar de `fix/T-018-image-ownership`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -28,12 +28,20 @@ Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JP
 - GET de imagen inexistente → 404 `application/problem+json`.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] Ningún endpoint de escritura de `/img` funciona con un token USER
-- [ ] Ninguna respuesta de `/img` incluye la entidad `Image` ni sus bytes en JSON
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 146 tests del back y 6 del front en verde; back 91,81 % de líneas (605/659), antes 88,25 %
+- [x] Ningún endpoint de escritura de `/img` funciona con un token USER. Evidencia: `writes_whenImageBelongsToAnotherOwner_return403AndKeepImage` y `looseUploads_whenAuthenticated_areNotAvailable`
+- [x] Ninguna respuesta de `/img` incluye la entidad `Image` ni sus bytes en JSON. Evidencia: `replaceAndDelete_whenOwner_return204WithoutBody`; ningún método de `ImageController` devuelve `Image`
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Test que reproduce la falla: `ImageOwnershipIntegrationTest`, en el primer commit. Sin el arreglo fallan sus 16 casos; por ejemplo:
+  ```
+  writes_whenImageBelongsToAnotherOwner_return403AndKeepImage
+  expected: 403 FORBIDDEN
+   but was: 200 OK
+  ```
+- `POST /img` y `POST /img/multi` se eliminaron: sin una propiedad, la imagen no tiene dueño.
+- El tipo guardado sale de la firma del contenido (`ImageFormat`), en un único lugar que usan el alta, la edición y el reemplazo.
+- Las filas anteriores con un tipo no permitido se sirven como descarga; no se tocan datos de la base.
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19) · Qué cambió: solo el dueño modifica o borra sus fotos, solo se aceptan JPEG, PNG y WebP, y `/img` no devuelve datos internos · Pendientes → foto nueva al editar (T-030); contrato de URLs (T-012)

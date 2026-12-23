@@ -1,7 +1,7 @@
 # T-020 · Mostrar errores reales en los formularios y conservar la sesión
-- Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #23 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-020-form-feedback-session` · Depende de: T-010, T-031
+- Rama: `claude/project-thread-rcvlcu` (asignada por la nube, en lugar de `fix/T-020-form-feedback-session`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -26,11 +26,16 @@ Cada formulario informa éxito solo si la API respondió bien, muestra el motivo
 - Con token guardado y válido, al montar la app se ve el usuario; con 401, se limpia.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] En el navegador: login incorrecto muestra error, alta vacía no muestra éxito y recargar conserva la sesión (capturas 375 y 1280)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, ya con el PR #22 incorporado, 158 tests del back y 41 del front en verde; el front sube de 34,85 % a 56,24 % y el back sigue en 92,39 %
+- [x] En el navegador: login incorrecto muestra error, alta vacía no muestra éxito y recargar conserva la sesión (capturas 375 y 1280). Evidencia: Chromium con la API real en ambos anchos, sin errores de página; también registro repetido (409), registro que inicia sesión, token inválido (401) y alta completa (201, solo a 1280). Las capturas están en el hilo del proyecto
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Sin el arreglo fallan 18 de los 20 casos iniciales, la mayoría con:
+  ```
+  Unable to find role="alert"
+  ```
+- El detalle que manda la API es técnico y está en inglés: cada formulario define su texto por código.
+- «Cuenta» leía al usuario antes de tenerlo y se rompía al recargar; ahora muestra un aviso. Las rutas según el rol siguen en T-026.
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23) · Qué cambió: los formularios muestran el motivo del error, registrarse inicia sesión y la sesión sobrevive a una recarga · Pendientes → rutas según el rol (T-026), campos sin etiqueta (T-027)
