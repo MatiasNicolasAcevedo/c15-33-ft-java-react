@@ -1,4 +1,4 @@
-import { API_URL } from "../../../services/config";
+import { getImageUrl } from "../../../services/config";
 
 export const HostCardItem = ({title, location, value, imageIds}) => {
   // Las propiedades viejas pueden no tener ciudad.
@@ -20,7 +20,7 @@ export const HostCardItem = ({title, location, value, imageIds}) => {
           "
         >
           {imageIds.length > 0 && <img
-            src={`${API_URL}/img/${imageIds[0]}`}
+            src={getImageUrl(imageIds[0])}
             alt={`Foto de ${title}`}
             className="
               object-cover 

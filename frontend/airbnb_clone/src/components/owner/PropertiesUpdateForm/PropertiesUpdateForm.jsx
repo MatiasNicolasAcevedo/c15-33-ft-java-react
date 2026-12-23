@@ -10,7 +10,7 @@ import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { useTitle } from "../../../hooks/useTitle";
 import { ApiError, getErrorMessage } from "../../../services/apiErrors";
 import { getPropertiesByUserId, updateProperty } from "../../../services/apiRequests";
-import { API_URL } from "../../../services/config";
+import { getImageUrl } from "../../../services/config";
 
 const loadErrors = {
   401: "Tu sesión venció. Iniciá sesión de nuevo.",
@@ -111,7 +111,7 @@ const EditForm = ({ property, onSaving, onSaved }) => {
           <ul aria-label="Fotos actuales" className="flex flex-wrap gap-2">
             {property.imageIds.map((id, index) => (
               <li key={id}>
-                <img src={`${API_URL}/img/${id}`} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
+                <img src={getImageUrl(id)} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
               </li>
             ))}
           </ul>
