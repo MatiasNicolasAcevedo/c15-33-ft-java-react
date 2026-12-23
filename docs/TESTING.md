@@ -84,6 +84,8 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 
 T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las cuatro propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, y la app no ofrece reservas ni edición de perfil. Si cambiás esos datos, cambiá también el test.
 
+T-035 suma a `Routes.test.jsx` el logo, el pie, el título de cada pantalla y «Saltar al contenido», y agrega [brand.spec.ts](../e2e/tests/brand.spec.ts): comprueba lo mismo en un navegador y que el ícono de la pestaña exista.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

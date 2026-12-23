@@ -1,7 +1,9 @@
 import { Input, Typography } from "@material-tailwind/react";
 import { useAuth } from "../../../context/authContext";
+import { useTitle } from "../../../hooks/useTitle";
 
 export const PersonalInfoForm = () => {
+  useTitle("Información personal");
   const { user, isRestoring } = useAuth();
 
   if (!user) {

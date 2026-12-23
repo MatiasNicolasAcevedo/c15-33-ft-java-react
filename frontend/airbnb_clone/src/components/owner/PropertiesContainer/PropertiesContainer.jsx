@@ -4,6 +4,7 @@ import { DeletePropertyDialog, PropertiesUser } from "../";
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
+import { useTitle } from "../../../hooks/useTitle";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { getPropertiesByUserId } from "../../../services/apiRequests";
 
@@ -75,6 +76,7 @@ const OwnerProperties = ({ userId }) => {
 }
 
 export const PropertiesContainer = () => {
+  useTitle("Tus propiedades");
   const { user, isRestoring } = useAuth();
 
   if (isRestoring) return <LoadingState />;

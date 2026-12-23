@@ -7,3 +7,4 @@ export * from "./LoadError";
 export * from "./ButtonLink";
 export * from "./SelectField";
 export * from "./ConfirmDeleteDialog";
+export * from "./Logo";
