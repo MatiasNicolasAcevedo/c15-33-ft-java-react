@@ -25,7 +25,7 @@ Las pantallas principales sin fallas críticas ni serias de axe y usables con te
 - axe en los E2E de T-013 si ya está mergeada; si no, en tests de componentes.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 213 tests del back y 93 del front en verde; el front sube de 68,45 % a 84,41 % y el back no cambió
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 217 tests del back y 108 del front en verde, con T-030 incorporada; el front sube de 72,87 % a 88,17 % y el back no cambió
 - [x] axe (WCAG 2 A y AA) sin críticas ni serias en home, detalle, login, registro, alta y cuenta, a 375 y 1280. Evidencia: axe-core 4.14.1 en Chromium con la API real, 0 fallas en 18 pantallas y estados por ancho (antes, 47 en 375 y 40 en 1280 sumando reglas por pantalla)
 - [x] Registro completo solo con teclado. Evidencia: Chromium con la API real en ambos anchos, desde «Iniciar Sesión» → «Registrate», como propietario y con teléfono; además, el test de `Forms.test.jsx`
 

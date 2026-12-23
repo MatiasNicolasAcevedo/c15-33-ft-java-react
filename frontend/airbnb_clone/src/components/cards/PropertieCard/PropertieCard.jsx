@@ -9,6 +9,14 @@ export const PropertieCard = ({ id, title, location, value, imageIds, onDelete }
         <HostCardItem title={title} location={location} value={value} imageIds={imageIds} />
       </Link>
 
+      <Link
+        to={`/properties-form/${id}`}
+        aria-label={`Editar ${title}`}
+        className="rounded-lg border border-gray-900 py-3 text-center text-xs font-bold uppercase text-gray-900 hover:opacity-75"
+      >
+        Editar
+      </Link>
+
       <Button onClick={onDelete} color="pink" type="button" aria-label={`Eliminar ${title}`}>
         Eliminar
       </Button>

@@ -1,0 +1,225 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { PropertiesUpdateForm } from './PropertiesUpdateForm'
+import { AuthProvider } from '../../../context/authContext'
+import { API_URL } from '../../../services/config'
+import { seriousViolations } from '../../../test/axe'
+import { server } from '../../../test/msw/server'
+import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
+import { NavBar } from '../../navbar/NavBar'
+
+const token = tokenFor(ana.username)
+
+const stored = {
+  id: 'casa-1',
+  title: 'Casa',
+  hostName: 'Ana',
+  category: 'GUEST_HOUSE',
+  subCategory: 'BEACH',
+  description: 'Alojamiento ficticio para tests',
+  value: 120,
+  active: true,
+  imageIds: ['foto-vieja'],
+  location: { id: 'location-1', country: 'Argentina', city: 'Mar del Plata' },
+  bathroom: 1,
+  bed: 8,
+  bedroom: 3,
+  services: ['WIFI', 'PARKING_LOT'],
+}
+
+const ownProperties = (...answers) => answers.map((properties, index) =>
+  http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json(properties), { once: index < answers.length - 1 }))
+
+const putHandler = (respond) => http.put(`${API_URL}/property/casa-1`, ({ request }) =>
+  request.headers.get('Authorization') === `Bearer ${token}` ? respond() : problem(401))
+
+const ok = () => new HttpResponse(null, { status: 200 })
+
+const renderPage = (id = 'casa-1') => render(
+  <MemoryRouter initialEntries={[`/properties-form/${id}`]}>
+    <AuthProvider>
+      <NavBar hideSearch />
+      <Routes><Route path="/properties-form/:id" element={<PropertiesUpdateForm />} /></Routes>
+    </AuthProvider>
+  </MemoryRouter>
+)
+
+/** Entra por URL, con la sesión guardada en el navegador. Devuelve los FormData enviados con PUT. */
+const openAsOwner = (...handlers) => {
+  localStorage.setItem('token', token)
+  server.use(profileHandler(ana, token), ...handlers)
+  // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
+  const fetch = vi.spyOn(globalThis, 'fetch')
+  renderPage()
+  return () => fetch.mock.calls.filter(([, options]) => options?.method === 'PUT').map(([, { body }]) => body)
+}
+
+const fill = async (user, label, value) => {
+  const input = await screen.findByLabelText(label)
+  await user.clear(input)
+  await user.type(input, value)
+}
+
+const save = (user) => user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+describe('editar una propiedad', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+  })
+
+  it('muestra los datos guardados', async () => {
+    openAsOwner(...ownProperties([stored]))
+
+    expect(await screen.findByLabelText('Título')).toHaveValue('Casa')
+    expect(screen.getByLabelText('Descripción')).toHaveValue('Alojamiento ficticio para tests')
+    expect(screen.getByLabelText('Precio por noche (USD)')).toHaveValue(120)
+    expect(screen.getByLabelText('País')).toHaveDisplayValue('Argentina')
+    expect(screen.getByLabelText('Ciudad')).toHaveValue('Mar del Plata')
+    expect(screen.getByLabelText('Categoría')).toHaveDisplayValue('Casa Huéspedes')
+    expect(screen.getByLabelText('Subcategoría')).toHaveDisplayValue('Playa')
+    expect(screen.getByLabelText('Camas')).toHaveValue(8)
+    expect(screen.getAllByRole('checkbox', { checked: true }).map((box) => box.labels[0].textContent))
+      .toEqual(['Wi-Fi', 'Estacionamiento', 'Publicada: la ven todos. Si la desmarcás, solo la ves vos.'])
+    expect(screen.getByRole('img', { name: 'Foto actual 1' })).toHaveAttribute('src', `${API_URL}/img/foto-vieja`)
+  })
+
+  it('«Guardar cambios» manda todos los campos con PUT y muestra lo que quedó guardado', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(
+      ...ownProperties([stored], [{ ...stored, value: 95.5, imageIds: ['foto-nueva'] }]), putHandler(ok))
+
+    await fill(user, 'Precio por noche (USD)', '95.5')
+    await user.click(screen.getByLabelText('Cocina'))
+    await user.click(screen.getByLabelText('Wi-Fi'))
+    await user.click(screen.getByLabelText(/^Publicada/))
+    await user.upload(screen.getByLabelText('Cambiar fotos'), new File(['x'], 'nueva.jpg', { type: 'image/jpeg' }))
+    expect(screen.getByText(/reemplazan a todas las actuales/)).toBeVisible()
+    await save(user)
+
+    expect(await screen.findByText('Guardamos los cambios.')).toHaveFocus()
+    expect(await screen.findByRole('img', { name: 'Foto actual 1' })).toHaveAttribute('src', `${API_URL}/img/foto-nueva`)
+    expect(screen.getByLabelText('Precio por noche (USD)')).toHaveValue(95.5)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(sent()).toHaveLength(1)
+    const { images, ...fields } = Object.fromEntries(sent()[0])
+    expect(images.name).toBe('nueva.jpg')
+    expect(fields).toEqual({
+      title: 'Casa',
+      description: 'Alojamiento ficticio para tests',
+      value: '95.5',
+      country: 'Argentina',
+      city: 'Mar del Plata',
+      category: 'guest_house',
+      subCategory: 'beach',
+      bathroom: '1',
+      bed: '8',
+      bedroom: '3',
+      services: 'parking_lot,kitchen',
+      active: 'false',
+    })
+  })
+
+  it('no manda fotos si no se eligió ninguna y conserva un país que no está en la lista', async () => {
+    const user = userEvent.setup()
+    const legacy = { ...stored, location: { ...stored.location, country: 'AR' } }
+    const sent = openAsOwner(...ownProperties([legacy]), putHandler(ok))
+
+    await fill(user, 'Título', 'Casa nueva')
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()[0].has('images')).toBe(false)
+    expect(sent()[0].get('country')).toBe('AR')
+  })
+
+  it.each([
+    ['400', () => problem(400), 'Hay algún dato inválido'],
+    ['403', () => problem(403), 'No tenés permiso para editar esta propiedad.'],
+    ['404', () => problem(404), 'Esta propiedad ya no existe.'],
+    ['413', () => problem(413), 'Las fotos pesan demasiado'],
+    ['500', () => problem(500), 'Algo salió mal de nuestro lado.'],
+    ['red caída', () => HttpResponse.error(), 'No pudimos conectarnos con el servidor.'],
+  ])('muestra el motivo y conserva lo escrito si no se pudo guardar (%s)', async (_case, respond, message) => {
+    const user = userEvent.setup()
+    openAsOwner(...ownProperties([stored]), putHandler(respond))
+
+    await fill(user, 'Título', 'Casa nueva')
+    await save(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.queryByText('Guardamos los cambios.')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Título')).toHaveValue('Casa nueva')
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeVisible()
+  })
+
+  it('cierra la sesión vencida sin perder lo escrito', async () => {
+    const user = userEvent.setup()
+    openAsOwner(...ownProperties([stored]), putHandler(() => problem(401)))
+
+    await fill(user, 'Título', 'Casa nueva')
+    await save(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión venció')
+    expect(screen.getByRole('button', { name: 'Iniciar Sesión' })).toBeInTheDocument()
+    expect(localStorage.getItem('token')).toBeNull()
+    expect(screen.getByLabelText('Título')).toHaveValue('Casa nueva')
+  })
+
+  it('no llama a la API con un campo obligatorio vacío', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(...ownProperties([stored]))
+
+    await user.clear(await screen.findByLabelText('Título'))
+    await save(user)
+
+    expect(screen.getByLabelText('Título')).toBeInvalid()
+    expect(sent()).toEqual([])
+  })
+
+  it('envía un solo pedido mientras espera la respuesta', async () => {
+    const user = userEvent.setup()
+    let answer
+    const pending = new Promise((resolve) => { answer = resolve })
+    const sent = openAsOwner(...ownProperties([stored]), putHandler(async () => {
+      await pending
+      return ok()
+    }))
+
+    await screen.findByLabelText('Título')
+    await save(user)
+    await user.click(await screen.findByRole('button', { name: 'Guardando…' }))
+    answer()
+
+    await screen.findByText('Guardamos los cambios.')
+    await waitFor(() => expect(sent()).toHaveLength(1))
+  })
+
+  it('no abre una propiedad que no es del usuario', async () => {
+    openAsOwner(...ownProperties([{ ...stored, id: 'otra' }]))
+
+    expect(await screen.findByText('No encontramos esta propiedad entre las tuyas')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument()
+  })
+
+  it('muestra un error al cargar y permite reintentar', async () => {
+    const user = userEvent.setup()
+    openAsOwner(
+      http.get(`${API_URL}/property/user/${ana.id}`, () => problem(500), { once: true }), ...ownProperties([stored]))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar la propiedad')
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByLabelText('Título')).toHaveValue('Casa')
+    expect(screen.getByRole('region', { name: 'Editar propiedad' })).toHaveFocus()
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('pide iniciar sesión cuando no hay sesión', async () => {
+    renderPage()
+
+    expect(await screen.findByText('Iniciá sesión para editar tu propiedad.')).toBeVisible()
+  })
+})

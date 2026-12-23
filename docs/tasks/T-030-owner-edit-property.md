@@ -1,5 +1,5 @@
 # T-030 · Hacer que editar una propiedad guarde los cambios
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `fix/T-030-owner-edit-property` · Depende de: T-012, T-018, T-021, T-022
 - Revisa: 🧠 sesión nueva + 👤
@@ -28,11 +28,20 @@ El dueño edita los datos y las fotos de su propiedad y ve los cambios al recarg
 - **Primero los tests que fallan**: integración, `PUT` con foto nueva → el detalle devuelve la nueva y no la anterior; RTL, «Guardar» llama a `PUT` y muestra el resultado.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] En el navegador: cambiar precio y foto, recargar y ver ambos cambios (375 y 1280)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 217 tests del back y 83 del front en verde; el back sube de 92,01 % a 92,33 % y el front de 68,45 % a 72,87 %
+- [x] En el navegador: cambiar precio y foto, recargar y ver ambos cambios (375 y 1280). Evidencia: Chromium con la API real en ambos anchos, precio de 100 a 245,5 y foto nueva; también con una foto del mismo nombre que la guardada
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Rama real: `claude/project-thread-bxabsj` (asignada por el entorno).
+- Sin el arreglo fallan los 4 casos nuevos de `PropertyLifecycleIntegrationTest`: el detalle sigue con la foto anterior, de dos fotos con el mismo nombre queda una, y editar sin fotos da 400.
+- Fotos: sin elegir ninguna se conservan las que hay; si se eligen, reemplazan a todas. En la API, `images` es obligatorio solo en el alta (`PropertyRequest.OnCreate`).
+- Una foto con el mismo nombre que una guardada actualiza esa fila y conserva su id, como antes. Cada fila se usa una sola vez: los celulares suelen repetir el nombre.
+- `update` es una sola transacción: si se rechaza una foto no se guarda nada.
+- La API ahora devuelve `services`: sin eso, guardar borraba los servicios. Con ese dato también funciona el filtro por servicio, que estaba en el Backlog.
+- La ruta pasa a `/properties-form/:id` y la propiedad se busca entre las del usuario, porque el detalle público no dice de quién es.
+- Si la sesión vence al guardar, se cierra pero el formulario sigue abierto con lo escrito.
+- Las opciones de los formularios salieron de `PropertyRegister.jsx` a `propertyOptions.js`, sin cambios.
+- En `PropertiesContainer.test.jsx` las búsquedas del enlace a la propiedad ahora incluyen el país: «Editar Casa» también contiene «Casa».
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: [PR #30](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/30) · Qué cambió: el dueño edita los datos y las fotos de su propiedad desde «Propiedades» · Pendientes → agregar o quitar una sola foto (Backlog)

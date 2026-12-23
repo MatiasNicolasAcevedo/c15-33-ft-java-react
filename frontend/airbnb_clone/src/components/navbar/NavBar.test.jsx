@@ -118,6 +118,6 @@ describe('foco al entrar', () => {
     await user.type(screen.getByLabelText('Contraseña'), 'Clave1234{Enter}')
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus())
   })
 })

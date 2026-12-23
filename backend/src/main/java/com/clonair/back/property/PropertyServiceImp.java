@@ -18,6 +18,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
 import static com.clonair.back.security.utils.Utils.obtenerUsuarioActual;
@@ -100,7 +101,9 @@ public class PropertyServiceImp implements PropertyService {
         }
     }
 
+    // Una sola transacción: si una foto se rechaza, tampoco se guardan los demás cambios.
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void update(String id, String jwtToken, PropertyRequest request) throws Exception {
         if (jwtToken != null && jwtToken.startsWith("Bearer ")) {
             String token = jwtToken.substring(7); // Extraer el token JWT sin el prefijo "Bearer "
@@ -123,7 +126,8 @@ public class PropertyServiceImp implements PropertyService {
                     Property updatedProperty = updatePropertyFromRequest(existingProperty, request);
 
                     // Actualizar las imágenes asociadas a la propiedad
-                    List<Image> updatedImages = imageService.updatePropertyImages(existingProperty, request.images());
+                    List<MultipartFile> newImages = request.images() == null ? List.of() : request.images();
+                    List<Image> updatedImages = imageService.updatePropertyImages(existingProperty, newImages);
                     updatedProperty.setImages(updatedImages);
 
                     // Guardar la propiedad actualizada
@@ -210,7 +214,8 @@ public class PropertyServiceImp implements PropertyService {
                 property.getLocation(),
                 property.getBathroom(),
                 property.getBed(),
-                property.getBedroom()
+                property.getBedroom(),
+                List.copyOf(property.getServiceTypes())
         );
     }
 

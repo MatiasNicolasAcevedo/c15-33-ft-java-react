@@ -13,9 +13,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 213 tests del back (92,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 93 del front (84,41 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 217 tests del back (92,33 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 108 del front (88,17 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | 🟡 | se puede publicar, ver y borrar; editar todavía no guarda (T-030) |
+| Uso en local | ✅ | se puede publicar, ver, editar y borrar |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 13 avisos (3 críticos, 3 altos) que piden versiones mayores (T-024); 1 alto llega al navegador, por React Router 6. Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
