@@ -3,6 +3,7 @@
  * Copia las reglas que se notan al usar la app (permisos, validaciones, fechas ocupadas); no es seguridad.
  * Solo entra en el build de demo (`npm run build:demo`). Contrato: docs/ARCHITECTURE.md y docs/specs/reservations.md.
  */
+import { categories, services, subcategories } from '../components/property/propertyOptions'
 import { addDays, countNights } from '../components/reservation/reservationDates'
 import { API_URL } from '../services/config'
 import { isPhoto, toStoredPhoto } from './photos'
@@ -98,6 +99,11 @@ const positive = (value, max = Infinity) => {
   return Number(value) > max ? `admite hasta ${max}` : undefined
 }
 
+const oneOf = (options, value) => {
+  if (value === null) return REQUIRED
+  return options.some((option) => option.value === value.toLowerCase()) ? undefined : 'no es una opción válida'
+}
+
 /** Lanza 400 con el motivo de cada campo, si hay alguno. */
 const check = (rules) => {
   const errors = Object.fromEntries(Object.entries(rules).filter(([, reason]) => reason))
@@ -155,25 +161,27 @@ const findProperty = (state, id, allowed = () => true) =>
 const readProperty = async (form, isNew) => {
   const field = (name) => form.get(name)
   const files = form.getAll('images').filter((file) => file.size > 0)
+  const chosenServices = (field('services') || '').split(',').filter(Boolean)
   check({
     title: text(field('title'), 100),
     description: text(field('description'), 255),
-    category: text(field('category'), 50),
-    subCategory: text(field('subCategory'), 50),
+    category: oneOf(categories, field('category')),
+    subCategory: oneOf(subcategories, field('subCategory')),
     value: positive(field('value'), 1000000),
     country: text(field('country'), 255),
     city: text(field('city'), 255),
     bathroom: positive(field('bathroom')),
     bed: positive(field('bed')),
     bedroom: positive(field('bedroom')),
-    images: (isNew && files.length === 0) || files.length > 10 || files.some(({ size }) => size > 10 * 1024 * 1024)
-      ? 'admite de 1 a 10 fotos de hasta 10 MB cada una' : undefined,
+    services: chosenServices.map((service) => oneOf(services, service)).find(Boolean),
+    images: (isNew && files.length === 0 && REQUIRED) || (files.length > 10 || files.some(({ size }) => size > 10 * 1024 * 1024))
+      && 'admite de 1 a 10 fotos de hasta 10 MB cada una',
   })
   let photos
   try {
     photos = await Promise.all(files.map(async (file) => (await isPhoto(file)) ? toStoredPhoto(file) : reject(400)))
   } catch {
-    reject(400, { images: 'tiene que ser JPEG, PNG o WebP' })
+    reject(400)
   }
   return {
     title: field('title'),
@@ -186,7 +194,7 @@ const readProperty = async (form, isNew) => {
     bathroom: Number(field('bathroom')),
     bed: Number(field('bed')),
     bedroom: Number(field('bedroom')),
-    services: (field('services') || '').toUpperCase().split(',').filter(Boolean),
+    services: chosenServices.map((service) => service.toUpperCase()),
     ...(photos.length > 0 && { imageIds: photos }),
   }
 }

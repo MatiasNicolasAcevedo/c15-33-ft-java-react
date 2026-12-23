@@ -30,7 +30,7 @@ describe('aviso de la demo online', () => {
     expect(await seriousViolations()).toEqual([])
   })
 
-  it.each([['Huésped', '/'], ['Anfitrión', '/properties'], ['Administrador', '/admin-panel']])('entra como %s en un clic', async (name, path) => {
+  it.each([['Huésped', '/'], ['Anfitrión', '/properties'], ['Admin', '/admin-panel']])('entra como %s en un clic', async (name, path) => {
     const user = renderBanner()
 
     await user.click(screen.getByRole('button', { name }))
@@ -46,7 +46,7 @@ describe('aviso de la demo online', () => {
 
     await user.click(screen.getByRole('button', { name: 'Huésped' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tocá «Reiniciar»')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tocá «Reiniciar datos»')
   })
 })
 

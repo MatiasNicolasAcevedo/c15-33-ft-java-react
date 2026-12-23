@@ -8,7 +8,7 @@ import { DEMO_PASSWORD, demoUsers } from "./seed";
 const ENTRIES = [
   { id: "demo-guest", label: "Huésped", path: "/" },
   { id: "demo-owner", label: "Anfitrión", path: "/properties" },
-  { id: "demo-admin", label: "Administrador", path: "/admin-panel" },
+  { id: "demo-admin", label: "Admin", path: "/admin-panel" },
 ];
 
 const buttonClass = "rounded-full border border-gray-900 px-3 py-1 font-semibold hover:bg-white aria-pressed:bg-gray-900 aria-pressed:text-white";
@@ -41,6 +41,8 @@ export const DemoBanner = () => {
       <p>
         <strong>Demo:</strong> datos simulados en tu navegador, sin relación con Airbnb. Nada de lo que escribas se envía.{" "}
         <a className="underline" href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react">Ver el código</a>
+        {" · "}
+        <button type="button" className="underline" onClick={reset}>Reiniciar datos</button>
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <span id="demo-enter">Entrar como</span>
@@ -50,9 +52,8 @@ export const DemoBanner = () => {
             {entry.label}
           </button>
         ))}
-        <button type="button" className="px-1 underline" onClick={reset}>Reiniciar</button>
       </div>
-      {failed && <p role="alert">Esa cuenta ya no existe. Tocá «Reiniciar» para recuperarla.</p>}
+      {failed && <p role="alert">Esa cuenta ya no existe. Tocá «Reiniciar datos» para recuperarla.</p>}
     </aside>
   );
 };

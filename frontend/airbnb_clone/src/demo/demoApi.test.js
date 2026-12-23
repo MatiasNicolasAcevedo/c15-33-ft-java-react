@@ -97,6 +97,7 @@ describe('API simulada de la demo online', () => {
 
       await expect(submitProperty(listing({ images: [] }))).rejects.toMatchObject({ status: 400, errors: { images: expect.any(String) } })
       await expect(submitProperty(listing({ images: [notPhoto] }))).rejects.toMatchObject({ status: 400 })
+      await expect(submitProperty(listing({ category: 'castillo' }))).rejects.toMatchObject({ errors: { category: 'no es una opción válida' } })
       await expect(submitProperty(listing({ value: '0', title: '' }))).rejects
         .toMatchObject({ errors: { value: 'debe ser mayor a 0', title: 'es obligatorio' } })
     })
@@ -178,7 +179,7 @@ describe('API simulada de la demo online', () => {
     expect(await getMyReservations()).toEqual([])
   })
 
-  it('«Reiniciar» recupera los datos del principio y cierra la sesión', async () => {
+  it('«Reiniciar datos» recupera los datos del principio y cierra la sesión', async () => {
     await enter('owner')
     await deleteProperty('casa-del-lago')
 

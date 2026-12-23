@@ -69,14 +69,14 @@ test('un anfitrión publica con su foto, que sigue después de recargar', async 
   await page.reload()
   await expect(propertyCard(page, 'Cabaña de prueba').getByRole('img')).toHaveJSProperty('naturalWidth', 1)
 
-  await page.getByRole('button', { name: 'Reiniciar' }).click()
+  await page.getByRole('button', { name: 'Reiniciar datos' }).click()
   await expect(page.getByRole('button', { name: 'Iniciar Sesión', exact: true })).toBeVisible()
   await expect(propertyCard(page, 'Casa del lago')).toBeVisible()
   await expect(propertyCard(page, 'Cabaña de prueba')).toHaveCount(0)
 })
 
 test('un administrador ve el panel', async ({ page }) => {
-  await enterAs(page, 'Administrador')
+  await enterAs(page, 'Admin')
 
   await expect(page).toHaveURL(/\/admin-panel$/)
   await expect(page.getByText('demo-guest@clonair.local')).toBeVisible()
