@@ -43,4 +43,4 @@ Quien abre la app ve una marca propia, sabe que es un proyecto de portfolio y ll
 - Las capturas del README todavía muestran el logo anterior: las rehace T-043.
 
 ## Resultado  _(al cerrar)_
-- PR: pendiente · Qué cambió: marca propia, título por pantalla, pie de página y «Saltar al contenido» · Pendientes → T-043 (capturas del README)
+- PR: [PR #41](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/41) · Qué cambió: marca propia, título por pantalla, pie de página y «Saltar al contenido» · Pendientes → T-043 (capturas del README)

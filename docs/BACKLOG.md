@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-035](tasks/T-035-own-brand.md) · Marca propia, título e ícono de la pestaña y pie de página.
+- [T-035](tasks/T-035-own-brand.md) · Marca propia, título e ícono de la pestaña y pie de página · [PR #41](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/41).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
