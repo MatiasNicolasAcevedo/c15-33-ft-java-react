@@ -6,13 +6,14 @@ import { PropertyRegister } from "../components/property/PropertyRegister";
 import { DetailContainerCard } from "../components/cards";
 import { AccountSettings, PersonalInfoForm, TripsContainer } from "../components/user";
 import { AdminPanel } from "../components/admin/AdminPanel";
-import { Test } from "../components/Test";
 import { PropertiesContainer } from "../components";
 import { PropertiesUpdateForm } from "../components/owner";
 import FilteredSubcategory from "../components/filteredProperties/FilteredSubcategory";
 import FilteredSearch from "../components/filteredProperties/FilteredSearch";
 import FilteredFilters from "../components/filteredProperties/FilteredFilters";
+import { ProtectedRoute } from "./ProtectedRoute";
 
+// Una pantalla sin ProtectedRoute es pública. La matriz completa está en docs/ARCHITECTURE.md.
 const router = createBrowserRouter([
     {
         path: "/",
@@ -37,7 +38,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "/property-register",
-                element: <PropertyRegister/>
+                element: <ProtectedRoute role="OWNER"><PropertyRegister/></ProtectedRoute>
             },
             {
                 path: "/property-detail/:id",
@@ -45,31 +46,27 @@ const router = createBrowserRouter([
             },
             {
                 path: "/account-settings",
-                element: <AccountSettings />
+                element: <ProtectedRoute><AccountSettings /></ProtectedRoute>
             },
             {
                 path: "/admin-panel",
-                element: <AdminPanel/>
+                element: <ProtectedRoute role="ADMIN"><AdminPanel/></ProtectedRoute>
             },
             {
                 path: "/personal-info",
-                element: <PersonalInfoForm />
-            },
-            {
-                path: "/test",
-                element: <Test/>
+                element: <ProtectedRoute><PersonalInfoForm /></ProtectedRoute>
             },
             {
                 path: "/trips",
-                element: <TripsContainer />
+                element: <ProtectedRoute><TripsContainer /></ProtectedRoute>
             },
             {
                 path: "/properties",
-                element: <PropertiesContainer />
+                element: <ProtectedRoute role="OWNER"><PropertiesContainer /></ProtectedRoute>
             },
             {
                 path: "/properties-form",
-                element: <PropertiesUpdateForm />
+                element: <ProtectedRoute role="OWNER"><PropertiesUpdateForm /></ProtectedRoute>
             }
         ],
     },

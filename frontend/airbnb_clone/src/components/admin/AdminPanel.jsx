@@ -19,7 +19,8 @@ import {
   DialogFooter,  
 } from "@material-tailwind/react";
 import { useEffect, useState } from "react";
-import {  deleteProperty,  deleteUser, getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
+import { DeletePropertyDialog } from "../owner";
+import { deleteUser, getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
  
 const TABS = [
   {
@@ -48,10 +49,10 @@ export const AdminPanel = () => {
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [openAlert, setOpenAlert] = useState(false);
   const [userProperties, setUserProperties] = useState([]);
-  const [openPropAlert, setOpenPropAlert] = useState(false);
+  const [propertyToDelete, setPropertyToDelete] = useState(null);
+  const [deletedTitle, setDeletedTitle] = useState(null);
  
   const handleOpenAlert = () => setOpenAlert(!openAlert);
-  const handleOpenPropAlert = () => setOpenPropAlert(!openPropAlert);
 
   const handleOpenPropList = (userId) => {
     setOpenPropList(!openPropList);    
@@ -70,17 +71,16 @@ export const AdminPanel = () => {
     }
   };
 
-  const handleDeleteProperty = async (id) => {
-    try {      
-      await deleteProperty(id);    
-      } catch (error) {
-      console.error('Error al eliminar la propiedad:', error);
-    }
+  const handlePropertyDeleted = ({ id, title }) => {
+    setUserProperties((properties) => properties.filter((property) => property.id !== id));
+    setDeletedTitle(title);
+    setPropertyToDelete(null);
   };
 
   const fetchUserProperties = async (userId) => {
     // Si la carga falla, no quedan a la vista las propiedades del usuario anterior.
     setUserProperties([]);
+    setDeletedTitle(null);
     try {
       const properties = await getPropertiesByUserId(userId);      
       setUserProperties(properties);
@@ -224,99 +224,6 @@ export const AdminPanel = () => {
                             <Button variant="text" className="p-1" onClick={()=>handleOpenPropList(id)}>
                               Propiedades
                             </Button>}                            
-                            <Dialog open={openPropList}>
-                              <DialogHeader>Listado de Propiedades</DialogHeader>
-                              <DialogBody>
-                                <Card className="h-full w-full overflow-auto">
-                                  <table className="w-full min-w-max table-auto text-left">
-                                    <thead>
-                                      <tr>
-                                        {TABLE_PROPS_HEAD.map((head) => (
-                                          <th key={head} className="border-b border-blue-gray-100 bg-blue-gray-50 p-4">
-                                            <Typography
-                                              variant="small"
-                                              color="blue-gray"
-                                              className="font-normal leading-none opacity-70"
-                                            >
-                                              {head}
-                                            </Typography>
-                                          </th>
-                                        ))}
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      {userProperties==""? <Typography>No hay propiedades registradas</Typography> :userProperties.map(({ title, id, hostName, active }) => (
-                                        <tr key={id} className="even:bg-blue-gray-50/50">
-                                          <td className="p-4">
-                                            <Typography variant="small" color="blue-gray" className="font-normal">
-                                              {title}
-                                            </Typography>
-                                          </td>
-                                          <td className="p-4">
-                                            <Typography variant="small" color="blue-gray" className="font-normal">
-                                              {id}
-                                            </Typography>
-                                          </td>
-                                          <td className="p-4">
-                                            <Typography variant="small" color="blue-gray" className="font-normal">
-                                              {hostName}
-                                            </Typography>
-                                          </td>
-                                          <td className="p-4">                                            
-                                            <Chip
-                                              variant="ghost"
-                                              size="sm"
-                                              value={active ? "activa" : "inactiva"}
-                                              color={active ? "green" : "blue-gray"}
-                                            />
-                                          </td>
-                                          <td className="p-4"> 
-                                            <Tooltip content="Borrar Propiedad">
-                                              <IconButton variant="text" onClick={handleOpenPropAlert}>                        
-                                                <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4"/>
-                                              </IconButton>
-                                            </Tooltip>
-                                            <Dialog open={openPropAlert} handler={handleOpenPropAlert}>
-                                              <DialogHeader>¿Eliminar propiedad?</DialogHeader>
-                                              <DialogBody>
-                                                <Typography variant="h5">¿Estás seguro que deseas borrar la propiedad?</Typography>
-                                                <Typography variant="h6">Los datos no podrán recuperarse y el usuario deberá volver a registrar la propiedad.</Typography>                            
-                                              </DialogBody>
-                                              <DialogFooter>
-                                                <Button
-                                                  variant="text"
-                                                  color="red"
-                                                  onClick={handleOpenPropAlert}
-                                                  className="mr-1"
-                                                >
-                                                  <span>Cancel</span>
-                                                </Button>
-                                                <Button variant="gradient" color="green"  onClick={() => handleDeleteProperty(id)} >
-                                                  <span>Confirm</span>
-                                                </Button>
-                                              </DialogFooter>
-                                            </Dialog>                                            
-                                          </td>
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                </Card>
-                              </DialogBody>
-                              <DialogFooter>
-                                <Button
-                                  variant="text"
-                                  color="red"
-                                  onClick={handleOpenPropList}
-                                  className="mr-1"
-                                >
-                                  <span>Cancelar</span>
-                                </Button>
-                                <Button variant="gradient" color="green" onClick={handleOpenPropList}>
-                                  <span>Confirmar</span>
-                                </Button>
-                              </DialogFooter>
-                            </Dialog>
                         </Typography>                        
                       </div>
                     </td>
@@ -385,7 +292,87 @@ export const AdminPanel = () => {
             )}
           </tbody>
         </table>
-      </CardBody>      
+      </CardBody>
+      {/* Diálogos únicos, fuera de las filas: con uno por fila se abrían todos y se confirmaba sobre la última. */}
+      <Dialog open={openPropList && !propertyToDelete} aria-label="Listado de Propiedades">
+        <DialogHeader>Listado de Propiedades</DialogHeader>
+        <DialogBody>
+          <p role="status" className="mb-2 [overflow-wrap:anywhere]">{deletedTitle && `Eliminaste «${deletedTitle}».`}</p>
+          <Card className="h-full w-full overflow-auto">
+            <table className="w-full min-w-max table-auto text-left">
+              <thead>
+                <tr>
+                  {TABLE_PROPS_HEAD.map((head) => (
+                    <th key={head} className="border-b border-blue-gray-100 bg-blue-gray-50 p-4">
+                      <Typography
+                        variant="small"
+                        color="blue-gray"
+                        className="font-normal leading-none opacity-70"
+                      >
+                        {head}
+                      </Typography>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {userProperties==""? <Typography>No hay propiedades registradas</Typography> :userProperties.map(({ title, id, hostName, active }) => (
+                  <tr key={id} className="even:bg-blue-gray-50/50">
+                    <td className="p-4">
+                      <Typography variant="small" color="blue-gray" className="font-normal">
+                        {title}
+                      </Typography>
+                    </td>
+                    <td className="p-4">
+                      <Typography variant="small" color="blue-gray" className="font-normal">
+                        {id}
+                      </Typography>
+                    </td>
+                    <td className="p-4">
+                      <Typography variant="small" color="blue-gray" className="font-normal">
+                        {hostName}
+                      </Typography>
+                    </td>
+                    <td className="p-4">                                            
+                      <Chip
+                        variant="ghost"
+                        size="sm"
+                        value={active ? "activa" : "inactiva"}
+                        color={active ? "green" : "blue-gray"}
+                      />
+                    </td>
+                    <td className="p-4"> 
+                      <Tooltip content="Borrar Propiedad">
+                        <IconButton variant="text" aria-label={`Borrar propiedad ${title}`} onClick={() => setPropertyToDelete({ id, title })}>
+                          <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4"/>
+                        </IconButton>
+                      </Tooltip>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            variant="text"
+            color="red"
+            onClick={handleOpenPropList}
+            className="mr-1"
+          >
+            <span>Cancelar</span>
+          </Button>
+          <Button variant="gradient" color="green" onClick={handleOpenPropList}>
+            <span>Confirmar</span>
+          </Button>
+        </DialogFooter>
+      </Dialog>
+      <DeletePropertyDialog
+        property={propertyToDelete}
+        onClose={() => setPropertyToDelete(null)}
+        onDeleted={handlePropertyDeleted}
+      />
     </Card>
   );
 };

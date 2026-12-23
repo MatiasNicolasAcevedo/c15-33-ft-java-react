@@ -65,8 +65,8 @@ describe('borrado de una propiedad por ADMIN', () => {
 
     expect(await screen.findByText('Eliminaste «Casa».')).toBeInTheDocument()
     expect(deleted).toEqual(['casa'])
+    expect(await screen.findByRole('button', { name: 'Borrar propiedad Depto' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Borrar propiedad Casa' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Borrar propiedad Depto' })).toBeInTheDocument()
   })
 
   it('si la API la rechaza muestra el error y la propiedad sigue en la lista', async () => {
