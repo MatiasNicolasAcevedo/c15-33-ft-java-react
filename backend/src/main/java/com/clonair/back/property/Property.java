@@ -43,7 +43,9 @@ public class Property {
     @Cascade(value = CascadeType.ALL)
     private Location location;
 
+    // La primera es la portada. Las fotos sin posición quedan al final; el id las deja siempre en el mismo orden.
     @OneToMany(mappedBy = "property")
+    @OrderBy("position ASC NULLS LAST, id ASC")
     @Cascade(value = CascadeType.ALL)
     private List<Image> images;
 
