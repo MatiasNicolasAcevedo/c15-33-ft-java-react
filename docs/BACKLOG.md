@@ -5,7 +5,6 @@
 ## En revisión
 
 - [T-034](tasks/T-034-filter-services-counts-price.md) · Servicios, «6+» y precio máximo del filtro · [PR #36](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/36)
-- [T-033](tasks/T-033-filters-without-type.md) · Filtros sin resultados al no elegir un tipo · [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -104,4 +103,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029, T-030 y T-032, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029, T-030, T-032 y T-033, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

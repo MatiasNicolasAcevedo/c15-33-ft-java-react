@@ -1,5 +1,5 @@
 # T-033 · Corregir los filtros que no dan resultados sin elegir un tipo
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #35 mergeado) · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-o2ll9u` (asignada por la nube, en lugar de `fix/T-033-filters-without-type`) · Depende de: T-030
 - Revisa: 🧠 sesión nueva + 👤
