@@ -11,6 +11,15 @@ const matchesCount = (count, selected) => {
     return selected.endsWith('+') ? count >= parseInt(selected) : count === Number(selected);
 };
 
+// Un valor ausente o mal formado en la URL no filtra.
+const parseServices = (text) => {
+    try {
+        return JSON.parse(text) ?? {};
+    } catch {
+        return {};
+    }
+};
+
 const FilteredFilters = () => {
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -26,8 +35,7 @@ const FilteredFilters = () => {
     const selectedRooms = queryParams.get('selectedRooms') || 'cualquiera';
     const selectedBeds = queryParams.get('selectedBeds') || 'cualquiera';
     const selectedBaths = queryParams.get('selectedBaths') || 'cualquiera';
-    const checkboxString = queryParams.get('services');
-    const checkboxes = checkboxString ? JSON.parse(checkboxString) : {};
+    const checkboxes = parseServices(queryParams.get('services'));
 
     useEffect(() => {         
              
