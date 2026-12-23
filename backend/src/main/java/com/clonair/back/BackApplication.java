@@ -19,11 +19,10 @@ public class BackApplication {
 		return new OpenAPI()
 				.info(new Info()
 						.title("Clon Airbnb")
-						.version("1.0.0")
+						.version("0.1.0")
 						.description("API for Backend application")
-						.termsOfService("https://swagger.io/terms")
-						.license(new License().name("Apache 2.0")
-								.url("https://springdoc.org")));
+						.license(new License().name("MIT")
+								.url("https://opensource.org/license/mit")));
 	}
 
 }

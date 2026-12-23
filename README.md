@@ -1,33 +1,35 @@
 <h1 align="center">🏡 Clonair · Clon de Airbnb</h1>
 
-<p align="center">Plataforma para publicar, buscar y reservar alojamientos · Spring Boot + React · proyecto de equipo de No Country (c15-33-ft-java-react)</p>
+<p align="center">Plataforma para publicar y buscar alojamientos · Spring Boot + React · proyecto de equipo de No Country (c15-33-ft-java-react)</p>
 
 <p align="center">
   <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <img alt="Estado" src="https://img.shields.io/badge/estado-en%20retoma-orange">
+  <a href="CHANGELOG.md"><img alt="Versión 0.1.0" src="https://img.shields.io/badge/versi%C3%B3n-0.1.0-orange"></a>
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-green"></a>
   <img alt="Java" src="https://img.shields.io/badge/Java-17-blue">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F">
   <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB">
 </p>
 
 <p align="center">
-  <img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/4fe0900f-c101-48cb-b7bd-3a4f9ced4aa2" alt="Pantalla principal del clon de Airbnb" width="686">
+  <img src="docs/images/home.webp" alt="Pantalla principal con las cuatro propiedades de demo, sus filtros y el buscador" width="720">
 </p>
 
 ## Qué es
 
-Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación laboral de [No Country](https://www.nocountry.tech/). Hoy se está **retomando** para dejarlo como pieza de portfolio: tests, CI, contenedores y documentación. Estado y plan en [`docs/STATUS.md`](docs/STATUS.md) y [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación laboral de [No Country](https://www.nocountry.tech/). En 2026 se retomó para dejarlo como pieza de portfolio, con tests, CI, contenedores y documentación. No es un producto comercial ni tiene relación con Airbnb.
 
-**Features**
+**Qué se puede hacer**
 
-- ✅ Registro e inicio de sesión con JWT (roles USER y OWNER).
-- ✅ Alta de propiedades con imágenes, servicios y ubicación (OWNER).
-- ✅ Búsqueda y filtros por categoría, subcategoría y servicios.
-- ✅ Detalle de propiedad e imágenes.
-- 🚧 Reservas y "mis viajes" (solo UI; sin back).
-- 🚧 Panel de administración, solo para ADMIN. Para probarlo en local: `./scripts/create-admin.sh`.
+- Registrarse e iniciar sesión con JWT, con los roles USER y OWNER.
+- Buscar alojamientos por país y capacidad, y filtrarlos por tipo, ambiente, precio y servicios.
+- Ver el detalle de un alojamiento y compartir su enlace.
+- Publicar, editar y borrar propiedades con fotos (OWNER).
+- Administrar usuarios y propiedades (ADMIN). Para probarlo en local: `./scripts/create-admin.sh`.
 
-🎬 [Video demostración](https://youtu.be/30RxYVl8nh8)
+**Qué falta:** reservas, «mis viajes» y edición del perfil. No están en la app porque la API todavía no los tiene; están en el [backlog](docs/BACKLOG.md).
+
+🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
 
 ## Stack
 
@@ -50,7 +52,7 @@ Arquitectura, modelo de datos y endpoints: [`docs/ARCHITECTURE.md`](docs/ARCHITE
 | JDK (solo opción B) | 17 (también compila con 21) | `java -version` | SDKMAN: `sdk env install` en `backend/` (usa `backend/.sdkmanrc`) |
 | Node.js (solo opción B) | 24 LTS, desde 24.15 (también 22, desde 22.22.2) | `node -v` | nvm: `nvm install` en `frontend/airbnb_clone/` (usa `.nvmrc`) |
 
-> Para la **opción A** alcanza con Git y Docker. ⚠️ `sdk env install` y `nvm install` no se pudieron probar en la auditoría (sin SDKMAN/nvm en el entorno).
+> Para la **opción A** alcanza con Git y Docker. `sdk env install` y `nvm install` no se probaron: el entorno de prueba no tiene SDKMAN ni nvm.
 
 ### Configurar variables de entorno
 
@@ -97,13 +99,13 @@ docker compose --profile app up -d --build --wait
 
 **Resultado esperado:** `Container clonair-db-1 Healthy`, `Container clonair-server-1 Healthy`, `Container clonair-client-1 Healthy`.
 
-4. Crear el usuario demo y comprobar el login:
+4. Crear el usuario y las cuatro propiedades de demo, y comprobar el login (se puede repetir: no duplica nada):
 
 ```bash
 ./scripts/seed-demo.sh
 ```
 
-**Resultado esperado:** `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`
+**Resultado esperado:** `propiedades demo: 4 creadas, 0 ya existían` y `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`
 
 5. Abrir: front http://localhost:8081 · API http://localhost:8080 · Swagger http://localhost:8080/swagger-ui
 6. Apagar y borrar los datos:
@@ -114,7 +116,7 @@ docker compose --profile app down -v
 
 ### Opción B · Desarrollo (DB en contenedor; back y front locales con hot reload)
 
-**Inicio rápido:** `./scripts/dev.sh` hace todos los pasos de abajo (copia los `.example` si faltan, levanta la DB, el back, el usuario demo y el front) y `Ctrl+C` corta todo. `./scripts/dev.sh --down` apaga la DB.
+**Inicio rápido:** `./scripts/dev.sh` hace todos los pasos de abajo (copia los `.example` si faltan, levanta la DB, el back, los datos de demo y el front) y `Ctrl+C` corta todo. `./scripts/dev.sh --down` apaga la DB.
 
 Paso a paso (cada comando en su bloque, desde la carpeta indicada):
 
@@ -144,13 +146,13 @@ curl -s -w '\n%{http_code}\n' http://localhost:8080/actuator/health
 
 → `200` y `{"status":"UP"}` en `/actuator/health` (público; incluye la conexión a MySQL sin exponer detalles).
 
-**5. Crear el usuario demo** (desde la raíz):
+**5. Crear el usuario y las propiedades de demo** (desde la raíz):
 
 ```bash
 ./scripts/seed-demo.sh
 ```
 
-**Resultado esperado:** `✅ login demo OK`.
+**Resultado esperado:** `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`.
 
 **6. Levantar el front** (en una terminal nueva, desde `frontend/airbnb_clone/`):
 
@@ -170,7 +172,7 @@ npm run dev
 ./scripts/verify.sh
 ```
 
-**Resultado esperado:** `server: ✅ build ✅ tests (121) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
+**Resultado esperado:** `server: ✅ build ✅ tests (301) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
 
 **8. Apagar y limpiar:** `Ctrl+C` en las terminales del back y del front, y desde la raíz:
 
@@ -197,13 +199,16 @@ docker compose down -v
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |
 
-_Verificado el 2026-12-22 en Ubuntu con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios. Opción A: con el certificado del proxy de la nube agregado a una copia de los Dockerfiles; sin proxy no hace falta._
+_Verificado el 2026-12-23 en Ubuntu desde un clon limpio, con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios. Opción A: en la nube hizo falta agregar el certificado y el proxy del entorno a una copia de los Dockerfiles; sin proxy no hace falta._
 
 ## Tests y calidad
 
-`./scripts/verify.sh` es el gate único (build + lint + tests de ambas partes; `--server` o `--client` para una sola). Estrategia, cobertura y cómo correr un solo test: [`docs/TESTING.md`](docs/TESTING.md). El back tiene 118 tests; los de integración usan MySQL 8.4 efímera vía Testcontainers y puerto HTTP aleatorio. Para verificar el back basta Docker corriendo: `./scripts/verify.sh --server` (o `cd backend && ./mvnw -B clean verify`), sin `env.properties` ni DB de compose. JaCoCo genera el reporte en `backend/target/site/jacoco/index.html` y comprueba un umbral de líneas del 40 % en `verify` (cobertura medida tras T-008: 82,54 %).
+`./scripts/verify.sh` compila, revisa el estilo y corre los tests de las dos partes (`--server` o `--client` para una sola).
 
-El front tiene 6 tests con Vitest, React Testing Library y MSW desde T-009 (PR #13 mergeado). Desde `frontend/airbnb_clone/`: `npm test` corre la suite; `npm run test:coverage` mide cobertura v8 y comprueba el umbral de líneas del 1 % (base 1,65 %). No necesita API ni Docker. El gate `--client` ejecuta lint/build/tests; la cobertura del front se comprueba por separado.
+- **Back:** JUnit y Spring, con una MySQL efímera por Testcontainers. Solo necesita Docker corriendo, sin `env.properties` ni la DB de compose. JaCoCo exige al menos 40 % de líneas cubiertas.
+- **Front:** Vitest, React Testing Library y MSW. No necesita API ni Docker. `npm run test:coverage`, desde `frontend/airbnb_clone/`, mide la cobertura.
+
+Las mediciones del día están en [`docs/STATUS.md`](docs/STATUS.md); la estrategia y cómo correr un solo test, en [`docs/TESTING.md`](docs/TESTING.md).
 
 Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesitan Docker y Node:
 
@@ -211,33 +216,43 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `10 passed`. El script levanta la app en contenedores con una base propia, crea el usuario demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `18 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
 
 ## Cómo se trabaja
 
 Flujo de ramas, commits y PR en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para agentes: empiezan por [`AGENTS.md`](AGENTS.md), toman la primera tarea de [`docs/BACKLOG.md`](docs/BACKLOG.md), otro agente revisa cada PR en una sesión nueva y se mergea con esa aprobación y los checks en verde.
 
+La rama principal es `main`. Hasta que se complete [T-031](docs/tasks/T-031-rename-default-branch.md), en GitHub todavía se llama `development`: los pasos de arriba funcionan igual, porque `git clone` baja la rama principal con cualquiera de los dos nombres. La insignia de CI muestra un resultado recién después de ese cambio.
+
 ## Estado y roadmap
 
-[`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría de cierre](docs/audits/2026-12-22-closeout.md).
+Cambios de cada versión en [`CHANGELOG.md`](CHANGELOG.md). [`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría de cierre](docs/audits/2026-12-22-closeout.md).
 
-## Capturas y diagramas
+## Capturas
 
-<img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/b8602f63-7b27-4697-ab6d-c07477f5e91d" alt="Listado de propiedades" width="675">
+La app actual con los datos de `./scripts/seed-demo.sh`. Las imágenes de las propiedades son ilustraciones hechas para este proyecto.
 
-<img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/c7588f6e-0940-49a9-b3e3-6aba0d2144e9" alt="Detalle de una propiedad" width="675">
+**Detalle de una propiedad**
 
-<img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/f1cd07c0-1c35-4cc1-9829-545179a942f3" alt="Formulario de carga de propiedad" width="675">
+<img src="docs/images/detail.webp" alt="Detalle de «Casa frente al mar» con su imagen, anfitrión, capacidad y precio por noche" width="720">
 
-**Diagrama entidad-relación**
+**Propiedades del dueño**
 
-<img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/fcf1236a-bc8b-42c3-9ddf-b5189bab03d1" alt="Diagrama entidad-relación" width="528">
+<img src="docs/images/owner-properties.webp" alt="Lista de propiedades del usuario demo, con los botones Editar y Eliminar en cada una" width="720">
 
-**Swagger (endpoints)**
+**En el celular**
 
-<img src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/assets/109118183/672b7335-90c5-4f6d-bfeb-e72175e23f88" alt="Endpoints en Swagger" width="680">
+<p>
+  <img src="docs/images/home-mobile.webp" alt="Pantalla principal en un celular" width="240">
+  <img src="docs/images/detail-mobile.webp" alt="Detalle de una propiedad en un celular" width="240">
+  <img src="docs/images/property-form-mobile.webp" alt="Formulario para publicar una propiedad en un celular" width="240">
+</p>
 
-<!-- Capturas nuevas (desktop y mobile) en docs/images/ cuando el front vuelva a funcionar en local (Backlog P3). -->
+**API en Swagger**
+
+<img src="docs/images/swagger.webp" alt="Endpoints de propiedades en Swagger" width="720">
+
+El diagrama entidad-relación está en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-de-datos).
 
 ## Equipo
 
@@ -254,4 +269,4 @@ Gracias a [No Country](https://www.nocountry.tech/) por la simulación.
 
 ## Licencia
 
-Todavía sin licencia: el equipo acordó MIT y se agrega en [T-028](docs/tasks/T-028-release-v0-1-0.md). Hasta entonces, todos los derechos reservados a sus autores.
+[MIT](LICENSE), acordada por el equipo. Incluye las ilustraciones de `scripts/demo-images/`. «Airbnb» y su logo son marcas de Airbnb, Inc. y no forman parte de la licencia.

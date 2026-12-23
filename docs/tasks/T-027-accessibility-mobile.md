@@ -1,5 +1,5 @@
 # T-027 · Corregir accesibilidad y uso en celular
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #32 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-d6exat` (la que asignó el entorno, en lugar de `fix/T-027-accessibility-mobile`) · Depende de: T-011, T-020, T-021
 - Revisa: 🧠 sesión nueva + 👤

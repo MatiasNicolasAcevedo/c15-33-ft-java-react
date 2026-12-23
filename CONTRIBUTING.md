@@ -58,11 +58,7 @@ Tarea 👤 [T-014](docs/tasks/T-014-branch-protection.md): ruleset con PR obliga
 
 ## 7. Releases
 
-Al cerrar cada fase del [ROADMAP](docs/ROADMAP.md): tag `v0.x.0` y notas automáticas.
-
-```bash
-gh release create v0.1.0 --generate-notes --target main
-```
+Al cerrar cada fase del [ROADMAP](docs/ROADMAP.md): tag `v0.x.0` con las notas de `docs/releases/`. Lo hace el dueño, o un agente con su pedido explícito. Comando y pasos en [`docs/releases/v0.1.0.md`](docs/releases/v0.1.0.md).
 
 ## 8. Dependabot
 

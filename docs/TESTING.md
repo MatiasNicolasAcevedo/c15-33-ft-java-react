@@ -18,7 +18,7 @@ T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 
 | Front · componentes | **Vitest** + **React Testing Library** (consultas por rol/label) + `@testing-library/user-event` | comportamiento visible, estados loading/error/empty |
 | Front · API | **MSW** (mocks basados en `/v3/api-docs`) | `services/apiRequests.jsx` y pantallas que llaman a la API |
 | Front · cobertura | Vitest coverage **v8** | — |
-| E2E | **Playwright** (desktop 1280 + mobile 375), screenshots y traces en fallos | 5 recorridos críticos contra `docker compose --profile app` |
+| E2E | **Playwright** (desktop 1280 + mobile 375), screenshots y traces en fallos | recorridos críticos contra `docker compose --profile app` |
 
 Sin H2: la DB real es MySQL y los tests usan la misma vía Testcontainers ([ADR 0001](adr/0001-testcontainers-mysql.md)). Infra del back implementada en T-002, front en T-009 y E2E en T-013.
 
@@ -79,6 +79,8 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 - Back (desde `backend/`, Docker corriendo para integración; sin DB de compose ni configuración manual): `./mvnw -q test -Dtest=BackApplicationTests` · método: `./mvnw -q test -Dtest='BackApplicationTests#contextLoads'`.
 - Front (desde `frontend/airbnb_clone/`): `npx vitest run src/components/shared/HostCardItem/HostCardItem.test.jsx` · por nombre: `npx vitest run -t "texto del it"`.
 - E2E (desde `e2e/`, con la app levantada): `npx playwright test tests/home.spec.ts` · un solo ancho: `--project=mobile`.
+
+T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las cuatro propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, y la app no ofrece reservas ni edición de perfil. Si cambiás esos datos, cambiá también el test.
 
 **Infra E2E (T-013)**
 

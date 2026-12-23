@@ -1,0 +1,38 @@
+# Cambios
+
+Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
+
+## [0.1.0] - sin publicar
+
+Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.
+
+### Agregado
+- Editar y borrar propiedades propias, con confirmación antes de borrar.
+- Pantallas según el rol. Un ADMIN se crea solo en local, con `scripts/create-admin.sh`.
+- Avisos de carga y de error, con «Reintentar» en la home, el detalle y las propiedades propias.
+- Cuatro propiedades de demo con ilustraciones propias (`scripts/seed-demo.sh`).
+- Contenedores, control de calidad (`scripts/verify.sh`), pruebas de punta a punta (`scripts/e2e.sh`) y CI en cada PR.
+- Licencia MIT.
+
+### Cambiado
+- Los errores de la API usan `application/problem+json` y explican qué campo es inválido.
+- La API valida lo que recibe: de 1 a 10 fotos JPEG, PNG o WebP de hasta 10 MB, precio de hasta 1.000.000 y descripción de hasta 255 caracteres.
+- Spring Boot 3.2.12, Vite 6, React Router 7 y dependencias npm sin avisos de seguridad.
+- «Información personal» es de solo lectura: el botón de guardar decía que había funcionado, pero la API no guarda esos cambios.
+
+### Quitado
+- Reservas y «mis viajes», que mostraban datos inventados. Quedan como mejora futura.
+
+### Corregido
+- Borrar una propiedad ya no borra la cuenta de su dueño, y el panel de ADMIN borra al usuario elegido.
+- Las fotos se ven en el catálogo y el detalle; el detalle se puede compartir y recargar.
+- Los filtros respetan servicios, cantidades «6+» y precio máximo, y funcionan sin elegir un tipo de alojamiento.
+- La sesión se conserva al recargar y los formularios muestran el motivo del error.
+- Las pantallas principales se pueden usar con teclado y en celular, sin fallas graves de axe.
+
+### Seguridad
+- La clave JWT y los orígenes CORS se configuran por entorno; la clave ya no está en el código.
+- Cada usuario puede cambiar solo lo suyo, y registrarse como ADMIN ya no es posible.
+- La API no publica el mail de los dueños, los perfiles ajenos ni las propiedades inactivas.
+
+[0.1.0]: docs/releases/v0.1.0.md

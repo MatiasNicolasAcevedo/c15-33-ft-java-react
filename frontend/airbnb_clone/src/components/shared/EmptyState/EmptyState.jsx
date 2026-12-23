@@ -2,8 +2,8 @@ import { Heading } from "../../cards";
 import { ButtonLink } from "../ButtonLink";
 
 export const EmptyState = ({
-    title = "Reservas",
-    subtitle = "No tenes ningún viaje reservado... ¡por ahora!",
+    title,
+    subtitle,
     showReset = true
   }) => {
   return (

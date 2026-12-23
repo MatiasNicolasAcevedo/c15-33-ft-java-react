@@ -20,7 +20,6 @@ const screens = {
   '/admin-panel': () => screen.findByText('Panel de Administración de Usuarios'),
   '/account-settings': () => screen.findByText(`Ana, ${ana.username}`),
   '/personal-info': () => screen.findByDisplayValue('Prueba'),
-  '/trips': () => screen.findByText('Reservas'),
 }
 
 const login = () => screen.findByText('Iniciá sesión para ver esta página.')
@@ -58,7 +57,6 @@ describe('acceso a cada pantalla según el rol', () => {
     ['/admin-panel', login, onlyAdmins, onlyAdmins, allowed],
     ['/account-settings', login, allowed, allowed, allowed],
     ['/personal-info', login, allowed, allowed, allowed],
-    ['/trips', login, allowed, allowed, allowed],
   ].flatMap(([path, ...expected]) => ['sin sesión', 'USER', 'OWNER', 'ADMIN']
     .map((role, index) => ({ path, role, expected: expected[index] }))
   ))('$path · $role', async ({ path, role, expected }) => {
@@ -82,9 +80,10 @@ describe('acceso a cada pantalla según el rol', () => {
     expect(await screen.findByText('Casa de prueba')).toBeInTheDocument()
   })
 
-  it('/test ya no existe', async () => {
+  // /trips mostraba viajes inventados: las reservas todavía no existen en la API (T-028).
+  it.each(['/test', '/trips'])('%s no existe', async (path) => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    openPage('/test')
+    openPage(path)
 
     expect(await screen.findByText('No encontramos esta página')).toBeInTheDocument()
   })

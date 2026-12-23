@@ -96,11 +96,11 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
-| `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
+| `PUT user/{id}` | — | ⚠️ comentado en el back (Backlog P2). `user/PersonalInfoForm` es de solo lectura |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
-| — (reservas) | `cards/DetailCardReservation`, `user/TripsUser` | ⚠️ no existe (Backlog P2) |
+| — (reservas) | — | No existe (Backlog P2). El front las simulaba hasta T-028 |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
 
@@ -127,7 +127,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 | Pantalla | Sin sesión | USER | OWNER | ADMIN |
 |---|---|---|---|---|
 | `/`, `/property-detail/:id`, `/filtered-*` | ✅ | ✅ | ✅ | ✅ |
-| `/account-settings`, `/personal-info`, `/trips` | pide login | ✅ | ✅ | ✅ |
+| `/account-settings`, `/personal-info` | pide login | ✅ | ✅ | ✅ |
 | `/property-register`, `/properties`, `/properties-form/:id` | pide login | aviso | ✅ | aviso |
 | `/admin-panel` | pide login | aviso | aviso | ✅ |
 
