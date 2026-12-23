@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-041](tasks/T-041-search-results.md) · Resultados que dicen qué se buscó y errores claros · PR_LINK.
+- [T-041](tasks/T-041-search-results.md) · Resultados que dicen qué se buscó y errores claros · [PR #46](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/46).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

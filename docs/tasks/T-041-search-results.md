@@ -47,4 +47,4 @@ Los resultados dicen qué se buscó, cuántos hay y cómo limpiar, y distinguen 
 - La URL lleva el país en español; los enlaces viejos en inglés siguen funcionando.
 
 ## Resultado  _(al cerrar)_
-- PR: PR_LINK · Qué cambió: una pantalla de resultados con título, cantidad, filtros aplicados y «Quitar filtros»; errores con «Reintentar»; buscador en español; barra de ambientes a todo el ancho · Pendientes → Backlog «De T-041» y «De T-037» (países en inglés en tarjetas y formularios)
+- PR: [PR #46](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/46) · Qué cambió: una pantalla de resultados con título, cantidad, filtros aplicados y «Quitar filtros»; errores con «Reintentar»; buscador en español; barra de ambientes a todo el ancho · Pendientes → Backlog «De T-041» y «De T-037» (países en inglés en tarjetas y formularios)
