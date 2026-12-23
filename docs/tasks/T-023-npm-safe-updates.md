@@ -1,5 +1,5 @@
 # T-023 · Actualizar las dependencias del front sin cambios mayores
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #24 mergeado) · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 2
 - Rama: `claude/project-thread-jhmgg0` (asignada por el entorno) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -33,7 +33,6 @@ Aplicar todo lo que se corrige sin cambios mayores.
 - React Router 6.30 agrega avisos en consola sobre cambios de la versión 7 (`v7_startTransition`, `v7_relativeSplatPath`): son informativos y corresponden a T-024.
 - Al incorporar los PR #18 a #23, `Forms.test.jsx` (T-020) fallaba por tiempos con la CPU ocupada. Se adelantaron de T-029 las esperas más largas de `src/test/setup.js` y `vite.config.js`; las comprobaciones no cambian.
 - Críticas que quedan: `vite`, `vitest` y `tinypool`, todas de desarrollo. La de Vite no está en el alcance de T-024: quedó en Backlog.
-- Pendiente: revisión independiente y merge después de #23, repitiendo los tests.
 
 ## Resultado
 - PR: [#24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24) · Qué cambió: lockfile con los parches sin cambios mayores · Pendientes → T-024 y Backlog (Vite)

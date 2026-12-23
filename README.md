@@ -33,7 +33,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/`) | Java 17 · Spring Boot 3.2.0 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 2.2 · Maven Wrapper |
+| Back (`backend/`) | Java 17 · Spring Boot 3.2.12 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 2.2 · Maven Wrapper |
 | Front (`frontend/airbnb_clone/`) | React 18.2 · Vite 5 · React Router 6 · Tailwind CSS 3 + Material Tailwind · JavaScript |
 | Infra local | Docker Compose (MySQL + back + front con nginx) |
 

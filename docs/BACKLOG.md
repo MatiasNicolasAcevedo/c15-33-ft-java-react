@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-023](tasks/T-023-npm-safe-updates.md) · Dependencias del front sin cambios mayores · [PR #24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24).
+- [T-025](tasks/T-025-spring-boot-patch.md) · Parche de Spring Boot y Tomcat · [PR #25](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/25).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -20,7 +20,6 @@
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
-| [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010, T-031 |
 | [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |
 
 **Punto sano para frenar:** ningún cambio entra sin tests en verde y las dependencias quedan en su último parche.
@@ -94,4 +93,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019 y T-020, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020 y T-023, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
