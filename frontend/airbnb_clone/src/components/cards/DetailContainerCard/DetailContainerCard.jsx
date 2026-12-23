@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
-import { DetailCardHead, DetailCardInfo, DetailCardReservation } from "../";
+import { DetailCardHead, DetailCardInfo, DetailCardPrice } from "../";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { getErrorMessage } from "../../../services/apiErrors";
@@ -42,8 +42,6 @@ export const DetailContainerCard = () => {
     }
 
     const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom } = property;
-
-    let totalPrice = value;
 
     return (
       <Container>
@@ -87,11 +85,7 @@ export const DetailContainerCard = () => {
                   md:col-span-3
                 "
               >
-                <DetailCardReservation
-                  id={id}
-                  value={value}
-                  totalPrice={totalPrice}
-                />
+                <DetailCardPrice value={value} />
               </div>
             </div>
           </div>

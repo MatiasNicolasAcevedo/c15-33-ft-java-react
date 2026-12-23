@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
   faAddressCard,
   faHotel,
-  // faSuitcase 
 } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../../../context/authContext";
 
@@ -12,21 +11,14 @@ const ownerSections = [
     {
       id: 1,
       title: "Información personal",
-      description: "Proporciona tus datos personales e indícanos cómo podemos ponernos en contacto contigo.",
+      description: "Consultá los datos personales de tu cuenta.",
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },
-    // {
-    //   id: 2,
-    //   title: "Reservas activas",
-    //   description: "Aquí puedes ver todas tus reservas activas, junto con la información del alojamiento.",
-    //   path: "/trips",
-    //   icon: <FontAwesomeIcon icon={faSuitcase} />,
-    // },
     {
       id: 3,
       title: "Información de las propiedades",
-      description: "Proporciona los detalles de tus propiedades para que los viajeros puedan reservarla.",
+      description: "Proporciona los detalles de tus propiedades para que los viajeros las encuentren.",
       path: "/properties",
       icon: <FontAwesomeIcon icon={faHotel} />,
     },
@@ -36,17 +28,10 @@ const ownerSections = [
     {
         id: 1,
       title: "Información personal",
-      description: "Proporciona tus datos personales e indícanos cómo podemos ponernos en contacto contigo.",
+      description: "Consultá los datos personales de tu cuenta.",
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },
-    // {
-    //   id: 2,
-    //   title: "Reservas activas",
-    //   description: "Aquí puedes ver todas tus reservas activas, junto con la información del alojamiento.",
-    //   path: "/trips",
-    //   icon: <FontAwesomeIcon icon={faSuitcase} />,
-    // },
 ];
 
 const roleNames = {

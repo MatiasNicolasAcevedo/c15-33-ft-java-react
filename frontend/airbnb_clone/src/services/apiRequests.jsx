@@ -141,27 +141,6 @@ export async function getSessionUser() {
     }
 }
 
-export async function updateUser( formData, id ) {
-    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-
-    try {
-        const response = await fetch(`${API_URL}/user/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData),
-        });
-
-        if (!response.ok) {
-            throw new Error();
-        }
-    } catch (error) {
-        console.error('Error de red:', error);
-    }
-}
-
 /** Borra la cuenta con sus propiedades, o lanza ApiError. */
 export async function deleteUser (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''

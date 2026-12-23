@@ -4,7 +4,7 @@ import { ErrorPage } from "../components/errorPage/ErrorPage";
 import { CardContainer } from "../components/shared";
 import { PropertyRegister } from "../components/property/PropertyRegister";
 import { DetailContainerCard } from "../components/cards";
-import { AccountSettings, PersonalInfoForm, TripsContainer } from "../components/user";
+import { AccountSettings, PersonalInfoForm } from "../components/user";
 import { AdminPanel } from "../components/admin/AdminPanel";
 import { PropertiesContainer } from "../components";
 import { PropertiesUpdateForm } from "../components/owner";
@@ -55,10 +55,6 @@ const router = createBrowserRouter([
             {
                 path: "/personal-info",
                 element: <ProtectedRoute><PersonalInfoForm /></ProtectedRoute>
-            },
-            {
-                path: "/trips",
-                element: <ProtectedRoute><TripsContainer /></ProtectedRoute>
             },
             {
                 path: "/properties",

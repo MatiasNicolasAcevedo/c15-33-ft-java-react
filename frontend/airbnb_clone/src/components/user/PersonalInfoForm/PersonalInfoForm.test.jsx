@@ -44,7 +44,7 @@ describe('Información personal abierta por URL', () => {
       expect(await screen.findByRole('textbox', { name })).toHaveAttribute('readonly')
     }
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.getByText('Por ahora no se pueden editar desde acá.')).toBeVisible()
+    expect(screen.getByText('Por ahora no se puede editar desde acá.')).toBeVisible()
     expect(await seriousViolations()).toEqual([])
   })
 })
