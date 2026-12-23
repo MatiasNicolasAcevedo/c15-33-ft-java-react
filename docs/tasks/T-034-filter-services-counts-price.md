@@ -27,7 +27,7 @@ Los resultados respetan lo último que se eligió en el diálogo, sin ocultar pr
 - Un precio máximo menor se respeta; al volver la barra al tope, deja de limitar.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 147 tests del front (86,59 % → 87,01 %) y 300 del back, corridos en T-033 sobre el mismo `backend/`
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 147 tests del front (77,78 % → 78,76 %, con la medición de Vitest 5) y 300 del back, corridos en T-033 sobre el mismo `backend/`
 - [x] En el navegador (375 y 1280), con la API real: servicios, «6+» y precio corregidos (`services` inválido se comprueba en los tests). Evidencia: Chromium con cuatro propiedades locales; de «Wifi» a «Cocina» cambia la lista, «6+» muestra la de 6 dormitorios y la de 1500 aparece sin tocar el precio y no con un máximo de 999
 
 ## Notas de implementación
