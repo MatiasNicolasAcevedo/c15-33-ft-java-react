@@ -1,7 +1,7 @@
 # T-039 · Reservar y ver «Mis viajes» en la app
 - Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `feat/T-039-reservations-ui` (desde `main` actualizado) · Depende de: T-036, T-038 · Spec/ADR: [spec de reservas](../specs/reservations.md)
+- Rama: `feat/T-039-reservations-ui` (desde `main` actualizado) · Depende de: T-036, T-037, T-038 · Spec/ADR: [spec de reservas](../specs/reservations.md)
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
@@ -15,7 +15,8 @@ Un huésped reserva desde el detalle, ve su viaje en «Mis viajes» y lo puede c
 - Fechas con `<input type="date">`; las ocupadas se listan junto a los campos y se avisa antes de enviar. Quitar `react-date-range` y `date-fns`, que no se usan.
 - Sin sesión, «Reservar» abre el inicio de sesión y conserva lo elegido. El dueño y ADMIN ven un aviso en lugar del botón.
 - `/trips` («Mis viajes»): próximos, pasados y cancelados, con cancelación confirmada, estado vacío, carga y error. Entrada en el menú y en la cuenta.
-- `seed-demo.sh` crea una reserva futura para `demo-guest`, si T-037 ya está mergeada; si no, lo hace T-037.
+- `seed-demo.sh` crea una reserva futura para `demo-guest` (el usuario lo crea T-037).
+- La confirmación para borrar una propiedad o un usuario avisa que también se borran sus reservas.
 - **No incluye:** calendario propio, pagos, reseñas ni una pantalla de reservas recibidas para el anfitrión.
 
 ## Leer antes

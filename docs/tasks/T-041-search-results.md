@@ -1,7 +1,7 @@
 # T-041 · Mejorar la búsqueda y los resultados
 - Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `fix/T-041-search-results` (desde `main` actualizado) · Depende de: T-035 · Spec/ADR: —
+- Rama: `fix/T-041-search-results` (desde `main` actualizado) · Depende de: T-035, T-036 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
 
 ## Por qué

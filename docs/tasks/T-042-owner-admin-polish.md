@@ -1,7 +1,7 @@
 # T-042 · Pulir la publicación y el panel de administración
 - Estado: Lista · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `fix/T-042-owner-admin-polish` (desde `main` actualizado) · Depende de: — · Spec/ADR: —
+- Rama: `fix/T-042-owner-admin-polish` (desde `main` actualizado) · Depende de: T-036 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
 
 ## Por qué

@@ -12,7 +12,7 @@ Sin reservas, el clon no tiene su recorrido principal. Las fechas, los permisos 
 ## Diseño
 
 ### Datos
-`Reservation`: `id`, `guest` (User), `property`, `checkIn` y `checkOut` (fechas sin hora), `guests`, `nightlyPrice` y `total` (copiados al reservar: un cambio de precio posterior no los toca), `status` (`CONFIRMED` | `CANCELLED`), `createdAt`. Tabla nueva; Hibernate la crea y no cambia las que existen.
+`Reservation`: `id`, `guest` (User), `property`, `checkIn` y `checkOut` (fechas sin hora), `guests`, `nightlyPrice` y `total` (copiados al reservar: un cambio de precio posterior no los toca; `BigDecimal` con dos decimales, aunque `Property.value` sea `double`), `status` (`CONFIRMED` | `CANCELLED`), `createdAt`. Tabla nueva; Hibernate la crea y no cambia las que existen.
 
 ### Endpoints (`/v1/api`)
 
@@ -25,18 +25,19 @@ Sin reservas, el clon no tiene su recorrido principal. Las fechas, los permisos 
 
 ### Reglas
 1. `checkOut` es posterior a `checkIn`; entre 1 y 30 noches; `checkIn` hasta 365 días adelante.
-2. `checkIn` no está en el pasado. «Hoy» se calcula en UTC−12, para no rechazar el día local de nadie.
+2. `checkIn` no está en el pasado. «Hoy» se calcula en UTC−12, para no rechazar el día local de nadie. A cambio, durante unas horas se acepta como llegada el día anterior (en Argentina, hasta las 9:00).
 3. `guests` va de 1 a la cantidad de camas, la misma regla que usa la búsqueda.
 4. Dos reservas confirmadas no se superponen: hay choque si `checkIn < otra.checkOut` y `checkOut > otra.checkIn`. Salir y entrar el mismo día está permitido.
-5. La comprobación y el guardado van en una transacción que bloquea la fila de la propiedad (`PESSIMISTIC_WRITE`), para que dos pedidos simultáneos no reserven lo mismo.
-6. Se cancela solo antes del `checkIn`.
-7. Borrar una propiedad o un usuario borra sus reservas, igual que hoy borra lo demás.
+5. La comprobación y el guardado van en una transacción que bloquea la fila de la propiedad (`PESSIMISTIC_WRITE`), para que dos pedidos simultáneos no reserven lo mismo. **El bloqueo es la primera lectura de la transacción** (el usuario se busca antes, fuera de ella), o la transacción usa `READ_COMMITTED`: con `REPEATABLE READ`, el nivel por defecto de MySQL, una lectura anterior al bloqueo fija la foto de los datos y la comprobación no ve la reserva recién confirmada.
+6. Se cancela solo si `checkIn` es posterior a «hoy», con el mismo «hoy» de la regla 2: en Argentina se puede hasta las 9:00 del día de llegada. La API devuelve `cancellable` en cada reserva y «Mis viajes» usa ese dato, sin recalcularlo.
+7. Borrar una propiedad o un usuario borra sus reservas, igual que hoy borra lo demás. La confirmación de borrado lo avisa.
+8. Si la propiedad se desactiva, la reserva sigue vigente: «Mis viajes» la muestra sin enlace al detalle, con «Ya no está publicado». `GET reservation/mine` devuelve `propertyActive`.
 
 ### Errores (`application/problem+json`)
 
 | Caso | Código |
 |---|---|
-| Fechas, noches o huéspedes inválidos | 400 con `errors` por campo |
+| Fechas, noches o huéspedes inválidos | 400 con `errors` por campo, también los que comprueba el servicio (el máximo de huéspedes depende de la propiedad) |
 | Sin sesión | 401 |
 | ADMIN, propiedad propia o reserva ajena | 403 |
 | Propiedad inexistente o inactiva; reserva inexistente | 404 |
@@ -45,7 +46,7 @@ Sin reservas, el clon no tiene su recorrido principal. Las fechas, los permisos 
 ## Criterios de aceptación
 - [ ] **API** · Reservar fechas libres da 201 y el total es noches × precio
 - [ ] **API** · Fechas superpuestas dan 409; contiguas, 201; las de una reserva cancelada quedan libres
-- [ ] **API** · Dos pedidos simultáneos por las mismas fechas: un 201 y un 409
+- [ ] **API** · Dos pedidos simultáneos por las mismas fechas, hechos por HTTP al endpoint real: un 201 y un 409
 - [ ] **API** · Cada fila de la tabla de errores tiene su test
 - [ ] **API** · Las fechas ocupadas se leen sin sesión y no dicen quién reservó
 - [ ] **App** · Buscar, reservar, ver el viaje y cancelarlo funciona a 375 y 1280 px (punta a punta)

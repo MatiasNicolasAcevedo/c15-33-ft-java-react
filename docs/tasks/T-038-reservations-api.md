@@ -13,6 +13,7 @@ La API crea, lista y cancela reservas, sin superponer fechas y sin exponer datos
 ## Alcance
 - Incluye: lo que define la [spec](../specs/reservations.md): entidad, cuatro endpoints, reglas y códigos de error.
 - **No incluye:** pagos, precios por temporada, aprobación del anfitrión, mails ni pantallas (T-039).
+- Ojo: `BadRequestException` hoy no lleva `errors`; hace falta para el máximo de huéspedes.
 
 ## Leer antes
 - [`docs/specs/reservations.md`](../specs/reservations.md)
@@ -25,7 +26,7 @@ La API crea, lista y cancela reservas, sin superponer fechas y sin exponer datos
 
 ## Tests
 - Unitarios de las reglas, con un `Clock` fijo.
-- Integración con MySQL: cada código de error de la spec, fechas contiguas permitidas y dos pedidos simultáneos por las mismas fechas (solo uno da 201).
+- Integración con MySQL: cada código de error de la spec, fechas contiguas permitidas y dos pedidos simultáneos por HTTP al endpoint real, por las mismas fechas (solo uno da 201).
 - Borrar una propiedad o un usuario con reservas no falla ni borra lo ajeno.
 
 ## Criterios de aceptación
