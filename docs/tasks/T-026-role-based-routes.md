@@ -1,5 +1,5 @@
 # T-026 · Proteger las pantallas según el rol
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #31 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-4v5zag` (asignada por la nube, en lugar de `feat/T-026-role-based-routes`) · Depende de: T-017, T-020
 - Revisa: 🧠 sesión nueva + 👤

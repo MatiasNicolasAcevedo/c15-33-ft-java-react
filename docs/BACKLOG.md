@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
+- [T-024](tasks/T-024-major-frontend-updates.md) · React Router y Vitest sin fallas conocidas · [PR #34](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/34)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -24,7 +24,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
 | [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
 
@@ -59,8 +58,8 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 **De la revisión de T-012** (fallas anteriores a ese PR)
 - Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
 
-**De T-023**
-- Vite 5 tiene un aviso crítico: ejecución de código si el servidor de desarrollo se expone a la red. Se corrige desde 6.4.6 (cambio mayor). `npm run dev` y `dev.sh` escuchan solo en `localhost`: no usar `--host` hasta actualizar. Resolverlo junto con T-024: Vitest 5 ya pide Vite 6.4 o posterior.
+**De T-024**
+- jsdom 31.3.0 o posterior cuando Vitest corrija el envío de archivos con `FormData` (ver TESTING §3, Infra del front).
 
 **De la revisión de T-021**
 - «Propiedades» no distingue las inactivas de las activas hasta abrir el detalle.
@@ -102,4 +101,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

@@ -92,13 +92,21 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 v8 y verifica el umbral. `verify.sh --client` ya detecta el script `test` y ejecuta
 la suite después de lint/build; la medición de cobertura se corre por separado.
 
-Vitest y `@vitest/coverage-v8` están fijados en **3.2.7** (ambos iguales, compatibles
-con Vite 5), jsdom **26.1.0**, RTL **16.3.0** con su peer `@testing-library/dom`
+Vitest y `@vitest/coverage-v8` están fijados en **5.1.2** (ambos iguales; piden Vite 6.4
+o posterior), jsdom **31.2.0**, RTL **16.3.0** con su peer `@testing-library/dom`
 **10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. El
-lockfile fija Vite **5.4.21** (T-023) y React/React DOM **18.2.0**. Fuentes:
-[configuración de Vitest 3](https://v3.vitest.dev/config/),
+lockfile fija Vite **6.4.6** (T-024) y React/React DOM **18.2.0**. Fuentes:
+[migración a Vitest 5](https://vitest.dev/guide/migration),
 [RTL](https://testing-library.com/docs/react-testing-library/intro/) y
 [MSW en Node](https://mswjs.io/api/setup-server/).
+
+No subir jsdom a **31.3.0** con Vitest 5.1.2: `fetch` falla al mandar un `FormData` con un
+archivo («Vitest cannot read the bytes of a jsdom Blob») y se rompe el test que cambia las
+fotos en `PropertiesUpdateForm.test.jsx`. jsdom 31 pide Node 22.22.2, 24.15 o posterior.
+
+Desde Vitest 4 la cobertura v8 cuenta sentencias del código y no líneas de texto: el
+porcentaje no se compara con los anteriores a T-024. Con los mismos tests, el código previo
+da 84,73 % con el método viejo y 73,43 % con el nuevo.
 
 El [setup](../frontend/airbnb_clone/src/test/setup.js) carga jest-dom para Vitest,
 usa jsdom y abre/cierra el servidor MSW. Después de cada caso limpia el DOM y
