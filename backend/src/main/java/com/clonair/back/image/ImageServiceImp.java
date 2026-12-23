@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -206,41 +207,35 @@ public class ImageServiceImp implements ImageService{
     @Override
     @Transactional
     public List<Image> updatePropertyImages(Property existingProperty, List<MultipartFile> newImages) throws Exception {
-        List<Image> existingImages = existingProperty.getImages();
-        List<Image> updatedImages = new ArrayList<>();
-
-        // Eliminar imágenes no presentes en la lista de imágenes nuevas
-        List<String> newImageNames = newImages.stream()
-                                              .map(MultipartFile::getOriginalFilename)
-                                              .toList();
-
-        for (Image image : existingImages) {
-            if (!newImageNames.contains(image.getName())) {
-                delete(image.getId()); // Eliminar imágenes no presentes en la lista nueva
-            }
+        if (newImages.isEmpty()) {
+            return existingProperty.getImages();
         }
 
-        // Guardar las nuevas imágenes y actualizar las existentes
+        List<Image> replacedImages = new ArrayList<>(existingProperty.getImages());
+        List<Image> updatedImages = new ArrayList<>();
+
         for (MultipartFile newImageFile : newImages) {
-            // Si la imagen ya existe, actualízala; de lo contrario, guárdala como nueva
-            Image existingImage = existingImages.stream()
-                    .filter(img -> img.getName().equals(newImageFile.getOriginalFilename()))
+            if (newImageFile.isEmpty()) {
+                continue;
+            }
+            // Si una foto guardada tiene el mismo nombre se actualiza y conserva su id. Cada una se usa una sola
+            // vez, porque dos archivos nuevos pueden llamarse igual.
+            Image sameName = replacedImages.stream()
+                    .filter(image -> Objects.equals(image.getName(), newImageFile.getOriginalFilename()))
                     .findFirst()
                     .orElse(null);
 
-            if (existingImage != null) {
-                Image updatedImage = updateOne(newImageFile, existingImage.getId());
-                if (updatedImage != null) {
-                    updatedImages.add(updatedImage);
-                }
+            if (sameName != null) {
+                replacedImages.removeIf(image -> image == sameName);
+                updatedImages.add(updateOne(newImageFile, sameName.getId()));
             } else {
                 Image savedImage = saveOne(newImageFile);
-                if (savedImage != null) {
-                    updatedImages.add(savedImage);
-                }
+                savedImage.setProperty(existingProperty);
+                updatedImages.add(savedImage);
             }
         }
 
+        imageRepository.deleteAll(replacedImages);
         return updatedImages;
     }
 

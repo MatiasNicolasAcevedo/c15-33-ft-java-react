@@ -30,6 +30,7 @@ public interface ImageService {
 
     public String generateImageUrl(String id);
 
+    /** Reemplaza las fotos de la propiedad por las nuevas. Sin fotos nuevas, conserva las que tiene. */
     public List<Image> updatePropertyImages(Property existingProperty, List<MultipartFile> newImages) throws Exception;
     
 }
