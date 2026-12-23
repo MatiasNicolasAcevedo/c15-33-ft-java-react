@@ -11,6 +11,7 @@ describe('fechas de una reserva', () => {
   })
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllEnvs()
   })
 
   it.each([
@@ -48,9 +49,11 @@ describe('fechas de una reserva', () => {
     expect(lastCheckIn()).toBe('2028-03-01')
   })
 
-  it('«hoy» es el día local de la persona', () => {
-    const now = new Date()
-    expect(today()).toBe([now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-'))
+  it('«hoy» es el día local de la persona, aunque en UTC ya sea mañana', () => {
+    vi.stubEnv('TZ', 'America/Argentina/Buenos_Aires')
+    vi.setSystemTime(new Date('2027-03-02T01:00:00Z'))
+
+    expect(today()).toBe('2027-03-01')
   })
 })
 
