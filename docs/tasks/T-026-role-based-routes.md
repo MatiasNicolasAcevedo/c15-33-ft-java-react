@@ -41,6 +41,7 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 - El panel abría un diálogo por propiedad y confirmaba sobre la última de la lista: ahora hay uno solo, el `DeletePropertyDialog` de T-029.
 - «Cuenta» trataba al ADMIN como propietario y le ofrecía «Propiedades», que es de OWNER.
 - Chromium a 375 y 1280 con la API real: avisos sin sesión y con USER y OWNER, login desde el aviso, recarga, y ADMIN que borra una propiedad y conserva la otra y la cuenta del dueño.
+- La CI usa Node 24 y la nube 22: `Routes.test.jsx` pasaba acá y fallaba allá, porque Node 24 rechaza el `AbortSignal` de jsdom en `new Request`. El test usa ahora el de Node y pasa con ambas versiones.
 - Fuera de alcance, encontrado al probar: «Borrar usuario» tiene la misma falla y borra a otro (Backlog, De T-026).
 
 ## Resultado

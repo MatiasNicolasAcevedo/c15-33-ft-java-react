@@ -1,3 +1,4 @@
+import { transferableAbortController } from 'node:util'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -6,6 +7,11 @@ import { API_URL } from '../services/config'
 import { server } from '../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../test/session'
 import { Router } from './Routes'
+
+// El router navega con un Request de Node, que desde Node 24 rechaza el AbortSignal de jsdom: se usan los de Node.
+const nodeController = transferableAbortController()
+vi.stubGlobal('AbortController', nodeController.constructor)
+vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
 
 const screens = {
   '/property-register': () => screen.findByText('Información de la propiedad'),
