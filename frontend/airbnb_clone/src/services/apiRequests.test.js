@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { ApiError } from './apiErrors'
 import { getAllProperties } from './apiRequests'
 import { API_URL } from './config'
 import { server } from '../test/msw/server'
@@ -36,8 +37,7 @@ describe('getAllProperties', () => {
     expect(properties).toEqual([])
   })
 
-  it('devuelve undefined y registra el error cuando la API responde 500', async () => {
-    const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('lanza ApiError con el código cuando la API responde 500', async () => {
     server.use(http.get(`${API_URL}/property`, () => HttpResponse.json({
       type: 'about:blank',
       title: 'Internal Server Error',
@@ -46,19 +46,24 @@ describe('getAllProperties', () => {
       instance: '/v1/api/property',
     }, { status: 500, headers: { 'Content-Type': 'application/problem+json' } })))
 
-    const properties = await getAllProperties()
+    const error = await getAllProperties().catch((reason) => reason)
 
-    expect(properties).toBeUndefined()
-    expect(logError).toHaveBeenCalledExactlyOnceWith('error de respuesta')
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(500)
   })
 
-  it('devuelve undefined y registra el error cuando falla la red', async () => {
-    const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('lanza ApiError con código 0 cuando falla la red', async () => {
     server.use(http.get(`${API_URL}/property`, () => HttpResponse.error()))
 
-    const properties = await getAllProperties()
+    const error = await getAllProperties().catch((reason) => reason)
 
-    expect(properties).toBeUndefined()
-    expect(logError).toHaveBeenCalledExactlyOnceWith('Error de red:', expect.any(Error))
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(0)
+  })
+
+  it('lanza ApiError cuando la respuesta no es una lista', async () => {
+    server.use(http.get(`${API_URL}/property`, () => HttpResponse.json({})))
+
+    await expect(getAllProperties()).rejects.toBeInstanceOf(ApiError)
   })
 })

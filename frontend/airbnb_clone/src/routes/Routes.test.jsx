@@ -1,5 +1,4 @@
-import { transferableAbortController } from 'node:util'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,12 +7,7 @@ import { seriousViolations } from '../test/axe'
 import { DEFAULT_TITLE } from '../hooks/useTitle'
 import { server } from '../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../test/session'
-import { Router } from './Routes'
-
-// El router navega con un Request de Node, que desde Node 24 rechaza el AbortSignal de jsdom: se usan los de Node.
-const nodeController = transferableAbortController()
-vi.stubGlobal('AbortController', nodeController.constructor)
-vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
+import { openPage, stubNodeAbort } from '../test/openPage'
 
 const screens = {
   '/property-register': () => screen.findByText('Información de la propiedad'),
@@ -33,13 +27,6 @@ const signInAs = (role) => {
   const token = tokenFor(user.username)
   localStorage.setItem('token', token)
   server.use(profileHandler(user, token))
-}
-
-/** Abre una URL como al escribirla o recargarla: el router de la app escucha el historial. */
-const openPage = (path) => {
-  window.history.pushState(null, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-  return render(<Router />)
 }
 
 beforeEach(() => {
@@ -176,8 +163,7 @@ describe('desplazamiento', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     return () => {
       vi.unstubAllGlobals()
-      vi.stubGlobal('AbortController', nodeController.constructor)
-      vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
+      stubNodeAbort()
       window.scrollY = 0
     }
   })
