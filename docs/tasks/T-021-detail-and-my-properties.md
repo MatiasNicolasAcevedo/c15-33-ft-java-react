@@ -40,4 +40,4 @@ El detalle se carga con el id de la URL y «Propiedades» muestra las del usuari
 - «Eliminar» aparece cuando `PropertieCard` recibe `handleCancel` (T-029). La tarjeta ya no enlaza a `/properties-form`: T-030 tiene que agregar ese acceso.
 
 ## Resultado
-- PR: [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26) · Qué cambió: el detalle se abre por enlace, «Propiedades» muestra las del usuario con sesión e «Información personal» se abre por URL · Pendientes → borrar (T-029), editar (T-030)
+- PR: [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26) · Qué cambió: el detalle se abre por enlace, «Propiedades» muestra las del usuario con sesión e «Información personal» se abre por URL
