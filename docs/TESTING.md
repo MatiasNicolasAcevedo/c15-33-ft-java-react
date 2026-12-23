@@ -96,7 +96,7 @@ T-035 suma a `Routes.test.jsx` el logo, el pie, el título de cada pantalla y «
 
 T-042 reescribe `PropertyRegister.test.jsx` para el formulario compartido y suma a `AdminPanel.test.jsx` la búsqueda, el error de carga y axe. Para elegir archivos en un campo obligatorio usá `src/test/upload.js`: jsdom no ve los que carga `user-event`. En `accessibility.spec.ts` el panel se prueba con un ADMIN simulado en el navegador.
 
-T-043 agrega `src/test/dialog.js`: abrí los diálogos con `findFocusedDialog(nombre)` si después comprobás el foco. El diálogo toma el foco un cuadro después de abrirse, y un test que confirma antes lo pierde; pasaba en la CI, que es más rápida. Para reproducir una carrera así, demorá `requestAnimationFrame` unos 60 ms en `setup.js`, sin commitearlo.
+T-043 agrega `src/test/dialog.js`: abrí los diálogos con `findFocusedDialog(nombre)` si después comprobás el foco. El diálogo toma el foco un cuadro después de abrirse, y un test que confirma antes lo pierde; pasaba a veces en la CI y casi nunca en otros entornos. Para reproducir una carrera así, demorá `requestAnimationFrame` unos 60 ms en `setup.js`, sin commitearlo.
 
 **Infra E2E (T-013)**
 
