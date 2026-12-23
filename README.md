@@ -15,7 +15,6 @@
 </p>
 
 <p align="center">
-  <a href="https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/"><b>Probar la demo</b></a> ·
   <a href="#levantar-el-proyecto-en-local">Levantarlo en local</a> ·
   <a href="docs/ARCHITECTURE.md">Arquitectura</a> ·
   <a href="#capturas">Capturas</a> ·
@@ -44,7 +43,7 @@ Las decisiones de arquitectura, con sus alternativas, están en [`docs/adr/`](do
 
 ## Qué está simulado
 
-- **La API de la [demo online](https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/).** La demo es solo la app React: los datos y las respuestas de la API se simulan en tu navegador y no salen de ahí. Se entra en un clic como huésped, anfitrión o administrador. Para usar el back real hay que [levantar el proyecto en local](#levantar-el-proyecto-en-local).
+- **La API de la demo online**, que se publica próximamente. La demo es solo la app React: los datos y las respuestas de la API se simulan en tu navegador y no salen de ahí. Se entra en un clic como huésped, anfitrión o administrador. Para usar el back real hay que [levantar el proyecto en local](#levantar-el-proyecto-en-local).
 - **El pago.** Las fechas, la disponibilidad, los permisos y las cancelaciones los controla la API, pero no se cobra nada ni se piden datos de pago. La app lo avisa antes de confirmar.
 - **El catálogo.** Las 12 propiedades, sus precios y los usuarios de demo son de prueba, y las imágenes son ilustraciones hechas para este proyecto.
 

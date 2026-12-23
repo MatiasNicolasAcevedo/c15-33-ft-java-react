@@ -30,7 +30,7 @@ Completa. Solo falta publicar la versión, con T-014 hecha: 👤 el dueño, o un
 
 Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado a la vista. Ordenada por impacto para quien la prueba.
 
-Queda T-043, en revisión.
+Queda T-043: su PR #50 trae todo menos el enlace a la demo, que se agrega al README cuando esté publicada (falta activar GitHub Pages, T-044).
 
 `v0.1.0` se publica sobre el commit que indican [sus notas](releases/v0.1.0.md), anterior a esta iteración: estas tareas no esperan al tag, y sus cambios van en una sección nueva de `CHANGELOG.md`, no en la de `0.1.0`.
 
