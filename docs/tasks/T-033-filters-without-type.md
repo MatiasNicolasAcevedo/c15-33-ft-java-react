@@ -29,7 +29,7 @@ Un filtro que no se elige no descarta propiedades.
 ## Notas de implementación
 - Antes del arreglo fallaban 4 de los 8 casos de `FilteredFilters.test.jsx`: sin elegir nada, por un servicio y por varios (`Unable to find an element with the text: Casa con wifi`), y sin parámetros (`Cannot read properties of null (reading 'split')`).
 - El rango de precios pasa de `parseInt` a `Number` porque, sin máximo en la URL, el límite es `Infinity`.
-- Al probarlo aparecieron otras tres fallas del filtro, anteriores a esta tarea; están en el Backlog (De T-033).
+- Al probarlo aparecieron otras tres fallas del filtro, anteriores a esta tarea: [T-034](T-034-filter-services-counts-price.md).
 
 ## Resultado
-- PR: [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35) · Qué cambió: los filtros funcionan sin elegir un tipo de propiedad · Pendientes → fallas del filtro anotadas en el Backlog (De T-033)
+- PR: [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35) · Qué cambió: los filtros funcionan sin elegir un tipo de propiedad · Pendientes → T-034
