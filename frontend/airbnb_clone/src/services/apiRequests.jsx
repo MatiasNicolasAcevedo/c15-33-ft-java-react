@@ -232,47 +232,36 @@ export async function getAllProperties () {
     }
 }
 
+/** Propiedad por id, o lanza ApiError (404 si no existe o está inactiva y es ajena). */
 export async function getProperty (id) {
-    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const path = `/property/${encodeURIComponent(id)}`
+    const token = localStorage.getItem('token')
+    if (!token) return (await requestOrThrow(path)).json()
+
     try {
-        const response = await fetch(`${API_URL}/property/${id}`, {
-            method: 'GET',
+        // Con el token, el dueño también ve sus propiedades inactivas.
+        const response = await requestOrThrow(path, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
         })
-
-        if(response.ok){
-            const data = await response.json()
-            return data
-        } else {
-            console.error('error de respuesta');
-        }
-        
-        } catch (error) {
-            console.error('Error de red:', error);
-        }
+        return await response.json()
+    } catch (error) {
+        // El detalle es público: un token vencido no impide verlo.
+        if (error.status !== 401) throw error
+        return (await requestOrThrow(path)).json()
+    }
 }
+
+/** Propiedades de un usuario, o lanza ApiError. Las inactivas solo llegan con el token de su dueño o de un ADMIN. */
 export async function getPropertiesByUserId (userId) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-    try {
-        const response = await fetch(`${API_URL}/property/user/${userId}`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        })
-
-        if(response.ok){
-            const data = await response.json()      
-            return data
-        } else {
-            console.error('error de respuesta');
+    const response = await requestOrThrow(`/property/user/${userId}`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
         }
-        
-    } catch (error) {
-        console.error('Error de red:', error);
-    }
+    })
+    return await response.json()
 }
 
 export async function deleteProperty (id) {
