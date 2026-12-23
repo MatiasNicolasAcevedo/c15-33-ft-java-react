@@ -1,5 +1,5 @@
 # T-028 · Preparar la versión v0.1.0 para portfolio
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #37 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-barzuo` (la que asignó el entorno, en lugar de `docs/T-028-release-v0-1-0`) · Depende de: todas las anteriores, T-014 y T-015
 - Revisa: 🧠 sesión nueva + 👤

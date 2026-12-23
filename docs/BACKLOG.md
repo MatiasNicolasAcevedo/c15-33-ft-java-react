@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-028](tasks/T-028-release-v0-1-0.md) · Preparar la versión `v0.1.0` · [PR #37](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/37)
+Nada por ahora.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -22,7 +22,7 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Iteración 3 · Roles, punta a punta y `v0.1.0`
 
-T-028 está en revisión. Después queda publicar la versión: 👤 el dueño, o un agente si lo pide, con los pasos de [`releases/v0.1.0.md`](releases/v0.1.0.md).
+Completa. Solo falta publicar la versión, con T-031 y T-014 hechas: 👤 el dueño, o un agente si lo pide, con los pasos de [`releases/v0.1.0.md`](releases/v0.1.0.md).
 
 **Punto sano para frenar:** proyecto publicado como `v0.1.0` y presentable.
 
@@ -113,4 +113,4 @@ T-028 está en revisión. Después queda publicar la versión: 👤 el dueño, o
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-029, T-030, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
