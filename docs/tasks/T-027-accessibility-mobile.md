@@ -11,7 +11,7 @@ Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), U-8. axe e
 Las pantallas principales sin fallas críticas ni serias de axe y usables con teclado y celular.
 
 ## Alcance
-- Incluye: nombres accesibles, etiquetas, contraste, foco en diálogos, registro visible en celular; página de error distinta para «no existe» y «algo falló»; imagen de error y de viajes sin hosts externos.
+- Incluye: nombres accesibles, etiquetas, contraste, foco en diálogos y al tocar «Reintentar» en la home (hoy el botón se desmonta y el foco se pierde), registro visible en celular; página de error distinta para «no existe» y «algo falló»; imagen de error y de viajes sin hosts externos.
 - **No incluye:** rediseño visual, modo oscuro.
 
 ## Leer antes

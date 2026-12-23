@@ -4,13 +4,12 @@
 
 ## En revisión
 
-- [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21).
+- [T-011](tasks/T-011-home-error-state.md) · La home cae si la API falla · [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
 | [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
@@ -61,6 +60,13 @@
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 - Guardar el orden de las fotos: la primera del catálogo no es necesariamente la primera que se subió.
 
+**De T-011**
+- La búsqueda, los filtros y las subcategorías dicen que no hay alojamientos cuando la API falla: mostrar el error y «Reintentar», como en la home.
+
+**De la revisión de T-012** (fallas anteriores a ese PR)
+- Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
+- Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -87,4 +93,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-015, T-016, T-017, T-018 y T-019, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-012, T-015, T-016, T-017, T-018 y T-019, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
