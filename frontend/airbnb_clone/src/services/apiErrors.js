@@ -1,9 +1,13 @@
-/** Error de una llamada a la API. `status` es el código HTTP, o 0 si no hubo respuesta. */
+/**
+ * Error de una llamada a la API. `status` es el código HTTP, o 0 si no hubo respuesta;
+ * `errors`, el motivo de cada campo que rechazó un 400: { firstname: "es obligatorio" }.
+ */
 export class ApiError extends Error {
-  constructor(status) {
+  constructor(status, errors = {}) {
     super(`La API respondió ${status || 'con un error de red'}`)
     this.name = 'ApiError'
     this.status = status
+    this.errors = errors
   }
 }
 

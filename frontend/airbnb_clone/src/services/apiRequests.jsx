@@ -1,6 +1,15 @@
 import { ApiError } from './apiErrors';
 import { API_URL } from './config';
 
+/** Campos que rechazó la API, si la respuesta los nombra. */
+async function readFieldErrors(response) {
+    try {
+        return (await response.json()).errors ?? {}
+    } catch {
+        return {}
+    }
+}
+
 /** fetch que lanza ApiError si la API rechaza el pedido o no hay conexión. */
 async function requestOrThrow(path, options) {
     let response
@@ -10,7 +19,7 @@ async function requestOrThrow(path, options) {
         throw new ApiError(0)
     }
     if (!response.ok) {
-        throw new ApiError(response.status)
+        throw new ApiError(response.status, response.status === 400 ? await readFieldErrors(response) : {})
     }
     return response
 }
@@ -139,6 +148,20 @@ export async function getSessionUser() {
         if (error.status === 401 && localStorage.getItem('token') === token) logout()
         throw error
     }
+}
+
+/** Guarda los datos del perfil propio y devuelve el perfil actualizado, o lanza ApiError. */
+export async function updateProfile(id, profile) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const response = await requestOrThrow(`/user/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(profile)
+    })
+    return await response.json()
 }
 
 /** Borra la cuenta con sus propiedades, o lanza ApiError. */
