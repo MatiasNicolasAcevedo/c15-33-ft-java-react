@@ -81,6 +81,7 @@ describe('Propiedades del dueño', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
 
     expect(await screen.findByText('Casa')).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Tus propiedades' })).toHaveFocus()
   })
 
   it('pide iniciar sesión de nuevo cuando la sesión venció', async () => {

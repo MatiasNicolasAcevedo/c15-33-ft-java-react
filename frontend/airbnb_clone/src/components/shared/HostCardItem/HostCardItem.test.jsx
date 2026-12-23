@@ -25,7 +25,7 @@ describe('HostCardItem', () => {
       imageIds={['primera', 'segunda']}
     />)
 
-    expect(screen.getByRole('img', { name: 'image 2' }))
+    expect(screen.getByRole('img', { name: 'Foto de Casa de prueba' }))
       .toHaveAttribute('src', `${API_URL}/img/primera`)
 
     rerender(<HostCardItem
@@ -39,7 +39,7 @@ describe('HostCardItem', () => {
     expect(screen.getByText('Otro alojamiento')).toBeVisible()
     expect(screen.getByText('Uruguay')).toBeVisible()
     expect(screen.getByText('$80 por noche')).toBeVisible()
-    expect(screen.getByRole('img', { name: 'image 2' }))
+    expect(screen.getByRole('img', { name: 'Foto de Otro alojamiento' }))
       .toHaveAttribute('src', `${API_URL}/img/otra`)
   })
 

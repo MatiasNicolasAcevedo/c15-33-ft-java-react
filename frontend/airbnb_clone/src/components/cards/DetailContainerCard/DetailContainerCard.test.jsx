@@ -5,6 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DetailContainerCard } from './DetailContainerCard'
 import { API_URL } from '../../../services/config'
+import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { problem } from '../../../test/session'
 
@@ -55,7 +56,7 @@ describe('DetailContainerCard', () => {
   it('muestra la primera imagen del alojamiento', async () => {
     renderDetail()
 
-    expect(await screen.findByRole('img', { name: 'image' }))
+    expect(await screen.findByRole('img', { name: 'Foto de Casa de prueba' }))
       .toHaveAttribute('src', `${API_URL}/img/primera`)
   })
 
@@ -63,7 +64,7 @@ describe('DetailContainerCard', () => {
     renderDetail({ imageIds: [] })
 
     expect(await screen.findByText('Casa de prueba')).toBeVisible()
-    expect(screen.queryByRole('img', { name: 'image' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Foto de Casa de prueba' })).not.toBeInTheDocument()
   })
 })
 
@@ -111,6 +112,14 @@ describe('Detalle abierto desde un enlace', () => {
 
     expect(await screen.findByText('Casa de prueba')).toBeVisible()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Alojamiento' })).toHaveFocus()
+  })
+
+  it('no tiene fallas graves de axe', async () => {
+    openDetail()
+    await screen.findByText('Casa de prueba')
+
+    expect(await seriousViolations()).toEqual([])
   })
 
   it('envía el token guardado, para que el dueño vea su propiedad inactiva', async () => {

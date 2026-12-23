@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
+import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../test/session'
 import { NavBar } from '../navbar/NavBar'
@@ -78,5 +79,50 @@ describe('alta de propiedad', () => {
     await screen.findByText('¡Propiedad Registrada!')
     const sent = fetch.mock.calls.at(-1)[1].body.getAll('images')
     expect(sent.map((file) => file.name)).toEqual(['c.jpg'])
+  })
+
+  it('todos los campos tienen nombre, sin fallas graves de axe', async () => {
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+
+    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveAccessibleDescription(/título llamativo/)
+    expect(screen.getByRole('textbox', { name: 'Descripción' })).toBeVisible()
+    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/de 1 a 10 fotos/)
+    expect(screen.getByRole('spinbutton', { name: 'Precio' })).toHaveAccessibleDescription(/Por noche en USD/)
+    expect(screen.getAllByRole('combobox').map((list) => list.labels[0].textContent))
+      .toEqual(['País', 'Categoría', 'Subcategoría', 'Baños', 'Camas', 'Dormitorios'])
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('envía lo elegido en las listas', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+    const user = userEvent.setup()
+    const choose = (name, option) => user.selectOptions(screen.getByRole('combobox', { name }), option)
+
+    await choose('País', 'Argentina')
+    await choose('Categoría', 'Departamento')
+    await choose('Subcategoría', 'Montaña')
+    await choose('Baños', '1')
+    await choose('Camas', '6+')
+    await choose('Dormitorios', '2')
+    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+
+    await screen.findByText('¡Propiedad Registrada!')
+    const sent = Object.fromEntries(fetch.mock.calls.at(-1)[1].body)
+    expect(sent).toMatchObject({
+      country: 'Argentina', category: 'apartment', subCategory: 'mountain', bathroom: '1', bed: '6', bedroom: '2',
+    })
+  })
+
+  it('al cerrar el aviso de éxito el foco vuelve al botón de enviar', async () => {
+    await submitForm(() => new HttpResponse(null, { status: 201 }))
+    const dialog = await screen.findByRole('dialog', { name: '¡Propiedad Registrada!' })
+    expect(await seriousViolations(dialog)).toEqual([])
+    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/')
+
+    await userEvent.setup().keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Enviar Formulario' })).toHaveFocus()
   })
 })

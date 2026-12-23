@@ -9,6 +9,7 @@ import FilteredSearch from '../../filteredProperties/FilteredSearch'
 import FilteredSubcategory from '../../filteredProperties/FilteredSubcategory'
 import { DetailContainerCard } from '../../cards'
 import { API_URL } from '../../../services/config'
+import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 
 const filters = '?minValue=0&maxValue=500&propType=HOUSE&selectedRooms=cualquiera&selectedBeds=cualquiera&selectedBaths=cualquiera'
@@ -38,13 +39,13 @@ describe('Cards del catálogo', () => {
     )
 
     expect(await screen.findByText('Casa de prueba')).toBeVisible()
-    expect(screen.getByRole('img', { name: 'image 2' }))
+    expect(screen.getByRole('img', { name: 'Foto de Casa de prueba' }))
       .toHaveAttribute('src', `${API_URL}/img/image-test-1`)
 
     await user.click(screen.getByText('Casa de prueba'))
 
     expect(await screen.findByText('Anfitrión: Ana')).toBeVisible()
-    expect(screen.getByRole('img', { name: 'image' }))
+    expect(screen.getByRole('img', { name: 'Foto de Casa de prueba' }))
       .toHaveAttribute('src', `${API_URL}/img/image-test-1`)
   })
 })
@@ -110,5 +111,29 @@ describe('Estados de la home', () => {
 
     expect(await screen.findByText('Casa de prueba')).toBeVisible()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('no pierde el foco al reintentar con el teclado', async () => {
+    const user = userEvent.setup()
+    server.use(http.get(`${API_URL}/property`, () => new HttpResponse(null, { status: 500 }), { once: true }))
+    renderHome()
+
+    ;(await screen.findByRole('button', { name: 'Reintentar' })).focus()
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('Casa de prueba')).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Alojamientos' })).toHaveFocus()
+  })
+
+  it.each([
+    ['con alojamientos', () => HttpResponse.json([{ id: '1', title: 'Casa', value: 1, imageIds: ['a'], location: { country: 'Argentina' } }]), 'Casa'],
+    ['vacía', () => HttpResponse.json([]), /No hay ningún alojamiento/],
+    ['con error', () => new HttpResponse(null, { status: 500 }), 'No pudimos cargar los alojamientos'],
+  ])('no tiene fallas graves de axe %s', async (_name, resolver, text) => {
+    server.use(http.get(`${API_URL}/property`, resolver))
+    renderHome()
+    await screen.findByText(text)
+
+    expect(await seriousViolations()).toEqual([])
   })
 })
