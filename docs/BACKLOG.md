@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-030](tasks/T-030-owner-edit-property.md) · Editar una propiedad guarda datos y fotos · [PR #30](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/30)
+- [T-013](tasks/T-013-e2e-infra.md) · Pruebas de punta a punta en celular y escritorio · [PR #29](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/29).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -25,7 +25,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-017, T-020 |
-| [T-013](tasks/T-013-e2e-infra.md) | Pruebas de punta a punta en celular y escritorio | T-010, T-011, T-012, T-020, T-021, T-029 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
 | [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
@@ -98,4 +97,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025 y T-029, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

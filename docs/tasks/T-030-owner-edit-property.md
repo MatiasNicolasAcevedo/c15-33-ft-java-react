@@ -1,5 +1,5 @@
 # T-030 · Hacer que editar una propiedad guarde los cambios
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #30 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `fix/T-030-owner-edit-property` · Depende de: T-012, T-018, T-021, T-022
 - Revisa: 🧠 sesión nueva + 👤
