@@ -158,7 +158,8 @@ export const PropertyRegister = () => {
     
         setPropertyData((prevData) => ({
           ...prevData,
-          images: [...prevData.images, ...imageArray],
+          // Reemplaza la selección anterior: el selector de archivos muestra solo la última.
+          images: imageArray,
         }));
     };
 
@@ -212,7 +213,7 @@ export const PropertyRegister = () => {
                     <Typography color="gray" variant="small">
                         Describí lo mejor posible tu propiedad para atraer más clientes.
                     </Typography>
-                    <Textarea name="description" size="md" maxLength="500" onChange={handleInputChange}/>
+                    <Textarea name="description" size="md" maxLength="255" onChange={handleInputChange}/>
                 </div>
     
                 <div className="flex flex-col gap-2">
@@ -220,7 +221,7 @@ export const PropertyRegister = () => {
                         Fotos
                     </Typography>
                     <Typography color="gray" variant="small">
-                        Subí las fotos de tu propiedad
+                        Subí de 1 a 10 fotos de tu propiedad, en JPEG, PNG o WebP y de hasta 10 MB cada una.
                     </Typography>
                     <input
                         name="images"
@@ -236,7 +237,7 @@ export const PropertyRegister = () => {
                         Precio
                     </Typography>
                     <Typography color="gray" variant="small">
-                        Por noche en USD.
+                        Por noche en USD, mayor a 0 y hasta 1.000.000.
                     </Typography>
                     <div className="md:w-4/12 w-full">
                         <Input name="value" type="number" onChange={handleInputChange}/>

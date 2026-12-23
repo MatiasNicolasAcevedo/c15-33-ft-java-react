@@ -1,5 +1,5 @@
 # T-021 · Abrir el detalle por URL y listar las propiedades del dueño
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #26 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-n3m758` (asignada por la nube, en lugar de `fix/T-021-detail-and-my-properties`) · Depende de: T-012
 - Revisa: 🧠 sesión nueva + 👤
@@ -38,7 +38,6 @@ El detalle se carga con el id de la URL y «Propiedades» muestra las del usuari
 - `src/hooks/useLoad.js` resuelve carga, error, reintento y respuestas tardías; `LoadingState` y `LoadError` son sus pantallas.
 - Un token vencido da 401 aunque el detalle sea público: `getProperty` repite el pedido sin token.
 - «Eliminar» aparece cuando `PropertieCard` recibe `handleCancel` (T-029). La tarjeta ya no enlaza a `/properties-form`: T-030 tiene que agregar ese acceso.
-- Pendiente: revisión independiente y merge, después de #23.
 
 ## Resultado
 - PR: [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26) · Qué cambió: el detalle se abre por enlace, «Propiedades» muestra las del usuario con sesión e «Información personal» se abre por URL · Pendientes → borrar (T-029), editar (T-030)

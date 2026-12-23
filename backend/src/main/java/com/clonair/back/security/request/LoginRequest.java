@@ -1,5 +1,6 @@
 package com.clonair.back.security.request;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +17,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LoginRequest {
 
+    // Sin las reglas de formato del registro: hay cuentas creadas antes de que existieran.
+    @NotBlank(message = "es obligatorio")
     String username;
+
+    @NotBlank(message = "es obligatorio")
     String password;
 
 }

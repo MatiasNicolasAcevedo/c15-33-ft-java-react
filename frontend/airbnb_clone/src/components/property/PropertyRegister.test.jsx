@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
 import { server } from '../../test/msw/server'
@@ -52,5 +52,31 @@ describe('alta de propiedad', () => {
 
     expect(await screen.findByText('¡Propiedad Registrada!')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('avisa los límites de la API antes de enviar', () => {
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+
+    expect(screen.getByText(/de 1 a 10 fotos .* hasta 10 MB cada una/)).toBeInTheDocument()
+    expect(document.querySelector('textarea[name="description"]')).toHaveAttribute('maxlength', '255')
+  })
+
+  it('envía solo la última selección de fotos', async () => {
+    // jsdom no implementa createObjectURL.
+    URL.createObjectURL = vi.fn()
+    // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+    const user = userEvent.setup()
+    const input = document.querySelector('input[name="images"]')
+    const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
+
+    await user.upload(input, [photo('a.jpg'), photo('b.jpg')])
+    await user.upload(input, [photo('c.jpg')])
+    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+
+    await screen.findByText('¡Propiedad Registrada!')
+    const sent = fetch.mock.calls.at(-1)[1].body.getAll('images')
+    expect(sent.map((file) => file.name)).toEqual(['c.jpg'])
   })
 })

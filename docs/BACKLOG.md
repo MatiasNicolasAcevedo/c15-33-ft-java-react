@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-021](tasks/T-021-detail-and-my-properties.md) · Detalle por enlace y «Propiedades» vacío · [PR #26](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/26).
+- [T-022](tasks/T-022-request-validation.md) · La API acepta datos vacíos o negativos · [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -19,7 +19,6 @@
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
-| [T-022](tasks/T-022-request-validation.md) | La API acepta datos vacíos o negativos | T-017, T-018 |
 
 **Punto sano para frenar:** ningún cambio entra sin tests en verde y las dependencias quedan en su último parche.
 
@@ -69,6 +68,10 @@
 **De la revisión de T-021**
 - «Propiedades» no distingue las inactivas de las activas hasta abrir el detalle.
 
+**De T-022**
+- Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
+- Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -83,7 +86,7 @@
 - 🤖 Reactivar `PUT /v1/api/user/{id}` (edición de perfil) tras T-003/T-008
 - 🧠 DTOs en todas las respuestas (`Image`, `Location`) (A-1)
 - 🧠 Permisos con `@AuthenticationPrincipal` en lugar de validar el JWT a mano (A-4)
-- 🧠 Paginación + `@EntityGraph` (A-8) · 🧠 Imágenes fuera de la DB y validación de tipo/tamaño (A-9, S-9)
+- 🧠 Paginación + `@EntityGraph` (A-8) · 🧠 Imágenes fuera de la DB (A-9)
 - 🧠 Cliente HTTP único (F-4)
 - 🧠 Token en cookie `HttpOnly` (S-8, ADR) · 🧠 Panel admin con permisos reales
 
@@ -95,4 +98,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-023 y T-025, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-023 y T-025, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
