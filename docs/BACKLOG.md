@@ -4,19 +4,12 @@
 
 ## En revisión
 
-- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
-- [T-023](tasks/T-023-npm-safe-updates.md) · Dependencias del front sin cambios mayores · [PR #24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24), apilado sobre #17: **se mergea después de #23**.
+- [T-023](tasks/T-023-npm-safe-updates.md) · Dependencias del front sin cambios mayores · [PR #24](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/24).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-017](tasks/T-017-property-delete-cascade.md) | 🔴 Borrar una propiedad elimina la cuenta del dueño | T-010, T-031 |
-| [T-018](tasks/T-018-image-ownership.md) | 🔴 Cualquier usuario pisa o borra imágenes ajenas | T-010, T-031 |
-| [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
-| [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
-| [T-019](tasks/T-019-public-data-exposure.md) | Mails y perfiles expuestos; propiedades inactivas visibles | T-010, T-031 |
-| [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
 
@@ -47,11 +40,12 @@
 
 ## Bloqueadas
 
-Ninguna.
+- [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
 **De la auditoría de cierre**
+- Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
 - Límite de intentos de login (H-7): necesario antes de una demo pública.
 - Subir los umbrales de cobertura a medida que crece (C-3): conviene hacerlo en cada tarea.
 - 🧠 `.gitattributes` con LF para scripts y `backend/mvnw` (el build falla con CRLF en Windows).
@@ -59,6 +53,17 @@ Ninguna.
 - Default `8080` para `APP_PORT` (X-2).
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
+
+**De T-012**
+- Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
+- Guardar el orden de las fotos: la primera del catálogo no es necesariamente la primera que se subió.
+
+**De T-011**
+- La búsqueda, los filtros y las subcategorías dicen que no hay alojamientos cuando la API falla: mostrar el error y «Reintentar», como en la home.
+
+**De la revisión de T-012** (fallas anteriores a ese PR)
+- Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
+- Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
 
 **De T-023**
 - Vite 5 tiene un aviso crítico: ejecución de código si el servidor de desarrollo se expone a la red. Se corrige desde 6.4.6 (cambio mayor). `npm run dev` y `dev.sh` escuchan solo en `localhost`: no usar `--host` hasta actualizar. Resolverlo junto con T-024: Vitest 5 ya pide Vite 6.4 o posterior.
@@ -89,4 +94,4 @@ Ninguna.
 
 ## Hecho
 
-T-000 a T-010, T-015 y T-016, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019 y T-020, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

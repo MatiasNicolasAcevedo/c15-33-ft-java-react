@@ -75,13 +75,13 @@ const FilteredSearch = () => {
                                 to={`/property-detail/${propertie.id}`}
                                 state={{
                                 title: propertie.title,
-                                username: propertie.username,
+                                hostName: propertie.hostName,
                                 category: propertie.category,
                                 subCategory: propertie.subCategory,
                                 description: propertie.description,
                                 value: propertie.value,
                                 active: propertie.active,
-                                images: propertie.images,
+                                imageIds: propertie.imageIds,
                                 location: propertie.location,
                                 bathroom: propertie.bathroom,
                                 bed: propertie.bed,
@@ -91,7 +91,7 @@ const FilteredSearch = () => {
                             description={propertie.description}
                             location={propertie.location}                        
                             value={propertie.value}
-                            images={propertie.images}/>
+                            imageIds={propertie.imageIds}/>
                         </Link>
                     )
                     )

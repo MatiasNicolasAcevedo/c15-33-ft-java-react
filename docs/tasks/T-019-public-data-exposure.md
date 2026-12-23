@@ -1,7 +1,7 @@
 # T-019 · Dejar de exponer mails y perfiles ajenos
-- Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #20 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
-- Rama: `fix/T-019-public-data-exposure` · Depende de: T-010, T-031
+- Rama: `claude/project-thread-8wcq96` (asignada por la nube, en lugar de `fix/T-019-public-data-exposure`) · Depende de: T-010, T-031, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -24,12 +24,20 @@ Un anónimo ve el nombre del anfitrión, no su mail; cada usuario lee solo su pr
 - Propiedad inactiva: ausente del catálogo anónimo, visible para su dueño.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] `curl -s localhost:8080/v1/api/property | grep -c '@'` → 0 con el usuario demo y una propiedad cargados
-- [ ] El detalle muestra el nombre del anfitrión
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 157 tests del back y 7 del front en verde; back 92,54 % de líneas (620/670), antes 91,81 %; front 7,06 %, antes 1,65 %
+- [x] `curl -s localhost:8080/v1/api/property | grep -c '@'` → 0 con el usuario demo y una propiedad cargados. Evidencia: 0 con la app en local y dos propiedades del usuario demo, una activa y una inactiva; la inactiva no aparece
+- [x] El detalle muestra el nombre del anfitrión. Evidencia: `DetailContainerCard.test.jsx` y navegador a 375 y 1280 px («Anfitrión: Demo»). Para llegar al detalle se completó `images` en la respuesta del catálogo, porque la home todavía se rompe con una propiedad (T-012)
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Tests que reproducen la falla, en el primer commit: `DataExposureIntegrationTest` (4 de 8 casos fallan sin el arreglo) y `DetailContainerCard.test.jsx`. Por ejemplo, un perfil ajeno:
+  ```
+  expected: 403 FORBIDDEN
+   but was: 200 OK
+  ```
+- `PropertyResponse.username` se reemplazó por `hostName`: solo el nombre, sin apellido. Si falta, «Anfitrión».
+- ADMIN también ve las propiedades inactivas: `AdminPanel` muestra su estado.
+- Una propiedad inactiva responde 404, igual que una inexistente.
+- `AuthorizationIntegrationTest` creaba su propiedad de catálogo inactiva sin querer; ahora la crea activa. Los tests unitarios que leían `username` pasan a `hostName`.
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20) · Qué cambió: el catálogo muestra el nombre del anfitrión y no su mail, cada usuario lee solo su perfil y las propiedades inactivas quedan ocultas · Pendientes → fotos de propiedades inactivas (Backlog)

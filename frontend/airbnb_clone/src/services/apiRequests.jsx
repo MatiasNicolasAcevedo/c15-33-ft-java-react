@@ -1,52 +1,40 @@
+import { ApiError } from './apiErrors';
 import { API_URL } from './config';
 
-export async function login(userData) {
+/** fetch que lanza ApiError si la API rechaza el pedido o no hay conexión. */
+async function requestOrThrow(path, options) {
+    let response
     try {
-        const response = await fetch(`${API_URL}/auth/login`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(userData)
-        })
-
-        if(response.ok){
-            const data = await response.json()
-            localStorage.setItem('token', data.token);
-            console.log('Inicio de sesión exitoso. Token JWT guardado.');
-        } else {
-            console.error('Error al iniciar sesión:', response.statusText);
-        }
-        
-        } catch (error) {
-            console.error('Error de red:', error);
-        }
-    
+        response = await fetch(`${API_URL}${path}`, options)
+    } catch {
+        throw new ApiError(0)
+    }
+    if (!response.ok) {
+        throw new ApiError(response.status)
+    }
+    return response
 }
 
-export async function register(userData) {
-    
-    try {
-        const response = await fetch(`${API_URL}/auth/register`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(userData)
-        })
+async function authenticate(path, userData) {
+    const response = await requestOrThrow(path, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData)
+    })
+    const data = await response.json()
+    localStorage.setItem('token', data.token);
+}
 
-        if(response.ok){
-            const data = await response.json()
-            localStorage.setItem('token', data.token);
-            console.log('Registro de usuario exitoso. Usuario guardado.');
-        } else {
-            console.error('Error al registrar usuario:', response.statusText);
-        }
-        
-        } catch (error) {
-            console.error('Error de red:', error);
-        }
-    
+/** Guarda el token, o lanza ApiError. */
+export async function login(userData) {
+    await authenticate('/auth/login', userData)
+}
+
+/** Crea la cuenta y guarda su token, o lanza ApiError. */
+export async function register(userData) {
+    await authenticate('/auth/register', userData)
 }
 
 export function logout() {
@@ -56,86 +44,85 @@ export function logout() {
     }
 }
 
+/** Publica la propiedad, o lanza ApiError. */
 export async function submitProperty(formData) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
 
+    const form = new FormData();
+
+    for (const key in formData) {
+        const value = formData[key];
+
+        if (key === 'images' && Array.isArray(value)) {
+            value.forEach((imageObject) => {
+                const file = imageObject.file;
+
+                if (file instanceof File) {
+                    form.append('images', file);
+                }
+            });
+        } else if (key === 'serviceTypes' && Array.isArray(value)) {
+            const selectedServices = value.map(service => service.toString());
+            form.append('services', selectedServices.join(','));
+        } else if (value instanceof File) {
+            form.append(key, value);
+        } else if (Array.isArray(value)) {
+            value.forEach((item, index) => {
+                if (item instanceof File) {
+                    form.append(`${key}[${index}]`, item);
+                } else {
+                    form.append(`${key}[${index}]`, item.toString());
+                }
+            });
+        } else if (typeof value === 'string' || typeof value === 'number') {
+            form.append(key, value.toString());
+        }
+    }
+
+    await requestOrThrow('/property', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+        body: form
+    });
+}
+
+/** Mail del usuario según el token, o null si no se puede leer. No valida la firma: eso lo hace la API. */
+function getUsernameFromToken(token) {
     try {
-        const form = new FormData();
-
-        for (const key in formData) {
-            const value = formData[key];
-
-            if (key === 'images' && Array.isArray(value)) {
-                value.forEach((imageObject) => {
-                    const file = imageObject.file;
-
-                    if (file instanceof File) {
-                        form.append('images', file);
-                    }
-                });
-            } else if (key === 'serviceTypes' && Array.isArray(value)) {
-                const selectedServices = value.map(service => service.toString());
-                form.append('services', selectedServices.join(','));
-            } else if (value instanceof File) {
-                form.append(key, value);
-            } else if (Array.isArray(value)) {
-                value.forEach((item, index) => {
-                    if (item instanceof File) {
-                        form.append(`${key}[${index}]`, item);
-                    } else {
-                        form.append(`${key}[${index}]`, item.toString());
-                    }
-                });
-            } else if (typeof value === 'string' || typeof value === 'number') {
-                form.append(key, value.toString());
-            }
-        }
-
-        const response = await fetch(`${API_URL}/property`, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            },
-            body: form
-        });
-
-        if (!response.ok) {
-            throw new Error();
-        }
-
-    } catch (error) {
-        console.error('There was an error:', error);
+        const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+        const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
+        return JSON.parse(new TextDecoder().decode(bytes)).sub ?? null
+    } catch {
+        return null
     }
 }
 
-export function forceLogout () {
-    logout()
-}
-
-export async function updateUserData (setUser, username) {
-    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+/**
+ * Perfil del usuario del token guardado, o null si no hay token.
+ * Si el token venció o no sirve, lo borra y lanza ApiError 401; ante otro error lo conserva.
+ */
+export async function getSessionUser() {
+    const token = localStorage.getItem('token')
+    if (!token) return null
 
     try {
-        const response = await fetch(`${API_URL}/user/username/${username}`, {
+        const username = getUsernameFromToken(token)
+        if (!username) throw new ApiError(401)
+
+        const response = await requestOrThrow(`/user/username/${encodeURIComponent(username)}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`
             }
         })
-
-        if(response.ok){
-            const data = await response.json();
-            setUser(data);
-        } else {
-            if(response.status === 401){
-                forceLogout()
-            }
-            console.error('error de respuesta');
-        }
-        
-        } catch (error) {
-            console.error('Error de red:', error);
-        }
+        return await response.json()
+    } catch (error) {
+        // Mientras se esperaba la respuesta pudo iniciarse otra sesión: su token no se toca.
+        if (error.status === 401 && localStorage.getItem('token') === token) logout()
+        throw error
+    }
 }
 
 export async function updateUser( formData, id ) {

@@ -2,13 +2,13 @@
 package com.clonair.back.image;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,33 +26,28 @@ public class ImageController {
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> getImageData(@PathVariable String id) throws Exception {
         Image image = imageService.getOne(id);
-        byte[] img = image.getContent();
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.valueOf(image.getMime()));
-        return new ResponseEntity<>(img, headers, HttpStatus.OK);
+        if (ImageFormat.isAllowed(image.getMime())) {
+            headers.setContentType(MediaType.valueOf(image.getMime()));
+        } else {
+            // Filas anteriores a la validación: se descargan, nunca se muestran en el origen de la API.
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            headers.setContentDisposition(ContentDisposition.attachment().build());
+        }
+        return new ResponseEntity<>(image.getContent(), headers, HttpStatus.OK);
     }
 
-    @PostMapping()
-    public ResponseEntity<Image> uploadImage(@RequestParam("file") MultipartFile file) throws Exception {
-        Image savedImage = imageService.saveOne(file);
-        return ResponseEntity.ok(savedImage);
-    }
-
-    @PostMapping("/multi")
-    public ResponseEntity<List<Image>> uploadMultipleImages(@RequestParam("files") MultipartFile[] files) throws Exception {
-        List<Image> savedImages = imageService.saveMulti(files);
-        return ResponseEntity.ok(savedImages);
-    }
+    // No hay alta de imágenes sueltas: se cargan con su propiedad, que es la que tiene dueño.
 
     @PutMapping("/{id}")
-    public ResponseEntity<Image> updateImage(@PathVariable String id, @RequestParam("file") MultipartFile file) throws Exception {
-        Image updatedImage = imageService.updateOne(file, id);
-        return ResponseEntity.ok(updatedImage);
+    public ResponseEntity<Void> updateImage(@PathVariable String id, @RequestParam("file") MultipartFile file) throws Exception {
+        imageService.replaceOwned(file, id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteImage(@PathVariable String id) throws Exception {
-        imageService.delete(id);
+        imageService.deleteOwned(id);
         return ResponseEntity.noContent().build();
     }
 

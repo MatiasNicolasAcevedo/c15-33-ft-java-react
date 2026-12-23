@@ -122,10 +122,10 @@ class AuthorizationIntegrationTest {
 
     @Test
     void propertyReads_whenAnonymous_returnsCatalogDetailAndOwnerCatalog() {
-        // Property hace cascade de persist al dueño: usar uno nuevo evita una entidad detached.
-        User owner = newUser(Role.OWNER);
+        User owner = createUser(Role.OWNER);
         Property property = new Property();
         property.setTitle("Public authorization test property");
+        property.setActive(true);
         property.setUser(owner);
         property.setImages(List.of());
         property = propertyRepository.save(property);

@@ -9,7 +9,7 @@ describe('HostCardItem', () => {
       title="Casa de prueba"
       location={{ country: 'Argentina' }}
       value={120}
-      images={['casa.jpg']}
+      imageIds={['casa']}
     />)
 
     expect(screen.getByText('Casa de prueba')).toBeVisible()
@@ -22,17 +22,17 @@ describe('HostCardItem', () => {
       title="Casa de prueba"
       location={{ country: 'Argentina' }}
       value={120}
-      images={['primera.jpg', 'segunda.jpg']}
+      imageIds={['primera', 'segunda']}
     />)
 
     expect(screen.getByRole('img', { name: 'image 2' }))
-      .toHaveAttribute('src', `${API_URL}/img/primera.jpg`)
+      .toHaveAttribute('src', `${API_URL}/img/primera`)
 
     rerender(<HostCardItem
       title="Otro alojamiento"
       location={{ country: 'Uruguay' }}
       value={80}
-      images={['otra.jpg']}
+      imageIds={['otra']}
     />)
 
     expect(screen.queryByText('Casa de prueba')).not.toBeInTheDocument()
@@ -40,6 +40,18 @@ describe('HostCardItem', () => {
     expect(screen.getByText('Uruguay')).toBeVisible()
     expect(screen.getByText('$80 por noche')).toBeVisible()
     expect(screen.getByRole('img', { name: 'image 2' }))
-      .toHaveAttribute('src', `${API_URL}/img/otra.jpg`)
+      .toHaveAttribute('src', `${API_URL}/img/otra`)
+  })
+
+  it('no pide ninguna imagen si el alojamiento no tiene fotos', () => {
+    render(<HostCardItem
+      title="Casa sin fotos"
+      location={{ country: 'Argentina' }}
+      value={120}
+      imageIds={[]}
+    />)
+
+    expect(screen.getByText('Casa sin fotos')).toBeVisible()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 })
