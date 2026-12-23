@@ -1,6 +1,6 @@
 # Estrategia de testing
 
-Estable. Base de auditoría (2026-10-10): back **1 test, 16,8 % líneas / 1,0 % ramas**. Tras T-008: **118 tests, 82,54 % líneas (520/630), umbral 40 %**; front T-009: **6 tests, 1,65 % líneas (54/3254), umbral 1 %**; E2E **no existe**. Gate: `./scripts/verify.sh`.
+Estable. Base de auditoría (2026-10-10): back **1 test, 16,8 % líneas / 1,0 % ramas**. Tras T-008: **118 tests, 82,54 % líneas (520/630), umbral 40 %**; front T-009: **6 tests, 1,65 % líneas (54/3254), umbral 1 %**; E2E T-013: **5 recorridos en 2 anchos**. Gate: `./scripts/verify.sh`.
 
 La revisión independiente de T-008 sobre `4eb7e2f` reprodujo el gate con 118 tests y midió 82,59 % (517/626) en su ejecución; PropertyServiceImp conservó 95,07 % (135/142). Se conserva la medición de implementación como referencia y ambas evidencias en la tarea, sin atribuirles el mismo conteo de líneas.
 
@@ -18,9 +18,9 @@ T-009 fue aprobada en revisión independiente sobre `e5de840` y mergeada en #13 
 | Front · componentes | **Vitest** + **React Testing Library** (consultas por rol/label) + `@testing-library/user-event` | comportamiento visible, estados loading/error/empty |
 | Front · API | **MSW** (mocks basados en `/v3/api-docs`) | `services/apiRequests.jsx` y pantallas que llaman a la API |
 | Front · cobertura | Vitest coverage **v8** | — |
-| E2E | **Playwright** (desktop 1280 + mobile 375), screenshots y traces en fallos | 3–5 smoke de flujos críticos contra `docker compose --profile app` |
+| E2E | **Playwright** (desktop 1280 + mobile 375), screenshots y traces en fallos | 5 recorridos críticos contra `docker compose --profile app` |
 
-Sin H2: la DB real es MySQL y los tests usan la misma vía Testcontainers ([ADR 0001](adr/0001-testcontainers-mysql.md)). Infra del back implementada en T-002, front en T-009; pendiente E2E T-013.
+Sin H2: la DB real es MySQL y los tests usan la misma vía Testcontainers ([ADR 0001](adr/0001-testcontainers-mysql.md)). Infra del back implementada en T-002, front en T-009 y E2E en T-013.
 
 ## 2. Qué testear y qué no
 
@@ -42,7 +42,7 @@ Sin H2: la DB real es MySQL y los tests usan la misma vía Testcontainers ([ADR 
 | Integración back | [AuthFlowIntegrationTest](../backend/src/test/java/com/clonair/back/security/auth/AuthFlowIntegrationTest.java) (HTTP real, puerto aleatorio y MySQL 8.4) |
 | Componente front | [HostCardItem.test.jsx](../frontend/airbnb_clone/src/components/shared/HostCardItem/HostCardItem.test.jsx) (RTL: título, país, precio, primera imagen y cambio de props) |
 | API front | [apiRequests.test.js](../frontend/airbnb_clone/src/services/apiRequests.test.js) (MSW: catálogo, vacío, HTTP 500 y error de red) |
-| E2E | el que crea T-013 |
+| E2E | [owner-property.spec.ts](../e2e/tests/owner-property.spec.ts) (el propietario publica y borra; ayudas comunes en `support.ts`) |
 
 T-008 agrega `ErrorHandlingIntegrationTest` (HTTP real: errores, JWT inválidos, health y mutaciones 201/204), `GlobalExceptionHandlerTest` (dominio, MVC y ausencia de detalles internos), `ProblemErrorControllerTest` (despacho del contenedor) y `AuthServiceTest` (duplicados y carrera de registro). El cliente JDK permite leer respuestas POST 401 con `WWW-Authenticate`: el cliente `HttpURLConnection` intenta reintentar en streaming y pierde el cuerpo.
 
@@ -74,7 +74,17 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 
 - Back (desde `backend/`, Docker corriendo para integración; sin DB de compose ni configuración manual): `./mvnw -q test -Dtest=BackApplicationTests` · método: `./mvnw -q test -Dtest='BackApplicationTests#contextLoads'`.
 - Front (desde `frontend/airbnb_clone/`): `npx vitest run src/components/shared/HostCardItem/HostCardItem.test.jsx` · por nombre: `npx vitest run -t "texto del it"`.
-- E2E (desde T-013): `npx playwright test tests/e2e/archivo.spec.ts`.
+- E2E (desde `e2e/`, con la app levantada): `npx playwright test tests/home.spec.ts` · un solo ancho: `--project=mobile`.
+
+**Infra E2E (T-013)**
+
+`./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.
+
+- Repetir tests sin reconstruir: `./scripts/e2e.sh --keep` y después `npx playwright test` desde `e2e/`. El script muestra el comando para apagar la app.
+- Contra `./scripts/dev.sh`: `E2E_BASE_URL=http://localhost:5173 npx playwright test`. Sirve en la nube con proxy, donde `docker build` falla (ver [SETUP](SETUP.md) → Docker en la nube). Ahí la propiedad sembrada se crea en la DB de desarrollo y se borra al terminar.
+- `global-setup.ts` publica una propiedad por API. Cada test que cree datos usa un título único y borra lo que creó. Si falla antes de borrar, contra `dev.sh` esa propiedad queda en la DB de desarrollo.
+- Fallas: captura y trace en `e2e/test-results/`, y reporte en `e2e/playwright-report/` (`npm run report`). El job `e2e` los sube como `e2e-reports`. No hay reintentos: un test inestable se arregla.
+- `@playwright/test` está fijado en **1.63.0**, la versión que trae el entorno de la nube. Con `PLAYWRIGHT_BROWSERS_PATH` definido, el script usa ese navegador y no descarga otro; al subir la versión hay que comprobar que siga funcionando ahí.
 
 **Infra del front (T-009)**
 
@@ -154,5 +164,5 @@ Mutation testing puntual en auditorías: PIT (`pitest-maven`) sobre `property/` 
 
 1. ✅ T-002 · infra back: JaCoCo con umbral, Testcontainers, sin config manual, primer test de integración y de `@WebMvcTest`.
 2. ✅ T-009 · infra front: Vitest + RTL + MSW + cobertura v8; sin migrar Vite ni React.
-3. 🧠 T-013 · infra E2E: Playwright + `scripts/e2e.sh` + job de CI.
+3. ✅ T-013 · infra E2E: Playwright + `scripts/e2e.sh` + job de CI.
 4. 🤖 Caracterización: T-007 (propiedades) y una tarea por flujo crítico sin test (ver auditoría → Testing).
