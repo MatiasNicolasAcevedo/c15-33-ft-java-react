@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-030](tasks/T-030-owner-edit-property.md) · Editar una propiedad guarda datos y fotos
+- [T-030](tasks/T-030-owner-edit-property.md) · Editar una propiedad guarda datos y fotos · [PR #30](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/30)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

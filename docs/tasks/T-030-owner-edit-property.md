@@ -44,4 +44,4 @@ El dueño edita los datos y las fotos de su propiedad y ve los cambios al recarg
 - En `PropertiesContainer.test.jsx` las búsquedas del enlace a la propiedad ahora incluyen el país: «Editar Casa» también contiene «Casa».
 
 ## Resultado
-- PR: #N · Qué cambió: el dueño edita los datos y las fotos de su propiedad desde «Propiedades» · Pendientes → agregar o quitar una sola foto (Backlog)
+- PR: [PR #30](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/30) · Qué cambió: el dueño edita los datos y las fotos de su propiedad desde «Propiedades» · Pendientes → agregar o quitar una sola foto (Backlog)
