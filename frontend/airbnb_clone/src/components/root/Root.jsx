@@ -7,7 +7,7 @@ const Root = () => {
     <>
       <AuthProvider>
           <Header/>
-          <Outlet/>        
+          <main><Outlet/></main>
       </AuthProvider>
     </>
   )

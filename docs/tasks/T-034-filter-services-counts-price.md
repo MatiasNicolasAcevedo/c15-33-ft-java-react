@@ -1,5 +1,5 @@
 # T-034 · Corregir servicios, «6+» y precio máximo del filtro
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #36 mergeado) · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-o2ll9u-t034` (en lugar de `fix/T-034-filter-services-counts-price`) · Depende de: T-033
 - Revisa: 🧠 sesión nueva + 👤

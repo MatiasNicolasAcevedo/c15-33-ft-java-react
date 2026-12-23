@@ -147,9 +147,9 @@ export const Filters = () => {
         <>
             <Button onClick={handleOpen} variant="outlined"  className="w-32 p-8 md:pl-6 h-14 text-sm flex flex-col md:flex-row items-center justify-center gap-2">
                 <FontAwesomeIcon icon={faFilter}/>
-                <h2>Filtrar</h2>
+                Filtrar
             </Button>
-            <Dialog open={open} handler={handleOpen} size="lg">
+            <Dialog open={open} handler={handleOpen} size="lg" aria-label="Filtros">
                 <DialogHeader className="pl-10">Filtros</DialogHeader>
                 <DialogBody className="text-black max-h-96 overflow-y-auto px-3 md:px-10">
                     <section className="flex flex-col gap-4">
@@ -161,28 +161,28 @@ export const Filters = () => {
                             <input type="range"  id="maxRange" min={0} max={1000} value={maxValue} onChange={handleMaxChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
                         </div>                        
                         <div className="flex flex-col gap-2 md:flex-row md:gap-4 px-4">
-                            <Input label="$ Mínimo" min={0} max={1000} value={minValue} onChange={handleMinChange}/>
+                            <Input id="minPrice" labelProps={{ htmlFor: "minPrice" }} label="$ Mínimo" min={0} max={1000} value={minValue} onChange={handleMinChange}/>
                             _
-                            <Input label="$ Máximo" min={0} max={1000} value={maxValue} onChange={handleMaxChange}/>
+                            <Input id="maxPrice" labelProps={{ htmlFor: "maxPrice" }} label="$ Máximo" min={0} max={1000} value={maxValue} onChange={handleMaxChange}/>
                         </div>                       
                     </section>
                     <section className="mt-10">
                         <h2 className="text-lg font-bold pb-2">Tipo de Propiedad</h2>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 justify-items-center">
-                            <Button variant="outlined" className={getButtonClassName('HOUSE')} onClick={() => handleTypeSelection('HOUSE')}> <FontAwesomeIcon icon={faHouse} size="xl"/>Casa</Button>
+                            <Button variant="outlined" aria-pressed={isButtonSelected('HOUSE')} className={getButtonClassName('HOUSE')} onClick={() => handleTypeSelection('HOUSE')}> <FontAwesomeIcon icon={faHouse} size="xl"/>Casa</Button>
 
-                            <Button variant="outlined" className={getButtonClassName('APARTMENT')} onClick={() => handleTypeSelection('APARTMENT')}> <FontAwesomeIcon icon={faBuilding} size="xl" />Departamento</Button>
+                            <Button variant="outlined" aria-pressed={isButtonSelected('APARTMENT')} className={getButtonClassName('APARTMENT')} onClick={() => handleTypeSelection('APARTMENT')}> <FontAwesomeIcon icon={faBuilding} size="xl" />Departamento</Button>
 
-                            <Button variant="outlined" className={getButtonClassName('GUEST_HOUSE')} onClick={() => handleTypeSelection('GUEST_HOUSE')}> <FontAwesomeIcon icon={faWarehouse} size="xl" />Casa de huéspedes</Button>
+                            <Button variant="outlined" aria-pressed={isButtonSelected('GUEST_HOUSE')} className={getButtonClassName('GUEST_HOUSE')} onClick={() => handleTypeSelection('GUEST_HOUSE')}> <FontAwesomeIcon icon={faWarehouse} size="xl" />Casa de huéspedes</Button>
 
-                            <Button variant="outlined" className={getButtonClassName('HOTEL')} onClick={() => handleTypeSelection('HOTEL')}> <FontAwesomeIcon icon={faHotel} size="xl" />Hotel</Button>
+                            <Button variant="outlined" aria-pressed={isButtonSelected('HOTEL')} className={getButtonClassName('HOTEL')} onClick={() => handleTypeSelection('HOTEL')}> <FontAwesomeIcon icon={faHotel} size="xl" />Hotel</Button>
                         </div>
                     </section>
                     <section className="mt-10">
                         <h2 className="text-lg font-bold pb-2">Habitaciones y Camas</h2>
                         <div className="px-4 md:px-8">
                             <h3>Dormitorios</h3>
-                            <div className="flex flex-wrap gap-2 md:gap-4">
+                            <div role="radiogroup" aria-label="Dormitorios" className="flex flex-wrap gap-2 md:gap-4">
                                 <Radio name="rooms" label="Cualquiera" ripple={true} checked={selectedRooms === 'cualquiera'} onChange={() => handleRoomSelection('cualquiera')}/>
                                 <Radio name="rooms" label="1" ripple={true} checked={selectedRooms === '1'} onChange={() => handleRoomSelection('1')}/>
                                 <Radio name="rooms" label="2" ripple={true} checked={selectedRooms === '2'} onChange={() => handleRoomSelection('2')}/>
@@ -194,7 +194,7 @@ export const Filters = () => {
                         </div>
                         <div className="px-4 md:px-8">
                             <h3>Camas</h3>
-                            <div className="flex flex-wrap gap-2 md:gap-4">
+                            <div role="radiogroup" aria-label="Camas" className="flex flex-wrap gap-2 md:gap-4">
                                 <Radio name="beds" label="Cualquiera" ripple={true} checked={selectedBeds === 'cualquiera'} onChange={() => handleBedSelection('cualquiera')} />
                                 <Radio name="beds" label="1" ripple={true} checked={selectedBeds === '1'} onChange={() => handleBedSelection('1')} />
                                 <Radio name="beds" label="2" ripple={true} checked={selectedBeds === '2'} onChange={() => handleBedSelection('2')}/>
@@ -206,7 +206,7 @@ export const Filters = () => {
                         </div>
                         <div className="px-4 md:px-8">
                             <h3>Baños</h3>
-                            <div className="flex flex-wrap gap-2 md:gap-4">
+                            <div role="radiogroup" aria-label="Baños" className="flex flex-wrap gap-2 md:gap-4">
                                 <Radio name="baths" label="Cualquiera" ripple={true} checked={selectedBaths === 'cualquiera'} onChange={() => handleBathSelection('cualquiera')}/>
                                 <Radio name="baths" label="1" ripple={true} checked={selectedBaths === '1'} onChange={() => handleBathSelection('1')}/>
                                 <Radio name="baths" label="2" ripple={true} checked={selectedBaths === '2'} onChange={() => handleBathSelection('2')}/>
@@ -245,7 +245,7 @@ export const Filters = () => {
                         >
                             <span>Cerrar</span>
                         </Button>
-                        <Button variant="gradient" color="red" onClick={handleFilters}>
+                        <Button color="red" onClick={handleFilters}>
                             <span>Filtrar</span>
                         </Button>
                     </div>

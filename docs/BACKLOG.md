@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-034](tasks/T-034-filter-services-counts-price.md) · Servicios, «6+» y precio máximo del filtro · [PR #36](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/36)
+- [T-027](tasks/T-027-accessibility-mobile.md) · Accesibilidad y celular · [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -24,7 +24,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
 
 **Punto sano para frenar:** proyecto publicado como `v0.1.0` y presentable.
@@ -50,6 +49,10 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
 
+**De T-034**
+- Para escribir en el filtro un precio mínimo mayor que 1000 hay que subir antes el máximo.
+- Un `services` en la URL que es JSON válido pero no un objeto, como `["WIFI"]`, deja la lista vacía.
+
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 - Guardar el orden de las fotos: la primera del catálogo no es necesariamente la primera que se subió.
@@ -69,6 +72,11 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
 - Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general.
+
+**De T-027**
+- Personalizar el título de la pestaña por pantalla y agregar un enlace «Saltar al contenido».
+- La cuenta llama «Segundo nombre» al apellido.
+- Medir el panel de ADMIN con axe: no estaba entre las pantallas de la tarea.
 
 **De T-030**
 - Agregar o quitar una sola foto: hoy, elegir fotos nuevas reemplaza todas las que había.
@@ -102,4 +110,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-029, T-030, T-032 y T-033, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-029, T-030, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

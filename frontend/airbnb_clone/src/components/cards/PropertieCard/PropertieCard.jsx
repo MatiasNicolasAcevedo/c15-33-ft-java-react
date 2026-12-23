@@ -17,7 +17,7 @@ export const PropertieCard = ({ id, title, location, value, imageIds, onDelete }
         Editar
       </Link>
 
-      <Button onClick={onDelete} color="pink" variant="gradient" type="button" aria-label={`Eliminar ${title}`}>
+      <Button onClick={onDelete} color="pink" type="button" aria-label={`Eliminar ${title}`}>
         Eliminar
       </Button>
     </div>

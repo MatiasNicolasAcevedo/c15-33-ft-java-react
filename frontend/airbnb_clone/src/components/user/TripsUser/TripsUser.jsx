@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Heading, ReservationCard } from "../../cards";
 import { Container } from "../../shared";
+import tripImage from "../../../assets/trip.svg";
 
 const reservationsList = [
   {
@@ -9,7 +10,7 @@ const reservationsList = [
     address: "Calle 50, Tegucigalpa, Honduras",
     reservationDate:"11-12 de dic",
     price: "200",
-    image: "https://source.unsplash.com/random",
+    image: tripImage,
   },
   {
     id: 2,
@@ -17,7 +18,7 @@ const reservationsList = [
     address: "15 Place Vendôme, 75001 París, Francia",
     reservationDate: "20-22 de dic",
     price: "5000",
-    image: "https://source.unsplash.com/random?q=hotel%20paris"
+    image: tripImage
   },
   {
     id: 3,
@@ -25,7 +26,7 @@ const reservationsList = [
     address: "Tokio, Japón",
     reservationDate: "23 de dic",
     price: "1000",
-    image: "https://source.unsplash.com/random?q=vuelo%20new%20york%20tokio"
+    image: tripImage
   },
   {
     id: 8,
@@ -33,7 +34,7 @@ const reservationsList = [
     address: "Via di Casaletto, 37, 00153 Roma RM, Italia",
     reservationDate: "26 de dic",
     price: "100",
-    image: "https://source.unsplash.com/random?q=restaurante%20roma"
+    image: tripImage
   },
   {
     id: 9,
@@ -41,7 +42,7 @@ const reservationsList = [
     address: "Paseo en helicóptero",
     reservationDate: "27 de dic",
     price: "200",
-    image: "https://source.unsplash.com/random?q=paseo%20helicóptero%20gran%20cañón"
+    image: tripImage
   },
   {
     id: 11,
@@ -49,7 +50,7 @@ const reservationsList = [
     address: "Safari de tres días en la sabana africana",
     reservationDate: "29 de dic - 31 de dic",
     price: "2000",
-    image: "https://source.unsplash.com/random?q=safari+africano"
+    image: tripImage
   }
 ];
 

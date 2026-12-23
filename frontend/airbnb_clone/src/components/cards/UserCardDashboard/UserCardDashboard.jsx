@@ -2,7 +2,7 @@ import { Card, CardBody, Typography} from "@material-tailwind/react";
 
 export const UserCardDashboard = ({section}) => {
   return (
-    <Card key={section.id} className="mt-6 w-96">
+    <Card key={section.id} className="mt-6 w-full max-w-sm">
       <CardBody>
           <svg
             xmlns="http://www.w3.org/2000/svg"

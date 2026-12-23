@@ -1,13 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { expectSession, loginAsDemoOwner, photo, propertyCard, seededProperty } from './support'
 
-/** Elige una opción de la enésima lista: las de baños, camas y dormitorios no tienen nombre accesible. */
-async function choose(page: Page, index: number, option: string) {
-  await page.getByRole('combobox').nth(index).click()
-  await page.getByRole('option', { name: option, exact: true }).click()
-  await expect(page.getByRole('listbox')).toBeHidden()
-}
-
 async function openFromMenu(page: Page, item: string) {
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('menu').getByText(item, { exact: true }).click()
@@ -29,16 +22,16 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await page.locator('textarea[name="description"]').fill('Con vista al lago.')
     await page.locator('input[name="images"]').setInputFiles(photo)
     await page.locator('input[name="value"]').fill('150')
-    await choose(page, 0, 'Argentina')
-    await choose(page, 1, 'Casa')
-    await choose(page, 2, 'Lago')
-    await choose(page, 3, '1')
-    await choose(page, 4, '2')
-    await choose(page, 5, '1')
+    await page.getByRole('combobox', { name: 'País', exact: true }).selectOption('Argentina')
+    await page.getByRole('combobox', { name: 'Categoría', exact: true }).selectOption('Casa')
+    await page.getByRole('combobox', { name: 'Subcategoría', exact: true }).selectOption('Lago')
+    await page.getByRole('combobox', { name: 'Baños', exact: true }).selectOption('1')
+    await page.getByRole('combobox', { name: 'Camas', exact: true }).selectOption('2')
+    await page.getByRole('combobox', { name: 'Dormitorios', exact: true }).selectOption('1')
     await page.getByRole('button', { name: 'Enviar Formulario' }).click()
 
     await expect(page.getByText('¡Propiedad Registrada!')).toBeVisible()
-    await page.getByRole('button', { name: 'Volver a Inicio' }).click()
+    await page.getByRole('link', { name: 'Volver a Inicio' }).click()
     await expect(page).toHaveURL('/')
   })
 

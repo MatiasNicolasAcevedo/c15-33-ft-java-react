@@ -62,6 +62,8 @@ T-022 agrega [RequestValidationIntegrationTest](../backend/src/test/java/com/clo
 
 T-029 suma a `PropertiesContainer.test.jsx` el borrado: confirmar, cancelar, errores y pedido en curso. Mientras un diálogo de Material Tailwind está abierto o cerrándose, el resto de la página tiene `aria-hidden`: esperá a que desaparezca antes de consultar por rol. Cerrarse le lleva unos 500 ms, y más de 1 s con la CPU ocupada: por eso `src/test/setup.js` sube a 5 s la espera de Testing Library y `vite.config.js` a 20 s el límite por test.
 
+T-027 agrega `src/test/axe.js` (`seriousViolations(container)`: fallas críticas y serias de axe) y lo usa en los tests de cada pantalla. jsdom no calcula contraste ni anchos: eso lo mira [accessibility.spec.ts](../e2e/tests/accessibility.spec.ts) con axe en un navegador, a 375 y 1280 px. Con un diálogo abierto, pasale el diálogo. Buscá los campos por su etiqueta (`getByLabelText`) y elegí en las listas con `user.selectOptions`.
+
 T-026 agrega [PermissionMatrixIntegrationTest](../backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) (rol por endpoint; falla si hay un endpoint sin regla) y `Routes.test.jsx` (rol por pantalla, con el router real; usa el `AbortController` de Node porque Node 24 rechaza el de jsdom), y suma a `AdminPanel.test.jsx` el borrado de propiedades. T-032 suma el de usuarios: borra al elegido entre varios, cancelar y errores.
 
 T-030 suma a `PropertyLifecycleIntegrationTest` la edición de fotos (reemplazar, repetir nombre, no elegir ninguna) y agrega `PropertiesUpdateForm.test.jsx`: datos cargados, campos que se mandan con `PUT`, errores y sesión vencida.

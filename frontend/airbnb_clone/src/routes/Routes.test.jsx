@@ -86,7 +86,7 @@ describe('acceso a cada pantalla según el rol', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     openPage('/test')
 
-    expect(await screen.findByText(/Página no encontrada/)).toBeInTheDocument()
+    expect(await screen.findByText('No encontramos esta página')).toBeInTheDocument()
   })
 })
 
@@ -126,6 +126,8 @@ describe('sesión en una pantalla protegida', () => {
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 
     expect(await screens['/properties']()).toBeInTheDocument()
+    await waitFor(() => expect(document.activeElement).toContainElement(screen.getByRole('region', { name: 'Tus propiedades' })))
+    expect(document.body).not.toHaveFocus()
     expect(window.location.pathname).toBe('/properties')
   })
 

@@ -6,6 +6,7 @@ import { EmptyState, LoadError, LoadingState } from "../../shared";
 import { categories, services, subcategories } from "../../property/propertyOptions";
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
+import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { ApiError, getErrorMessage } from "../../../services/apiErrors";
 import { getPropertiesByUserId, updateProperty } from "../../../services/apiRequests";
 import { API_URL } from "../../../services/config";
@@ -215,6 +216,7 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
     return property;
   }, [ownerId, propertyId]);
   const { loading, error, data: property, reload } = useLoad(load);
+  const [region, retry] = useRetryFocus(reload);
   const [saved, setSaved] = useState(false);
   const notice = useRef(null);
 
@@ -229,7 +231,7 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <section ref={region} tabIndex={-1} aria-label="Editar propiedad" className="mx-auto max-w-2xl px-4 py-8 outline-none">
       <h1 className="mb-6 text-2xl font-bold">Editar propiedad</h1>
       <p ref={notice} role="status" tabIndex={-1} className="scroll-mt-32 text-green-800 outline-none">
         {saved && "Guardamos los cambios."}
@@ -251,11 +253,11 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
         <LoadError
           title={"No pudimos cargar la propiedad"}
           message={getErrorMessage(error, loadErrors)}
-          onRetry={reload}
+          onRetry={retry}
         />
       )}
       {property && <EditForm property={property} onSaving={() => setSaved(false)} onSaved={handleSaved} />}
-    </div>
+    </section>
   );
 };
 

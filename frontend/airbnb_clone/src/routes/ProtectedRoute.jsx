@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@material-tailwind/react";
 import Forms from "../components/forms/Forms";
@@ -48,7 +48,18 @@ export const ProtectedRoute = ({ role, children }) => {
   if (allowed && grantedPath !== pathname) setGrantedPath(pathname);
 
   // Si la sesión vence con la pantalla abierta, sigue a la vista: desmontarla perdería lo escrito y el aviso de error.
-  if (allowed || (!user && grantedPath === pathname)) return children;
+  const isVisible = allowed || (!user && grantedPath === pathname);
+
+  // Al ingresar desde el aviso, su diálogo se desmonta con él: el foco pasa a la pantalla.
+  const screen = useRef(null);
+  const askedLogin = useRef(false);
+  const asksLogin = !isVisible && !isRestoring && !user;
+  useEffect(() => {
+    if (askedLogin.current && isVisible) screen.current.focus();
+    askedLogin.current = asksLogin;
+  }, [asksLogin, isVisible]);
+
+  if (isVisible) return <div ref={screen} tabIndex={-1} className="outline-none">{children}</div>;
   if (isRestoring) return <LoadingState />;
   if (!user) return <LoginNotice />;
   return <ForbiddenNotice role={role} />;

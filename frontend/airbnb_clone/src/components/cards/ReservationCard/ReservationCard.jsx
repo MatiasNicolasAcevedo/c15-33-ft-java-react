@@ -17,7 +17,7 @@ export const ReservationCard = ({location, address, price, image, handleCancel, 
           >
             <img
               src={image}
-              alt="image 2"
+              alt=""
               className="object-cover 
                 h-full 
                 w-full 
@@ -45,7 +45,7 @@ export const ReservationCard = ({location, address, price, image, handleCancel, 
             ${price} por noche
           </div>
           
-          <Button onClick={() => handleCancel(id)} color="pink" variant="gradient" type="submit">Cancelar</Button>
+          <Button onClick={() => handleCancel(id)} color="pink" type="button" aria-label={`Cancelar ${location}`}>Cancelar</Button>
         </div>
     </div>
   )

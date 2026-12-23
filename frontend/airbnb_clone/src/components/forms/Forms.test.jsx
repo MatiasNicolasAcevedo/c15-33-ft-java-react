@@ -5,12 +5,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
+import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../test/session'
 import { NavBar } from '../navbar/NavBar'
 
-// Los campos no tienen etiqueta asociada (T-027): se buscan por su atributo name.
-const field = (name) => document.querySelector(`input[name="${name}"]`)
+const field = (label) => screen.getByLabelText(label)
 
 const renderNavBar = () => {
   render(<MemoryRouter><AuthProvider><NavBar hideSearch /></AuthProvider></MemoryRouter>)
@@ -20,20 +20,19 @@ const renderNavBar = () => {
 const submitLogin = async (user) => {
   await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }))
   await screen.findByRole('dialog')
-  await user.type(field('username'), ana.username)
-  await user.type(field('password'), 'Clave1234')
+  await user.type(field('Mail'), ana.username)
+  await user.type(field('Contraseña'), 'Clave1234')
   await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 }
 
 const submitRegister = async (user) => {
   await user.click(screen.getByRole('button', { name: 'Registrarse' }))
   const dialog = await screen.findByRole('dialog')
-  await user.type(field('username'), ana.username)
-  await user.type(field('password'), 'Clave1234')
-  await user.type(field('lastname'), ana.lastname)
-  await user.type(field('firstname'), ana.firstname)
-  await user.click(screen.getByRole('combobox'))
-  await user.click(await screen.findByText('Argentina'))
+  await user.type(field('Mail'), ana.username)
+  await user.type(field('Contraseña'), 'Clave1234')
+  await user.type(field('Apellido/s'), ana.lastname)
+  await user.type(field('Nombre/s'), ana.firstname)
+  await user.selectOptions(screen.getByRole('combobox', { name: 'País' }), 'Argentina')
   await user.click([...dialog.querySelectorAll('button')].find((button) => button.textContent === 'Registrarse'))
 }
 
@@ -46,7 +45,7 @@ describe('inicio de sesión', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El mail o la contraseña no son correctos')
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(field('password')).toHaveValue('Clave1234')
+    expect(field('Contraseña')).toHaveValue('Clave1234')
     expect(localStorage.getItem('token')).toBeNull()
   })
 
@@ -156,5 +155,125 @@ describe('registro', () => {
     await submitRegister(user)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Tu cuenta ya está creada')
+  })
+})
+
+describe('accesibilidad de los formularios', () => {
+  it.each(['Iniciar Sesión', 'Registrarse'])('«%s» no tiene fallas graves de axe', async (name) => {
+    const user = renderNavBar()
+
+    await user.click(screen.getByRole('button', { name }))
+    const dialog = await screen.findByRole('dialog', { name })
+
+    expect(await seriousViolations(dialog)).toEqual([])
+  })
+
+  it.each([
+    ['Iniciar Sesión', 'Registrate', 'Registrarse'],
+    ['Registrarse', 'Iniciar Sesión', 'Iniciar Sesión'],
+  ])('«%s» deja el foco en Mail y al cerrar con Escape vuelve al botón, también después de cambiar de formulario', async (name, switchTo, otherName) => {
+    const user = renderNavBar()
+    const opener = screen.getByRole('button', { name })
+    const closeAndExpectFocusOnOpener = async () => {
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await waitFor(() => expect(opener).toHaveFocus())
+    }
+
+    await user.click(opener)
+    await screen.findByRole('dialog', { name })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await closeAndExpectFocusOnOpener()
+
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog', { name })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await user.click(screen.getByRole('button', { name: switchTo }))
+    await screen.findByRole('dialog', { name: otherName })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await closeAndExpectFocusOnOpener()
+  })
+
+  it('completa el registro de un propietario solo con el teclado, desde el inicio de sesión', async () => {
+    const token = tokenFor(ana.username)
+    let sent
+    server.use(
+      http.post(`${API_URL}/auth/register`, async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json({ token }, { status: 201 })
+      }),
+      profileHandler(ana, token),
+    )
+    const user = renderNavBar()
+
+    screen.getByRole('button', { name: 'Iniciar Sesión' }).focus()
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog', { name: 'Iniciar Sesión' })
+    // Dialog mueve el foco un cuadro después de abrirse: sin esperarlo, puede pisar el paso siguiente.
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    screen.getByRole('button', { name: 'Registrate' }).focus()
+    await user.keyboard('{Enter}')
+
+    await screen.findByRole('dialog', { name: 'Registrarse' })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await user.keyboard(ana.username)
+    await user.tab()
+    await user.keyboard('Clave1234')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(field('Contraseña')).toHaveAttribute('type', 'text')
+    await user.tab()
+    await user.keyboard(ana.lastname)
+    await user.tab()
+    await user.keyboard(ana.firstname)
+    await user.tab()
+    // jsdom no implementa el teclado de las listas nativas.
+    expect(screen.getByRole('combobox', { name: 'País' })).toHaveFocus()
+    await user.selectOptions(document.activeElement, 'Argentina')
+    await user.tab()
+    expect(screen.getByRole('checkbox', { name: 'Soy propietario' })).toHaveFocus()
+    await user.keyboard(' ')
+    await user.tab()
+    expect(field('Teléfono')).toHaveFocus()
+    await user.keyboard('1122334455{Enter}')
+
+    expect(await screen.findByText('Bienvenido: Ana')).toBeInTheDocument()
+    expect(sent).toMatchObject({
+      username: ana.username, country: 'Argentina', role: 'OWNER', contact: '1122334455',
+    })
+  })
+
+  it('anuncia los errores, marca los campos y deja enviar al corregirlos', async () => {
+    let requests = 0
+    server.use(http.post(`${API_URL}/auth/register`, () => {
+      requests += 1
+      return problem(409)
+    }))
+    const user = renderNavBar()
+
+    await user.click(screen.getByRole('button', { name: 'Registrarse' }))
+    await screen.findByRole('dialog', { name: 'Registrarse' })
+    await user.click(screen.getByRole('checkbox', { name: 'Soy propietario' }))
+    await user.click(screen.getByRole('button', { name: 'Registrarse' }))
+
+    expect(screen.getAllByRole('alert').map(({ textContent }) => textContent))
+      .toContain('Existen campos incompletos')
+    expect(field('Mail')).toBeInvalid()
+    expect(field('Mail')).toHaveAccessibleDescription(/Formato de mail inválido/)
+    expect(field('Contraseña')).toHaveAccessibleDescription(/Mín. 8 caracteres/)
+    expect(field('Teléfono')).toHaveAccessibleDescription(/Número de contacto inválido/)
+    expect(screen.getByRole('combobox', { name: 'País' })).toBeInvalid()
+
+    await user.type(field('Mail'), ana.username)
+    await user.type(field('Contraseña'), 'Clave1234')
+    await user.type(field('Apellido/s'), ana.lastname)
+    await user.type(field('Nombre/s'), ana.firstname)
+    await user.type(field('Teléfono'), '1122334455')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'País' }), 'Argentina')
+    await user.click(screen.getByRole('button', { name: 'Registrarse' }))
+
+    expect(await screen.findByText(/Ya existe una cuenta con ese mail/)).toBeVisible()
+    expect(requests).toBe(1)
   })
 })

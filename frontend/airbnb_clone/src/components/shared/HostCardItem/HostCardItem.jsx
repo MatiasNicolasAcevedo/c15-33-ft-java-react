@@ -18,7 +18,7 @@ export const HostCardItem = ({title, location, value, imageIds}) => {
         >
           {imageIds.length > 0 && <img
             src={`${API_URL}/img/${imageIds[0]}`}
-            alt="image 2"
+            alt={`Foto de ${title}`}
             className="
               object-cover 
               h-full 

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesUpdateForm } from './PropertiesUpdateForm'
 import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
+import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 import { NavBar } from '../../navbar/NavBar'
@@ -212,6 +213,8 @@ describe('editar una propiedad', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
 
     expect(await screen.findByLabelText('Título')).toHaveValue('Casa')
+    expect(screen.getByRole('region', { name: 'Editar propiedad' })).toHaveFocus()
+    expect(await seriousViolations()).toEqual([])
   })
 
   it('pide iniciar sesión cuando no hay sesión', async () => {

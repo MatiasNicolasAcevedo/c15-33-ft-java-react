@@ -5,7 +5,7 @@ import { Search } from "../search/Search";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import Forms from "../forms/Forms";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/authContext";
 
 
@@ -13,6 +13,8 @@ export const NavBar = ({ hideSearch }) => {
    
 
     const { user, logoutUser, isAdmin, isOwner } = useAuth()
+
+    const navigate = useNavigate();
 
     const [isSearchOpen, setIsSearchOpen] = useState(false);
         
@@ -22,6 +24,15 @@ export const NavBar = ({ hideSearch }) => {
     const [openSignUp, setOpenSignUp] = useState(false);
     const handleOpenSignUp = () => setOpenSignUp((cur) => !cur);
     
+
+    // Al entrar, el botón que abrió el diálogo ya no existe: el foco pasa al menú de la cuenta.
+    const menuButton = useRef(null);
+    const isDialogOpen = openLogin || openSignUp;
+    const wasDialogOpen = useRef(false);
+    useEffect(() => {
+        if (wasDialogOpen.current && !isDialogOpen && user) menuButton.current?.focus();
+        wasDialogOpen.current = isDialogOpen;
+    }, [isDialogOpen, user]);
 
     const openSearch = () => {
         setIsSearchOpen(!isSearchOpen);
@@ -46,21 +57,21 @@ export const NavBar = ({ hideSearch }) => {
    
     return ( 
             <> 
-                <section className="py-3 px-8 flex justify-between items-center">        
-                <Link to="/"><LogoIcon/></Link>
-                    {!hideSearch && <div className="flex flex-col justify-center items-center -ml-8 mr-4" ref={navRef}>
-                        <Button variant="outlined" onClick={openSearch} className="box-border flex items-center gap-2 rounded-3xl border border-gray-300 shadow-md hover:shadow-lg px-3 py-1">                              
+                <section className="py-3 px-4 sm:px-8 flex flex-wrap sm:flex-nowrap gap-y-2 justify-between items-center">        
+                <Link to="/" aria-label="Ir al inicio"><LogoIcon/></Link>
+                    {!hideSearch && <div className="flex flex-col justify-center items-center sm:-ml-8 sm:mr-4" ref={navRef}>
+                        <Button variant="outlined" onClick={openSearch} aria-expanded={isSearchOpen} className="box-border flex items-center gap-2 rounded-3xl border border-gray-300 shadow-md hover:shadow-lg px-3 py-1">                              
                             <div className="flex items-center">
-                                <h2 className="hidden md:inline mr-1">País de Destino | Huéspedes</h2>                               
+                                <span className="sr-only md:not-sr-only md:mr-1">País de Destino | Huéspedes</span>                               
                                 <FontAwesomeIcon icon={faMagnifyingGlass} className="p-3 rounded-full m-0.5 bg-red-500 text-white text-sm" />                                
                             </div>                                                  
                         </Button>                    
                         {isSearchOpen && <Search />}
                     </div>}
-                    <div className="flex flex-row gap-px md:gap-4"> 
+                    <div className={`flex flex-row gap-px md:gap-4 ${user ? "" : "w-full justify-center sm:w-auto"}`}> 
                         {!user ? 
                         <div className="flex items-center gap-2">
-                            <Button variant="text" className="rounded-full hidden sm:inline" onClick={handleOpenSignUp}>Registrarse</Button>
+                            <Button variant="text" className="rounded-full" onClick={handleOpenSignUp}>Registrarse</Button>
                             <Button variant="outlined" className="rounded-full" onClick={handleOpenLogin}>Iniciar Sesión</Button>
                         </div> 
                         :
@@ -68,15 +79,15 @@ export const NavBar = ({ hideSearch }) => {
                             <Typography>
                                 Bienvenido: {user ? user.firstname : ""}
                             </Typography>
-                            <Menu>
-                                <MenuHandler>
+                            <Menu lockScroll>
+                                <MenuHandler ref={menuButton}>
                                     <Button variant="outlined" className="rounded-full">Menu</Button>
                                 </MenuHandler>
                                 <MenuList>
-                                    {isAdmin && <Link to="/admin-panel"><MenuItem>Panel Admin</MenuItem></Link>}
-                                    {isOwner && <Link to="/property-register"><MenuItem>Registrar una Propiedad</MenuItem></Link>}
-                                    <Link to="/account-settings"><MenuItem>Cuenta</MenuItem></Link>
-                                    <Link to="/"><MenuItem onClick={() => logoutUser()}>Cerrar Sesión</MenuItem></Link>
+                                    {isAdmin && <MenuItem onClick={() => navigate("/admin-panel")}>Panel Admin</MenuItem>}
+                                    {isOwner && <MenuItem onClick={() => navigate("/property-register")}>Registrar una Propiedad</MenuItem>}
+                                    <MenuItem onClick={() => navigate("/account-settings")}>Cuenta</MenuItem>
+                                    <MenuItem onClick={() => { logoutUser(); navigate("/"); }}>Cerrar Sesión</MenuItem>
                                 </MenuList>
                             </Menu>
                         </div>}

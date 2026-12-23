@@ -17,6 +17,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.
 - Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
+- Accesibilidad (T-027): listas con `shared/SelectField` (no el `Select` de Material Tailwind, que falla con el teclado); enlaces con aspecto de botón con `shared/ButtonLink` (nunca `<Link><Button>`); `Input` con `id` + `labelProps={{ htmlFor }}`; `Dialog` con `aria-label`; al enviar, `aria-disabled` en lugar de `disabled` para no perder el foco; «Reintentar» con `src/hooks/useRetryFocus.js`.
 - Indentación mayormente 2 espacios (hay archivos con 4: respetá el del archivo que tocás).
 - Referencia de componente: `components/shared/HostCardItem/HostCardItem.jsx` (simple) y `components/shared/CardContainer/CardContainer.jsx` (con datos de la API).
 - Referencias de tests: `components/shared/HostCardItem/HostCardItem.test.jsx` (RTL), `components/shared/CardContainer/CardContainer.test.jsx` (pantalla con datos de la API) y `services/apiRequests.test.js` (MSW). Setup y handlers en `src/test/`; importá las funciones desde `vitest`, sin globals. Ver [TESTING](../../docs/TESTING.md) §3/§5.
