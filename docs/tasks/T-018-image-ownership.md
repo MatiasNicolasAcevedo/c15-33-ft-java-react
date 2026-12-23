@@ -29,8 +29,8 @@ Solo el OWNER de la propiedad modifica o borra sus imágenes; solo se aceptan JP
 
 ## Criterios de aceptación
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 146 tests del back y 6 del front en verde; back 91,81 % de líneas (605/659), antes 88,25 %
-- [ ] Ningún endpoint de escritura de `/img` funciona con un token USER. Evidencia: `writes_whenImageBelongsToAnotherOwner_return403AndKeepImage` y `looseUploads_whenAuthenticated_areNotAvailable`
-- [ ] Ninguna respuesta de `/img` incluye la entidad `Image` ni sus bytes en JSON. Evidencia: `replaceAndDelete_whenOwner_return204WithoutBody`; ningún método de `ImageController` devuelve `Image`
+- [x] Ningún endpoint de escritura de `/img` funciona con un token USER. Evidencia: `writes_whenImageBelongsToAnotherOwner_return403AndKeepImage` y `looseUploads_whenAuthenticated_areNotAvailable`
+- [x] Ninguna respuesta de `/img` incluye la entidad `Image` ni sus bytes en JSON. Evidencia: `replaceAndDelete_whenOwner_return204WithoutBody`; ningún método de `ImageController` devuelve `Image`
 
 ## Notas de implementación
 - Test que reproduce la falla: `ImageOwnershipIntegrationTest`, en el primer commit. Sin el arreglo fallan sus 16 casos; por ejemplo:
