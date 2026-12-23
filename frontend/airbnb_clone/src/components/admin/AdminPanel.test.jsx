@@ -92,25 +92,73 @@ describe('borrado de una propiedad por ADMIN', () => {
 describe('borrado de un usuario por ADMIN', () => {
   const beto = { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto' }
   const caro = { ...ana, id: 'user-test-3', username: 'caro@example.test', firstname: 'Caro', role: 'USER' }
+  const admin = { ...ana, id: 'user-test-4', username: 'admin@example.test', firstname: 'Admin', role: 'ADMIN' }
 
-  it('borra al elegido, no al último de la lista', async () => {
+  const noContent = () => new HttpResponse(null, { status: 204 })
+
+  /** Abre el panel con cuatro usuarios y pide borrar a Beto, que no es ni el primero ni el último. */
+  const askToDeleteBeto = async (respondDelete) => {
     const deleted = []
     server.use(
-      http.get(`${API_URL}/user`, () => HttpResponse.json([ana, beto, caro].filter(({ id }) => !deleted.includes(id)))),
+      http.get(`${API_URL}/user`, () => HttpResponse.json([ana, beto, caro, admin])),
       http.delete(`${API_URL}/user/:id`, ({ params }) => {
         deleted.push(params.id)
-        return new HttpResponse(null, { status: 204 })
+        return respondDelete()
       }),
     )
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     render(<AdminPanel />)
+    await user.click(await screen.findByRole('button', { name: `Borrar usuario ${beto.username}` }))
+    const dialog = within(await screen.findByRole('dialog', { name: `¿Eliminar a «${beto.username}»?` }))
+    return { user, deleted, dialog }
+  }
 
-    const row = (await screen.findByText(beto.username)).closest('tr')
-    await user.click(within(row).getAllByRole('button').at(-1))
-    // Si se abre más de un diálogo, queda arriba el último y los demás se ocultan entre sí.
-    await user.click((await screen.findAllByRole('button', { name: /^(Confirm|Eliminar)$/, hidden: true })).at(-1))
+  it('borra al elegido, no al último de la lista', async () => {
+    const { user, deleted, dialog } = await askToDeleteBeto(noContent)
 
-    await waitFor(() => expect(deleted).toHaveLength(1))
+    expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(1)
+    expect(dialog.getByText(/la cuenta de Beto Prueba, con todas sus propiedades/)).toBeInTheDocument()
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(deleted).toEqual([beto.id])
+    expect(screen.getByText(`Eliminaste a «${beto.username}».`)).toHaveFocus()
+    expect(screen.queryByText(beto.username)).not.toBeInTheDocument()
+    expect(screen.getByText(ana.username)).toBeInTheDocument()
+    expect(screen.getByText(caro.username)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['403', () => problem(403), 'No tenés permiso para eliminar usuarios.'],
+    ['404', () => problem(404), 'Este usuario ya no existe.'],
+    ['red caída', () => HttpResponse.error(), 'No pudimos conectarnos con el servidor.'],
+  ])('muestra el motivo y conserva al usuario si falla el borrado (%s)', async (_case, respond, message) => {
+    const { user, dialog } = await askToDeleteBeto(respond)
+
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(message)
+    await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText(beto.username)).toBeInTheDocument()
+    expect(screen.queryByText(/^Eliminaste a/)).not.toBeInTheDocument()
+  })
+
+  it('cancelar no llama a la API', async () => {
+    const { user, deleted, dialog } = await askToDeleteBeto(noContent)
+
+    await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText(beto.username)).toBeInTheDocument()
+    expect(deleted).toEqual([])
+  })
+
+  it('no ofrece borrar a otro ADMIN', async () => {
+    server.use(http.get(`${API_URL}/user`, () => HttpResponse.json([ana, admin])))
+    render(<AdminPanel />)
+
+    expect(await screen.findByRole('button', { name: `Borrar usuario ${ana.username}` })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: `Borrar usuario ${admin.username}` })).not.toBeInTheDocument()
   })
 })
