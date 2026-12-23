@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-029_
+_Actualizado: 2026-12-23 · T-026_
 
 ## Próximo paso exacto
 
@@ -13,9 +13,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 213 tests del back (92,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 68 del front (68,45 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 296 tests del back (92,18 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 108 del front (80,82 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | 🟡 | se puede publicar, ver y borrar; editar todavía no guarda (T-030) |
+| Uso en local | 🟡 | se puede publicar, ver y borrar; editar todavía no guarda (T-030) y «Borrar usuario» del panel de ADMIN borra a otro (Backlog, De T-026) |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 13 avisos (3 críticos, 3 altos) que piden versiones mayores (T-024); 1 alto llega al navegador, por React Router 6. Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
 | Pruebas de punta a punta | no hay | T-013 |
@@ -33,7 +33,7 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 | Los agentes mergean con revisión independiente aprobada y checks en verde | [CONTRIBUTING](../CONTRIBUTING.md) §5 |
 | Ocultar las reservas simuladas en `v0.1.0`; las reales quedan como mejora futura | T-028 |
 | Licencia MIT; el equipo la aceptó | T-028 |
-| Un ADMIN se crea solo con un script local, nunca por la API | T-026 |
+| Un ADMIN se crea solo con un script local, nunca por la API | T-026: `scripts/create-admin.sh` |
 
 ## Pendiente del dueño
 

@@ -87,13 +87,13 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 
 | Endpoint | Pantalla (front) | Estado |
 |---|---|---|
-| `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN se asigna por base/seed. |
+| `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN solo con `scripts/create-admin.sh`, en local. |
 | `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
 | `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER. Reglas en `PropertyRequest` |
 | `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | Mismas reglas que el alta |
-| `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño. Borra también su ubicación e imágenes, nunca la cuenta |
+| `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | ⚠️ comentado en el back (Backlog P2) |
@@ -103,6 +103,35 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | — (reservas) | `cards/DetailCardReservation`, `user/TripsUser` | ⚠️ no existe (Backlog P2) |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
+
+## Matriz de permisos
+
+**API.** «Dueño» es el OWNER del recurso pedido. La comprueba `PermissionMatrixIntegrationTest`, que falla si aparece un endpoint sin fila.
+
+| Endpoint | Sin sesión | USER | OWNER (ajeno) | Dueño | ADMIN |
+|---|---|---|---|---|---|
+| `POST auth/register`, `POST auth/login` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `GET property`, `GET property/{id}`, `GET property/user/{id}` (activas) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Las mismas, propiedades inactivas (T-019) | no se ven | no se ven | no se ven | ✅ | ✅ |
+| `POST property` | 401 | 403 | ✅ | ✅ | 403 |
+| `PUT property/{id}` | 401 | 403 | 403 | ✅ | 403 |
+| `DELETE property/{id}` | 401 | 403 | 403 | ✅ | ✅ |
+| `GET img/{id}`, `GET img/{id}/url` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `PUT img/{id}`, `DELETE img/{id}` | 401 | 403 | 403 | ✅ | 403 |
+| `GET user` | 401 | 403 | 403 | 403 | ✅ |
+| `GET user/{id}`, `GET user/username/{u}` | 401 | solo el propio | 403 | ✅ | ✅ |
+| `DELETE user/{id}` | 401 | 403 | 403 | 403 | ✅ |
+
+**Pantallas.** `src/routes/ProtectedRoute.jsx` las aplica en `Routes.jsx` y las comprueba `Routes.test.jsx`. Es una ayuda de uso: la seguridad la da la API.
+
+| Pantalla | Sin sesión | USER | OWNER | ADMIN |
+|---|---|---|---|---|
+| `/`, `/property-detail/:id`, `/filtered-*` | ✅ | ✅ | ✅ | ✅ |
+| `/account-settings`, `/personal-info`, `/trips` | pide login | ✅ | ✅ | ✅ |
+| `/property-register`, `/properties`, `/properties-form` | pide login | aviso | ✅ | aviso |
+| `/admin-panel` | pide login | aviso | aviso | ✅ |
+
+Mientras se restaura la sesión se muestra «Cargando…». Si la sesión vence con una pantalla abierta, la pantalla sigue a la vista para no perder lo escrito.
 
 ## Errores y health
 

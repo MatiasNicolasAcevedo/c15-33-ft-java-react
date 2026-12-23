@@ -4,7 +4,7 @@
 
 ## En revisión
 
-Ninguna.
+- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -24,7 +24,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-017, T-020 |
 | [T-030](tasks/T-030-owner-edit-property.md) | Editar una propiedad no guarda nada | T-012, T-018, T-021, T-022 |
 | [T-013](tasks/T-013-e2e-infra.md) | Pruebas de punta a punta en celular y escritorio | T-010, T-011, T-012, T-020, T-021, T-029 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
@@ -38,6 +37,9 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
+
+**De T-026** (conviene antes de `v0.1.0`)
+- «Borrar usuario» del panel de ADMIN borra a otro: abre un diálogo por fila y confirma sobre el último usuario de la lista, con todas sus propiedades. Además, el panel no avisa los errores. Hasta corregirlo, no borrar usuarios desde el panel.
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).

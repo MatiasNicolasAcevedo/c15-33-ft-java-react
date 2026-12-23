@@ -1,7 +1,7 @@
 # T-026 · Proteger las pantallas según el rol
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
-- Rama: `feat/T-026-role-based-routes` · Depende de: T-017, T-020
+- Rama: `claude/project-thread-4v5zag` (asignada por la nube, en lugar de `feat/T-026-role-based-routes`) · Depende de: T-017, T-020
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -26,12 +26,22 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 - Back: test de matriz rol × endpoint que falle si se agrega un endpoint sin regla.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] `/test` ya no existe
-- [ ] ADMIN local creado con el script, siguiendo solo la documentación
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 296 tests del back (92,01 % → 92,18 % de líneas) y 108 del front (68,45 % → 80,82 %)
+- [x] `/test` ya no existe. Evidencia: la URL muestra la página 404 (test y Chromium)
+- [ ] ADMIN local creado con el script, siguiendo solo la documentación. Evidencia: `./scripts/dev.sh` y `./scripts/create-admin.sh` (dos veces: es idempotente); el ADMIN entró al panel
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Antes del cambio fallaban 2 tests del back y 23 del front:
+  ```
+  DELETE /v1/api/property/{id} · ADMIN → expected: 204 but was: 403
+  '/admin-panel' · 'USER': Unable to find "Esta página es solo para administradores."
+  ```
+- No hay pantalla de login: el aviso abre el diálogo existente y, al ingresar, se ve la pantalla pedida sin cambiar la URL.
+- Si la sesión vence con una pantalla abierta, `ProtectedRoute` la deja a la vista; si no, el alta perdería lo escrito y el aviso de T-020.
+- El panel abría un diálogo por propiedad y confirmaba sobre la última de la lista: ahora hay uno solo, el `DeletePropertyDialog` de T-029.
+- «Cuenta» trataba al ADMIN como propietario y le ofrecía «Propiedades», que es de OWNER.
+- Chromium a 375 y 1280 con la API real: avisos sin sesión y con USER y OWNER, login desde el aviso, recarga, y ADMIN que borra una propiedad y conserva la otra y la cuenta del dueño.
+- Fuera de alcance, encontrado al probar: «Borrar usuario» tiene la misma falla y borra a otro (Backlog, De T-026).
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR: #NNN · Qué cambió: pantallas según el rol, matriz de permisos probada, borrado de propiedades por ADMIN y script para crear un ADMIN local · Pendientes → «Borrar usuario» (Backlog), edición (T-030)

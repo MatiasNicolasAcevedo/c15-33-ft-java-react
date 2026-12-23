@@ -9,7 +9,7 @@ Clon de Airbnb (No Country, 2023) para práctica y portfolio, no comercial: API 
 ```
 backend/                 API ("server")    → backend/AGENTS.md
 frontend/airbnb_clone/   SPA ("client")    → frontend/airbnb_clone/AGENTS.md
-scripts/                 verify.sh (control de calidad) · dev.sh · seed-demo.sh
+scripts/                 verify.sh (control de calidad) · dev.sh · seed-demo.sh · create-admin.sh
 docker-compose.yml       db (siempre) · server y client (profile app)
 docs/                    STATUS · BACKLOG · tasks/ · agents/ · audits/ · adr/
 ```
@@ -27,6 +27,7 @@ Java 17 (compila también con 21) · Spring Boot 3.2.12 con Tomcat 10.1.63 · Sp
 | Desarrollo (DB + back + front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la DB) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Usuario demo | `./scripts/seed-demo.sh` → `demo-owner@clonair.local` / `Demo1234!` |
+| Usuario ADMIN (solo local) | `./scripts/create-admin.sh` → `demo-admin@clonair.local` / `Demo1234!` |
 | Un test del back | `cd backend && ./mvnw -q test -Dtest='Clase#metodo'` |
 | Un test del front | `cd frontend/airbnb_clone && npx vitest run <archivo>` |
 

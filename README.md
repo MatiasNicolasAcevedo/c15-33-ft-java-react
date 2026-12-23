@@ -25,7 +25,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 - 🚧 Búsqueda y filtros por categoría/subcategoría (el filtro por servicio todavía no da resultados: Backlog).
 - ✅ Detalle de propiedad e imágenes.
 - 🚧 Reservas y "mis viajes" (solo UI; sin back).
-- 🚧 Panel de administración (la API ya exige ADMIN; falta proteger la pantalla: T-026).
+- 🚧 Panel de administración, solo para ADMIN (borrar usuarios desde el panel tiene una falla: Backlog). Para probarlo en local: `./scripts/create-admin.sh`.
 
 🎬 [Video demostración](https://youtu.be/30RxYVl8nh8)
 
