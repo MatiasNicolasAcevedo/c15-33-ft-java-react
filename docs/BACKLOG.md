@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-027](tasks/T-027-accessibility-mobile.md) · Accesibilidad y celular · [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32)
+- [T-028](tasks/T-028-release-v0-1-0.md) · Preparar la versión `v0.1.0` · PR @@PR@@
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -22,9 +22,7 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Iteración 3 · Roles, punta a punta y `v0.1.0`
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
+T-028 está en revisión. Después queda publicar la versión: 👤 el dueño, o un agente si lo pide, con los pasos de [`releases/v0.1.0.md`](releases/v0.1.0.md).
 
 **Punto sano para frenar:** proyecto publicado como `v0.1.0` y presentable.
 
@@ -33,6 +31,11 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
+
+**De T-028**
+- El detalle muestra la categoría y el ambiente como los nombra la API («HOUSE», «BEACH»), y no muestra los servicios ni la ciudad.
+- La pestaña del navegador dice «Airbnb Clone» y pide un ícono `/vite.svg` que no existe.
+- Quitar `react-date-range` y `date-fns`: el front no las usa.
 
 **De T-026**
 - El panel de ADMIN no avisa cuando falla la carga de usuarios o de propiedades: la lista queda vacía.
@@ -95,7 +98,7 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 **P2 Terminar**
 - 🧠 Spec y tareas de reservas (`docs/specs/reservations.md`) + "mis viajes" reales
-- 🤖 Reactivar `PUT /v1/api/user/{id}` (edición de perfil) tras T-003/T-008
+- 🤖 Reactivar `PUT /v1/api/user/{id}` y volver a hacer editable «Información personal» (T-028 la dejó de solo lectura)
 - 🧠 DTOs en todas las respuestas (`Image`, `Location`) (A-1)
 - 🧠 Permisos con `@AuthenticationPrincipal` en lugar de validar el JWT a mano (A-4)
 - 🧠 Paginación + `@EntityGraph` (A-8) · 🧠 Imágenes fuera de la DB (A-9)
@@ -110,4 +113,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-029, T-030, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-029, T-030, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
