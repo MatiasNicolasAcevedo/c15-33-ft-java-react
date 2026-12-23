@@ -61,7 +61,7 @@ property "casa-mar.jpg casa-mar-2.jpg casa-mar-3.jpg" "Casa frente al mar" \
   180 Uruguay "Punta del Diablo" house beach 2 4 2 "wifi,kitchen,parking_lot,grill,pets_allowed"
 property refugio-montana.jpg "Refugio en los Andes" \
   "Cabaña de troncos con chimenea y vista a los cerros nevados, a minutos del centro de esquí." \
-  140 Argentina "San Carlos de Bariloche" guest_house mountain 1 3 2 "wifi,kitchen,heating,breakfast"
+  140 Argentina Bariloche guest_house mountain 1 3 2 "wifi,kitchen,heating,breakfast"
 property casa-lago.jpg "Casa del lago" \
   "Casa moderna con muelle propio y bote a remo. Mucho silencio y los mejores atardeceres." \
   210 Chile "Puerto Varas" house lake 2 5 3 "wifi,kitchen,washing_machine,heating,parking_lot"
