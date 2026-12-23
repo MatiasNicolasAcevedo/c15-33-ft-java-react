@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-044](tasks/T-044-online-demo.md) · Demo online en GitHub Pages, con la API simulada en el navegador
+- [T-044](tasks/T-044-online-demo.md) · Demo online en GitHub Pages, con la API simulada en el navegador · [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

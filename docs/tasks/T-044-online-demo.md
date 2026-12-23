@@ -57,4 +57,4 @@ Un enlace público muestra los recorridos principales y deja claro qué es simul
 - **Primera publicación:** el dueño tiene que elegir «GitHub Actions» en Settings → Pages. Hasta entonces, el job `publish` falla en `main`.
 
 ## Resultado
-- PR: @@PR@@ · Qué cambió: demo online en https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/ · Pendientes → el README la muestra en T-043
+- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online en https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/ · Pendientes → el README la muestra en T-043
