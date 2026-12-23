@@ -4,13 +4,12 @@
 
 ## En revisión
 
-- [T-019](tasks/T-019-public-data-exposure.md) · Mails y perfiles expuestos; propiedades inactivas visibles · [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20).
+- [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
 | [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
 | [T-020](tasks/T-020-form-feedback-session.md) | Éxitos falsos, login sin mensaje y sesión que se pierde | T-010, T-031 |
 | [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
@@ -58,6 +57,10 @@
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
 
+**De T-012**
+- Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
+- Guardar el orden de las fotos: la primera del catálogo no es necesariamente la primera que se subió.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -84,4 +87,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-015, T-016, T-017 y T-018, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-015, T-016, T-017, T-018 y T-019, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

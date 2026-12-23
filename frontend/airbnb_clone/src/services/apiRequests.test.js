@@ -18,7 +18,7 @@ describe('getAllProperties', () => {
         description: 'Alojamiento ficticio para tests',
         value: 120,
         active: true,
-        imageUrls: ['property-test-1.jpg'],
+        imageIds: ['image-test-1', 'image-test-2'],
         location: { id: 'location-test-1', country: 'Argentina', city: 'Mar del Plata' },
         bathroom: 1,
         bed: 2,

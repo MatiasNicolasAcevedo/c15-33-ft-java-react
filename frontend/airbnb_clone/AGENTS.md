@@ -17,10 +17,10 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
 - Indentación mayormente 2 espacios (hay archivos con 4: respetá el del archivo que tocás).
 - Referencia de componente: `components/shared/HostCardItem/HostCardItem.jsx` (simple) y `components/shared/CardContainer/CardContainer.jsx` (con datos de la API).
-- Referencias de tests: `components/shared/HostCardItem/HostCardItem.test.jsx` (RTL) y `services/apiRequests.test.js` (MSW). Setup y handlers en `src/test/`; importá las funciones desde `vitest`, sin globals. Ver [TESTING](../../docs/TESTING.md) §3/§5.
+- Referencias de tests: `components/shared/HostCardItem/HostCardItem.test.jsx` (RTL), `components/shared/CardContainer/CardContainer.test.jsx` (pantalla con datos de la API) y `services/apiRequests.test.js` (MSW). Setup y handlers en `src/test/`; importá las funciones desde `vitest`, sin globals. Ver [TESTING](../../docs/TESTING.md) §3/§5.
 
 ## Cuidado
 
 - Archivos largos (leé por rangos): `components/forms/Forms.jsx` (443), `components/admin/AdminPanel.jsx` (390), `components/owner/PropertiesContainer/PropertiesContainer.jsx` (377), `components/property/PropertyRegister.jsx` (344), `services/apiRequests.jsx` (335).
 - No abras `package-lock.json` ni `dist/`.
-- T-004 alineó las rutas con `/v1/api` y la base configurable. El contrato de imágenes sigue desalineado (`images` vs `imageUrls`): se corrige en T-012.
+- T-004 alineó las rutas con `/v1/api` y la base configurable. Imágenes (T-012): la API devuelve `imageIds`, puede venir vacío, y la URL es `${API_URL}/img/${id}`.
