@@ -1,5 +1,5 @@
 # T-022 · Validar los datos de registro y de propiedades en la API
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #27 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 2
 - Rama: `claude/project-thread-s9aljv` (asignada por la nube, en lugar de `fix/T-022-request-validation`) · Depende de: T-017, T-018
 - Revisa: 🧠 sesión nueva + 👤
@@ -38,7 +38,6 @@ La API rechaza con 400 y el campo indicado los datos que el formulario ya consid
 - El login no aplica las reglas de la contraseña: dejaría afuera cuentas anteriores.
 - De la revisión: `services[0]` y una subida mal formada daban 500, y cada selección de fotos se sumaba a la anterior sin poder quitarlas. Corregidos, con tests que fallaban antes.
 - Probado también sobre Spring Boot 3.2.12 (T-025).
-- Pendiente: revisión independiente y merge, después de #23, #24, #25 y el de T-021.
 
 ## Resultado
 - PR: [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27) · Qué cambió: la API rechaza con 400 los datos inválidos e indica cada campo en `errors` · Pendientes → descripción de más de 255 caracteres y errores por campo en los formularios (Backlog)

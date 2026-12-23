@@ -1,12 +1,11 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-022_
+_Actualizado: 2026-12-23 · T-029_
 
 ## Próximo paso exacto
 
 1. 👤 [T-031](tasks/T-031-rename-default-branch.md): cambiar el nombre de `development` a `main` en GitHub → Settings → Default branch. El [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) ya está mergeado y los documentos ya dicen `main`; hasta ese cambio, la rama principal real sigue siendo `development`.
-2. 🧠 [T-022](tasks/T-022-request-validation.md): revisar y mergear el [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27).
-3. 🧠 Después, mergear en orden: [#28](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/28) (T-029).
+2. 🧠 Seguir con la primera tarea de la [cola](BACKLOG.md) sin PR abierto.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -14,9 +13,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 213 tests del back (92,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 58 del front (67,31 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 213 tests del back (92,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 68 del front (68,45 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | 🟡 | se puede publicar y ver; falta borrar (T-029) y editar (T-030) desde la app |
+| Uso en local | 🟡 | se puede publicar, ver y borrar; editar todavía no guarda (T-030) |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 13 avisos (3 críticos, 3 altos) que piden versiones mayores (T-024); 1 alto llega al navegador, por React Router 6. Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
 | Pruebas de punta a punta | no hay | T-013 |

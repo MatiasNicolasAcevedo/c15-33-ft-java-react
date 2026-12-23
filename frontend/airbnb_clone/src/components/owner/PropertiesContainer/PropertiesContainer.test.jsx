@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router-dom'
@@ -93,5 +93,136 @@ describe('Propiedades del dueño', () => {
     renderPage()
 
     expect(await screen.findByText('Iniciá sesión para ver tus propiedades.')).toBeVisible()
+  })
+})
+
+describe('Eliminar una propiedad', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  const twoProperties = http.get(ownPropertiesUrl, () =>
+    HttpResponse.json([property('1', 'Casa'), property('2', 'Cabaña')]))
+
+  /** DELETE /property/{id}: anota los ids pedidos y responde lo que devuelve `respond`. */
+  const deleteHandler = (deletedIds, respond) => http.delete(`${API_URL}/property/:id`, ({ params, request }) => {
+    deletedIds.push(params.id)
+    return request.headers.get('Authorization') === `Bearer ${token}` ? respond() : problem(401)
+  })
+
+  const noContent = () => new HttpResponse(null, { status: 204 })
+
+  const openDialogFor = async (user, title) => {
+    await user.click(await screen.findByRole('button', { name: `Eliminar ${title}` }))
+    return within(await screen.findByRole('dialog', { name: `¿Eliminar «${title}»?` }))
+  }
+
+  it('borra la propiedad elegida al confirmar y conserva la otra', async () => {
+    const user = userEvent.setup()
+    const deletedIds = []
+    openAsOwner(twoProperties, deleteHandler(deletedIds, noContent))
+
+    const dialog = await openDialogFor(user, 'Casa')
+    expect(deletedIds).toEqual([])
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(deletedIds).toEqual(['1'])
+    expect(screen.getByText('Eliminaste «Casa».')).toBeVisible()
+    expect(screen.getByText('Eliminaste «Casa».')).toHaveFocus()
+    expect(screen.queryByRole('link', { name: /Casa/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Cabaña/ })).toBeVisible()
+    expect(localStorage.getItem('token')).toBe(token)
+  })
+
+  it('muestra la lista vacía al borrar la última propiedad', async () => {
+    const user = userEvent.setup()
+    openAsOwner(
+      http.get(ownPropertiesUrl, () => HttpResponse.json([property('1', 'Casa')])),
+      deleteHandler([], noContent),
+    )
+
+    const dialog = await openDialogFor(user, 'Casa')
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+
+    expect(await screen.findByText(/No tenés ninguna propiedad publicada/)).toBeVisible()
+    expect(screen.getByText('Eliminaste «Casa».')).toBeVisible()
+  })
+
+  it('no llama a la API al cancelar', async () => {
+    const user = userEvent.setup()
+    const deletedIds = []
+    openAsOwner(twoProperties, deleteHandler(deletedIds, noContent))
+
+    const dialog = await openDialogFor(user, 'Casa')
+    await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+    expect(deletedIds).toEqual([])
+  })
+
+  it.each([
+    ['403', () => problem(403), 'No tenés permiso para eliminar esta propiedad.'],
+    ['401', () => problem(401), 'Tu sesión venció. Iniciá sesión de nuevo.'],
+    ['404', () => problem(404), 'Esta propiedad ya no existe. Recargá la página para actualizar la lista.'],
+    ['500', () => problem(500), 'Algo salió mal de nuestro lado.'],
+    ['red caída', () => HttpResponse.error(), 'No pudimos conectarnos con el servidor.'],
+  ])('muestra el motivo y conserva la propiedad si falla el borrado (%s)', async (_case, respond, message) => {
+    const user = userEvent.setup()
+    openAsOwner(twoProperties, deleteHandler([], respond))
+
+    const dialog = await openDialogFor(user, 'Casa')
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(message)
+    await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+    expect(screen.queryByText('Eliminaste «Casa».')).not.toBeInTheDocument()
+  })
+
+  it('permite reintentar después de un error y no arrastra el mensaje a otra propiedad', async () => {
+    const user = userEvent.setup()
+    openAsOwner(twoProperties, deleteHandler([], () => problem(500)))
+
+    const first = await openDialogFor(user, 'Casa')
+    await user.click(first.getByRole('button', { name: 'Eliminar' }))
+    await first.findByRole('alert')
+    await user.click(first.getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    const second = await openDialogFor(user, 'Cabaña')
+    expect(second.queryByRole('alert')).not.toBeInTheDocument()
+    server.use(deleteHandler([], noContent))
+    await user.click(second.getByRole('button', { name: 'Eliminar' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('link', { name: /Cabaña/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+  })
+
+  it('envía un solo pedido y no se cierra mientras espera la respuesta', async () => {
+    const user = userEvent.setup()
+    const deletedIds = []
+    let answer
+    const pending = new Promise((resolve) => { answer = resolve })
+    openAsOwner(twoProperties, deleteHandler(deletedIds, async () => {
+      await pending
+      return noContent()
+    }))
+
+    const dialog = await openDialogFor(user, 'Casa')
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
+    await user.click(await dialog.findByRole('button', { name: 'Eliminando…' }))
+    await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.getByRole('dialog')).toBeVisible()
+    expect(screen.getByRole('link', { name: /Casa/, hidden: true })).toBeInTheDocument()
+    answer()
+    await waitFor(() => expect(screen.queryByRole('link', { name: /Casa/, hidden: true })).not.toBeInTheDocument())
+    expect(deletedIds).toEqual(['1'])
   })
 })

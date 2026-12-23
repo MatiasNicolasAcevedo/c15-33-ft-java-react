@@ -4,13 +4,11 @@
 
 ## En revisión
 
-- [T-022](tasks/T-022-request-validation.md) · La API acepta datos vacíos o negativos · [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27).
+Ninguna.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
+Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 **Punto sano para frenar:** se puede registrar, publicar, ver y borrar propiedades en local sin perder datos ni tocar lo ajeno.
 
@@ -98,4 +96,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-023 y T-025, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025 y T-029, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

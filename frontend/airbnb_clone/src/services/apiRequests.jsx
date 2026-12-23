@@ -264,25 +264,15 @@ export async function getPropertiesByUserId (userId) {
     return await response.json()
 }
 
+/** Borra la propiedad, o lanza ApiError. */
 export async function deleteProperty (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-    try {
-        const response = await fetch(`${API_URL}/property/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-        });
-        
-        if (!response.ok) {
-            throw new Error();
+    await requestOrThrow(`/property/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
         }
-
-
-    } catch (error) {
-        console.error('There was an error:', error);
-    }
+    })
 }
 
 export async function getImageUrlById (id) {

@@ -17,6 +17,7 @@ El dueño edita los datos y las fotos de su propiedad y ve los cambios al recarg
 ## A tener en cuenta
 - Editar sin elegir fotos hoy da 400 y conserva las que había (T-018); la API exige al menos una foto (T-022): definir cómo guardar cambios sin tocar las fotos.
 - La edición acepta las categorías en minúsculas y devuelve los campos rechazados en `errors` (T-022).
+- `PropertieCard` ya no enlaza a `/properties-form` (T-021): agregar ese acceso.
 
 ## Leer antes
 - `frontend/airbnb_clone/src/components/owner/PropertiesUpdateForm/PropertiesUpdateForm.jsx`

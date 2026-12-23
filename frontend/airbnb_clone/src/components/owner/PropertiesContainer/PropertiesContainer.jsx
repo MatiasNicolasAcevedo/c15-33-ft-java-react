@@ -1,6 +1,6 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
-import { PropertiesUser } from "../";
+import { DeletePropertyDialog, PropertiesUser } from "../";
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
 import { getErrorMessage } from "../../../services/apiErrors";
@@ -12,7 +12,15 @@ const errorMessages = {
 
 const OwnerProperties = ({ userId }) => {
   const load = useCallback(() => getPropertiesByUserId(userId), [userId]);
-  const { loading, error, data: properties, reload } = useLoad(load);
+  const { loading, error, data, reload } = useLoad(load);
+  const [toDelete, setToDelete] = useState(null);
+  const [deleted, setDeleted] = useState([]);
+  const notice = useRef(null);
+
+  // El botón que abrió el diálogo ya no existe: sin esto el foco vuelve al principio de la página.
+  useEffect(() => {
+    if (deleted.length > 0) notice.current?.focus();
+  }, [deleted]);
 
   if (loading) return <LoadingState />;
 
@@ -26,22 +34,33 @@ const OwnerProperties = ({ userId }) => {
     );
   }
 
-  if (properties.length === 0) {
-    return (
-      <div className="grid items-center justify-center h-screen">
-        <EmptyState
-          title={"Propiedades"}
-          subtitle={"No tenés ninguna propiedad publicada... ¡por ahora!"}
-          showReset={true}
-        />
-      </div>
-    );
-  }
+  const properties = data.filter(({ id }) => !deleted.some((property) => property.id === id));
+
+  const handleDeleted = (property) => {
+    setDeleted([...deleted, property]);
+    setToDelete(null);
+  };
 
   return (
-    <Container>
-      <PropertiesUser properties={properties} />
-    </Container>
+    <>
+      <p ref={notice} role="status" tabIndex={-1} className="px-4 pt-4 text-center outline-none [overflow-wrap:anywhere]">
+        {deleted.length > 0 && `Eliminaste «${deleted.at(-1).title}».`}
+      </p>
+      {properties.length === 0 ? (
+        <div className="grid items-center justify-center h-screen">
+          <EmptyState
+            title={"Propiedades"}
+            subtitle={"No tenés ninguna propiedad publicada... ¡por ahora!"}
+            showReset={true}
+          />
+        </div>
+      ) : (
+        <Container>
+          <PropertiesUser properties={properties} onDelete={setToDelete} />
+        </Container>
+      )}
+      <DeletePropertyDialog property={toDelete} onClose={() => setToDelete(null)} onDeleted={handleDeleted} />
+    </>
   );
 }
 
