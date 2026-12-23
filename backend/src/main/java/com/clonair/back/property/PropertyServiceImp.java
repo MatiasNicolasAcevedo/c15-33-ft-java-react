@@ -35,14 +35,15 @@ public class PropertyServiceImp implements PropertyService {
 
     @Override
     public PropertyResponse getOne(String id) throws Exception {
-       
+        return propertyToResponseMap(findVisible(id));
+    }
+
+    @Override
+    public Property findVisible(String id) {
         // Una propiedad inactiva responde igual que una inexistente a quien no puede verla.
-        Property property = propertyRepository.findById(id)
+        return propertyRepository.findById(id)
                 .filter(this::isVisible)
                 .orElseThrow(() -> new NotFoundException("Property not found"));
-
-            return propertyToResponseMap(property);
-                
     }
 
     @Override

@@ -5,6 +5,9 @@ import com.clonair.back.image.Image;
 import com.clonair.back.image.ImageRepository;
 import com.clonair.back.property.Property;
 import com.clonair.back.property.PropertyRepository;
+import com.clonair.back.reservation.Reservation;
+import com.clonair.back.reservation.ReservationRepository;
+import com.clonair.back.reservation.ReservationStatus;
 import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
@@ -31,6 +34,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,10 +56,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class PermissionMatrixIntegrationTest {
 
-    /** SELF es el OWNER dueño del recurso pedido; OWNER es otro. */
+    /** SELF es el OWNER dueño del recurso pedido, o el huésped de la reserva; OWNER es otro. */
     private enum Caller { ANONYMOUS, USER, OWNER, SELF, ADMIN }
 
-    private enum Body { NONE, EMPTY_JSON, PROPERTY_FORM, IMAGE_FORM }
+    private enum Body { NONE, EMPTY_JSON, PROPERTY_FORM, IMAGE_FORM, RESERVATION_JSON }
 
     /** Un código esperado por cada Caller, en orden. */
     private record Rule(Body body, int... statuses) { }
@@ -65,6 +71,10 @@ class PermissionMatrixIntegrationTest {
             Map.entry("GET /v1/api/property", new Rule(Body.NONE, 200, 200, 200, 200, 200)),
             Map.entry("GET /v1/api/property/{id}", new Rule(Body.NONE, 200, 200, 200, 200, 200)),
             Map.entry("GET /v1/api/property/user/{id}", new Rule(Body.NONE, 200, 200, 200, 200, 200)),
+            Map.entry("GET /v1/api/property/{id}/reserved-dates", new Rule(Body.NONE, 200, 200, 200, 200, 200)),
+            Map.entry("POST /v1/api/reservation", new Rule(Body.RESERVATION_JSON, 401, 201, 201, 403, 403)),
+            Map.entry("GET /v1/api/reservation/mine", new Rule(Body.NONE, 401, 200, 200, 200, 403)),
+            Map.entry("DELETE /v1/api/reservation/{id}", new Rule(Body.NONE, 401, 403, 403, 204, 403)),
             Map.entry("POST /v1/api/property", new Rule(Body.PROPERTY_FORM, 401, 403, 201, 201, 403)),
             Map.entry("PUT /v1/api/property/{id}", new Rule(Body.PROPERTY_FORM, 401, 403, 403, 200, 403)),
             Map.entry("DELETE /v1/api/property/{id}", new Rule(Body.NONE, 401, 403, 403, 204, 204)),
@@ -84,6 +94,7 @@ class PermissionMatrixIntegrationTest {
     @Autowired private UserRepository userRepository;
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private ImageRepository imageRepository;
+    @Autowired private ReservationRepository reservationRepository;
     @Autowired private JwtService jwtService;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping mappings;
 
@@ -118,11 +129,13 @@ class PermissionMatrixIntegrationTest {
         Image image = createImage(property);
         String[] methodAndPath = endpoint.split(" ");
         String id = methodAndPath[1].startsWith("/v1/api/img") ? image.getId()
-                : methodAndPath[1].matches("/v1/api/(user|property/user)/.*") ? owner.getId() : property.getId();
+                : methodAndPath[1].matches("/v1/api/(user|property/user)/.*") ? owner.getId()
+                : methodAndPath[1].equals("/v1/api/reservation/{id}") ? createReservation(owner).getId()
+                : property.getId();
         String path = methodAndPath[1].replace("{id}", id).replace("{username}", owner.getUsername());
 
         ResponseEntity<byte[]> response = restTemplate.exchange(path, HttpMethod.valueOf(methodAndPath[0]),
-                request(MATRIX.get(endpoint).body(), caller, owner), byte[].class);
+                request(MATRIX.get(endpoint).body(), caller, owner, property), byte[].class);
 
         assertThat(response.getStatusCode().value()).isEqualTo(expectedStatus);
     }
@@ -161,6 +174,10 @@ class PermissionMatrixIntegrationTest {
     }
 
     private HttpEntity<Object> request(Body body, Caller caller, User owner) {
+        return request(body, caller, owner, null);
+    }
+
+    private HttpEntity<Object> request(Body body, Caller caller, User owner, Property property) {
         HttpHeaders headers = new HttpHeaders();
         if (caller != Caller.ANONYMOUS) {
             User user = caller == Caller.SELF ? owner : createUser(Role.valueOf(caller.name()));
@@ -169,6 +186,11 @@ class PermissionMatrixIntegrationTest {
         if (body == Body.EMPTY_JSON) {
             headers.setContentType(MediaType.APPLICATION_JSON);
             return new HttpEntity<>("{}", headers);
+        }
+        if (body == Body.RESERVATION_JSON) {
+            LocalDate checkIn = LocalDate.now().plusDays(10);
+            return new HttpEntity<>(Map.of("propertyId", property.getId(), "checkIn", checkIn,
+                    "checkOut", checkIn.plusDays(2), "guests", 1), headers);
         }
         if (body == Body.NONE) {
             return new HttpEntity<>(headers);
@@ -206,9 +228,25 @@ class PermissionMatrixIntegrationTest {
         Property property = new Property();
         property.setTitle("Permission matrix test property");
         property.setActive(true);
+        property.setBed(1);
         property.setUser(owner);
         property.setImages(List.of());
         return propertyRepository.save(property);
+    }
+
+    /** El huésped es otro OWNER: así SELF prueba que un propietario también cancela sus viajes. */
+    private Reservation createReservation(User guest) {
+        Reservation reservation = new Reservation();
+        reservation.setGuest(guest);
+        reservation.setProperty(createProperty(createUser(Role.OWNER)));
+        reservation.setCheckIn(LocalDate.now().plusDays(10));
+        reservation.setCheckOut(LocalDate.now().plusDays(12));
+        reservation.setGuests(1);
+        reservation.setNightlyPrice(BigDecimal.TEN);
+        reservation.setTotal(BigDecimal.valueOf(20));
+        reservation.setStatus(ReservationStatus.CONFIRMED);
+        reservation.setCreatedAt(Instant.now());
+        return reservationRepository.save(reservation);
     }
 
     private Image createImage(Property property) {

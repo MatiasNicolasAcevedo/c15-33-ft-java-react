@@ -7,6 +7,7 @@ import org.springframework.http.ProblemDetail;
 public final class ApiProblems {
     public static final String UNAUTHORIZED_DETAIL = "Authentication is required or credentials are invalid";
     public static final String FORBIDDEN_DETAIL = "You do not have permission to perform this action";
+    public static final String INVALID_FIELDS_DETAIL = "Hay datos inválidos";
     public static final String INTERNAL_DETAIL = "An unexpected error occurred";
 
     private ApiProblems() {}
