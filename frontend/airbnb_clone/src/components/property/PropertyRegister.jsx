@@ -241,7 +241,7 @@ export const PropertyRegister = () => {
                         <Checkbox
                         name={service.value}
                         key={index}
-                        label={service.text} 
+                        label={service.name} 
                         onChange={() => handleCheckboxChange(service.value)}
                         />
                     ))}

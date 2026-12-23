@@ -11,6 +11,7 @@ import { PropertiesUpdateForm } from "../components/owner";
 import FilteredSubcategory from "../components/filteredProperties/FilteredSubcategory";
 import FilteredSearch from "../components/filteredProperties/FilteredSearch";
 import FilteredFilters from "../components/filteredProperties/FilteredFilters";
+import { useLateScrollRestoration } from "../hooks/useLateScrollRestoration";
 import { ProtectedRoute } from "./ProtectedRoute";
 
 // Una pantalla sin ProtectedRoute es pública. La matriz completa está en docs/ARCHITECTURE.md.
@@ -69,5 +70,6 @@ const router = createBrowserRouter([
 ]);
 
 export const Router = () => {
+    useLateScrollRestoration(router);
     return <RouterProvider router={router} />;
 };

@@ -1,74 +1,42 @@
-/** Opciones de los formularios de propiedad. `value` es lo que espera la API. */
-export const categories = [
-    {
-        name: "Departamento",
-        value: "apartment"
-    },
-    {
-        name: "Casa",
-        value: "house"
-    },
-    {
-        name: "Casa Huéspedes",
-        value: "guest_house"
-    },
-    {
-        name: "Hotel",
-        value: "hotel"
-    }
-];
+/** Textos en español de cada valor que devuelve la API. Única copia: la usan el detalle, los formularios y los filtros. */
+export const CATEGORY_NAMES = {
+    APARTMENT: "Departamento",
+    HOUSE: "Casa",
+    GUEST_HOUSE: "Casa de huéspedes",
+    HOTEL: "Hotel",
+};
 
-export const subcategories = [
-    {
-        name: "Playa",
-        value: "beach"
-    },
-    {
-        name: "Lago",
-        value: "lake"
-    },
-    {
-        name: "Montaña",
-        value: "mountain"
-    },
-    {
-        name: "Campo",
-        value: "countryside"
-    },
-    {
-        name: "Pileta",
-        value: "swimming_pool"
-    },
-    {
-        name: "Urbana",
-        value: "urban"
-    },
-    {
-        name: "Tropical",
-        value: "tropical"
-    },
-    {
-        name: "Cabaña",
-        value: "cabin"
-    },
-    {
-        name: "Camping",
-        value: "camping"
-    }
-];
+export const SUBCATEGORY_NAMES = {
+    BEACH: "Playa",
+    LAKE: "Lago",
+    MOUNTAIN: "Montaña",
+    COUNTRYSIDE: "Campo",
+    SWIMMING_POOL: "Pileta",
+    URBAN: "Urbana",
+    TROPICAL: "Tropical",
+    CABIN: "Cabaña",
+    CAMPING: "Camping",
+};
 
-export const services = [
-    {text: "Wi-Fi", value: "wifi" },
-    {text: "Cocina", value: "kitchen" },
-    {text: "Lavarropas", value: "washing_machine" },
-    {text: "Aire Acondicionado", value: "air_conditioner" },
-    {text: "Calefacción", value: "heating" },
-    {text: "Pileta", value: "swimming_pool" },
-    {text: "Estacionamiento", value: "parking_lot" },
-    {text: "Cuna", value: "cradle" },
-    {text: "Parilla", value: "grill" },
-    {text: "Desayuno", value: "breakfast" },
-    {text: "Se puede fumar", value: "smoking_allowed" },
-    {text: "Permite mascotas", value: "pets_allowed" },
-    {text: "Cancelación anticipada", value: "early_cancellation"}
-];
+export const SERVICE_NAMES = {
+    WIFI: "Wi-Fi",
+    KITCHEN: "Cocina",
+    WASHING_MACHINE: "Lavarropas",
+    AIR_CONDITIONER: "Aire acondicionado",
+    HEATING: "Calefacción",
+    SWIMMING_POOL: "Pileta",
+    PARKING_LOT: "Estacionamiento",
+    CRADLE: "Cuna",
+    GRILL: "Parrilla",
+    BREAKFAST: "Desayuno",
+    SMOKING_ALLOWED: "Se puede fumar",
+    PETS_ALLOWED: "Permite mascotas",
+    EARLY_CANCELLATION: "Cancelación anticipada",
+};
+
+/** Opciones de los formularios. `value` va en minúsculas, como lo mandan a la API. */
+const toOptions = (names) => Object.entries(names).map(([key, name]) => ({ name, value: key.toLowerCase() }));
+
+export const categories = toOptions(CATEGORY_NAMES);
+export const subcategories = toOptions(SUBCATEGORY_NAMES);
+export const services = toOptions(SERVICE_NAMES);

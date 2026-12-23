@@ -1,26 +1,8 @@
-import { Heading } from "../";
-
-export const DetailCardHead = ({image, title, country}) => {
-  return ( 
-    <>
-      <Heading
-        title={title}
-        subtitle={country}
-      />
-      <div className="
-        w-full
-        h-[60vh]
-        overflow-hidden
-        rounded-xl
-        bg-gray-200
-        relative"
-      >
-        {image && <img
-          className="h-full w-full object-cover object-center"
-          src={image}
-          alt={`Foto de ${title}`}
-        />}
-      </div>
-    </>
-  );
-}
+export const DetailCardHead = ({ title, city, country }) => (
+  <div className="text-start">
+    <h1 className="text-2xl font-bold break-words">{title}</h1>
+    <p className="mt-2 font-light text-gray-700">
+      {[city, country].filter(Boolean).join(", ")}
+    </p>
+  </div>
+);

@@ -12,6 +12,14 @@ import {
   } from "@material-tailwind/react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CATEGORY_NAMES, SERVICE_NAMES } from "../property/propertyOptions";
+
+const categoryIcons = {
+    APARTMENT: faBuilding,
+    HOUSE: faHouse,
+    GUEST_HOUSE: faWarehouse,
+    HOTEL: faHotel,
+};
 
 // Tope de la barra de precios: en ese valor no se limita el precio máximo.
 const MAX_PRICE = 1000;
@@ -93,21 +101,9 @@ export const Filters = () => {
     }; 
 
     //Checkbox
-    const [checkboxes, setCheckboxes] = useState({
-        WIFI: false,
-        KITCHEN: false,
-        WASHING_MACHINE: false,
-        AIR_CONDITIONER: false,
-        HEATING: false,
-        SWIMMING_POOL: false,
-        PARKING_LOT: false,
-        CRADLE: false,
-        GRILL: false,
-        BREAKFAST: false,
-        SMOKING_ALLOWED: false,
-        PETS_ALLOWED: false,
-        EARLY_CANCELLATION: false
-    });
+    const [checkboxes, setCheckboxes] = useState(
+        Object.fromEntries(Object.keys(SERVICE_NAMES).map((key) => [key, false]))
+    );
     
     const handleCheckboxChange = (e) => {
         const checkboxId = e.target.id;
@@ -169,13 +165,11 @@ export const Filters = () => {
                     <section className="mt-10">
                         <h2 className="text-lg font-bold pb-2">Tipo de Propiedad</h2>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 justify-items-center">
-                            <Button variant="outlined" aria-pressed={isButtonSelected('HOUSE')} className={getButtonClassName('HOUSE')} onClick={() => handleTypeSelection('HOUSE')}> <FontAwesomeIcon icon={faHouse} size="xl"/>Casa</Button>
-
-                            <Button variant="outlined" aria-pressed={isButtonSelected('APARTMENT')} className={getButtonClassName('APARTMENT')} onClick={() => handleTypeSelection('APARTMENT')}> <FontAwesomeIcon icon={faBuilding} size="xl" />Departamento</Button>
-
-                            <Button variant="outlined" aria-pressed={isButtonSelected('GUEST_HOUSE')} className={getButtonClassName('GUEST_HOUSE')} onClick={() => handleTypeSelection('GUEST_HOUSE')}> <FontAwesomeIcon icon={faWarehouse} size="xl" />Casa de huéspedes</Button>
-
-                            <Button variant="outlined" aria-pressed={isButtonSelected('HOTEL')} className={getButtonClassName('HOTEL')} onClick={() => handleTypeSelection('HOTEL')}> <FontAwesomeIcon icon={faHotel} size="xl" />Hotel</Button>
+                            {Object.entries(CATEGORY_NAMES).map(([type, name]) => (
+                                <Button key={type} variant="outlined" aria-pressed={isButtonSelected(type)} className={getButtonClassName(type)} onClick={() => handleTypeSelection(type)}>
+                                    <FontAwesomeIcon icon={categoryIcons[type]} size="xl"/>{name}
+                                </Button>
+                            ))}
                         </div>
                     </section>
                     <section className="mt-10">
@@ -220,19 +214,9 @@ export const Filters = () => {
                     <section className="mt-10">
                         <h2 className="text-lg font-bold pb-2">Servicios</h2> 
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
-                            <Checkbox id="WIFI" label="Wifi" ripple={true} checked={checkboxes.WIFI} onChange={handleCheckboxChange}/>
-                            <Checkbox id="KITCHEN" label="Cocina" ripple={true}checked={checkboxes.KITCHEN} onChange={handleCheckboxChange} />  
-                            <Checkbox id="WASHING_MACHINE" label="Lavarropas" ripple={true} checked={checkboxes.WASHING_MACHINE} onChange={handleCheckboxChange}/>
-                            <Checkbox id="AIR_CONDITIONER" label="Aire Acondicionado" ripple={true} checked={checkboxes.AIR_CONDITIONER} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="HEATING" label="Calefacción" ripple={true} checked={checkboxes.HEATING} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="SWIMMING_POOL" label="Pileta" ripple={true} checked={checkboxes.SWIMMING_POOL} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="PETS_ALLOWED" label="Permite Mascotas" ripple={true} checked={checkboxes.PETS_ALLOWED} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="PARKING_LOT" label="Estacionamiento" ripple={true} checked={checkboxes.PARKING_LOT} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="CRADLE" label="Cuna" ripple={true} checked={checkboxes.CRADLE} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="GRILL" label="Parrilla" ripple={true} checked={checkboxes.GRILL} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="BREAKFAST" label="Desayuno" ripple={true} checked={checkboxes.BREAKFAST} onChange={handleCheckboxChange}/>  
-                            <Checkbox id="SMOKING_ALLOWED" label="Se permite fumar" ripple={true} checked={checkboxes.SMOKING_ALLOWED} onChange={handleCheckboxChange}/>
-                            <Checkbox id="EARLY_CANCELLATION" label="Cancelación Anticipada" ripple={true} checked={checkboxes.EARLY_CANCELLATION} onChange={handleCheckboxChange}/>   
+                            {Object.entries(SERVICE_NAMES).map(([key, name]) => (
+                                <Checkbox key={key} id={key} label={name} ripple={true} checked={checkboxes[key]} onChange={handleCheckboxChange}/>
+                            ))}
                         </div>                                       
                     </section>
                 </DialogBody>

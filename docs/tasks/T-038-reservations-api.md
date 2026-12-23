@@ -1,5 +1,5 @@
 # T-038 · Agregar reservas a la API
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #43 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-wnpic1` (la que asignó el entorno, en lugar de `feat/T-038-reservations-api`) · Depende de: — · Spec/ADR: [spec de reservas](../specs/reservations.md)
 - Revisa: 🧠 sesión nueva

@@ -14,6 +14,8 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; sin `role`, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
+- Textos de los enums de la API (tipo, ambiente, servicios): solo en `components/property/propertyOptions.js`.
+- Desplazamiento: `ScrollRestoration` en `Root` + `src/hooks/useLateScrollRestoration.js`, que repite la posición cuando llegan los datos.
 - Marca: `shared/Logo` y `components/footer`; el dibujo está solo en `public/favicon.svg`. Cada pantalla define su título con `useTitle("…")` de `src/hooks/useTitle.js`, antes de cualquier `return`.
 - Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.
 - Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).

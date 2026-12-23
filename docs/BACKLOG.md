@@ -4,8 +4,7 @@
 
 ## En revisión
 
-- [T-035](tasks/T-035-own-brand.md) · Marca propia, título e ícono de la pestaña y pie de página · [PR #41](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/41).
-- [T-038](tasks/T-038-reservations-api.md) · Reservas en la API
+- [T-036](tasks/T-036-property-detail.md) · Detalle en español, con ciudad, servicios y galería · [PR #42](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/42).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -33,7 +32,6 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-036](tasks/T-036-property-detail.md) | Detalle en español, con ciudad, servicios y galería | — |
 | [T-037](tasks/T-037-demo-catalogue.md) | 12 propiedades de demo, un huésped de prueba y fotos en orden | — |
 | [T-039](tasks/T-039-reservations-ui.md) | Reservar y «Mis viajes», con pago simulado | T-036, T-037, T-038 |
 | [T-041](tasks/T-041-search-results.md) | Resultados que dicen qué se buscó y errores claros | T-035, T-036 |
@@ -105,4 +103,4 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033 y T-034, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035 y T-038, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
