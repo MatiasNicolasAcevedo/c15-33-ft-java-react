@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { NavBarFilters } from './NavBarFilters'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
 import { seriousViolations } from '../../test/axe'
@@ -39,6 +40,22 @@ describe('barra de navegación', () => {
 
     expect(screen.getByRole('combobox', { name: 'País de destino' })).toBeVisible()
     expect(await seriousViolations()).toEqual([])
+  })
+
+  it('no falla si el navegador avisa un cambio de tamaño cuando la barra ya no está', () => {
+    // React vacía la referencia antes de desconectar el observador: el aviso puede llegar en el medio.
+    let notifyResize
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback) { notifyResize = callback }
+      observe() {}
+      disconnect() {}
+    })
+    const { unmount } = render(<MemoryRouter><NavBarFilters /></MemoryRouter>)
+    vi.unstubAllGlobals()
+
+    unmount()
+
+    expect(notifyResize).not.toThrow()
   })
 
   it('no oculta «Registrarse» en celular', () => {
