@@ -30,6 +30,8 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 **Qué es simulado:** el pago. Las fechas, la disponibilidad y los permisos de las reservas son reales, pero no se cobra nada ni se piden datos de pago. Lo que falta está en el [backlog](docs/BACKLOG.md).
 
+🔗 [Demo online](https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/): el front real con la API simulada en tu navegador. Se entra en un clic como huésped, anfitrión o ADMIN.
+
 🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
 
 ## Stack

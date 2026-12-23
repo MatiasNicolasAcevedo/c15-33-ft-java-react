@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-042](tasks/T-042-owner-admin-polish.md) · Alta con ciudad, propiedades propias y panel de ADMIN · [PR #47](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/47).
+- [T-044](tasks/T-044-online-demo.md) · Demo online en GitHub Pages, con la API simulada en el navegador · [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -32,9 +32,9 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-043](tasks/T-043-portfolio-docs.md) | README para quien evalúa, capturas y notas de `v0.2.0` | T-035 a T-042 |
+| [T-043](tasks/T-043-portfolio-docs.md) | README para quien evalúa, capturas y notas de `v0.2.0` | T-035 a T-042, T-044 |
 
-**En paralelo:** nada; T-043 espera a T-042 (en revisión).
+**En paralelo:** nada; T-043 espera a T-044 (en revisión), para enlazar la demo.
 
 `v0.1.0` se publica sobre el commit que indican [sus notas](releases/v0.1.0.md), anterior a esta iteración: estas tareas no esperan al tag, y sus cambios van en una sección nueva de `CHANGELOG.md`, no en la de `0.1.0`.
 
@@ -42,13 +42,13 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 ## Bloqueadas
 
-- [T-044](tasks/T-044-online-demo.md) · Demo online · falta que el dueño elija dónde. Recomendación: el front en GitHub Pages con la API simulada en el navegador, sin costo.
+Nada por ahora.
 
 ## Backlog (sin refinar, después de la iteración 4 salvo decisión del dueño)
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
-- Límite de intentos de login (H-7): necesario si se publica el back (opciones B y C de T-044).
+- Límite de intentos de login (H-7): necesario si se publica el back (la demo online no lo incluye).
 - Subir los umbrales de cobertura a medida que crece (C-3): conviene hacerlo en cada tarea.
 - 🧠 `.gitattributes` con LF para scripts y `backend/mvnw` (el build falla con CRLF en Windows).
 - 🧠 Demora de 30 s al cerrar los tests en Windows.
@@ -119,4 +119,4 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040 y T-041, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041 y T-042, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

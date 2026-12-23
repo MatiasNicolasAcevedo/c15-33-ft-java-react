@@ -71,7 +71,7 @@ const router = createBrowserRouter([
             }
         ],
     },
-]);
+], { basename: import.meta.env.BASE_URL });
 
 export const Router = () => {
     useLateScrollRestoration(router);
