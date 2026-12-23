@@ -3,6 +3,7 @@ import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { DeletePropertyDialog, PropertiesUser } from "../";
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
+import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { getPropertiesByUserId } from "../../../services/apiRequests";
 
@@ -13,6 +14,7 @@ const errorMessages = {
 const OwnerProperties = ({ userId }) => {
   const load = useCallback(() => getPropertiesByUserId(userId), [userId]);
   const { loading, error, data, reload } = useLoad(load);
+  const [region, retry] = useRetryFocus(reload);
   const [toDelete, setToDelete] = useState(null);
   const [deleted, setDeleted] = useState([]);
   const notice = useRef(null);
@@ -22,45 +24,53 @@ const OwnerProperties = ({ userId }) => {
     if (deleted.length > 0) notice.current?.focus();
   }, [deleted]);
 
-  if (loading) return <LoadingState />;
+  const renderContent = () => {
+    if (loading) return <LoadingState />;
 
-  if (error) {
+    if (error) {
+      return (
+        <LoadError
+          title={"No pudimos cargar tus propiedades"}
+          message={getErrorMessage(error, errorMessages)}
+          onRetry={retry}
+        />
+      );
+    }
+
+    const properties = data.filter(({ id }) => !deleted.some((property) => property.id === id));
+
+    const handleDeleted = (property) => {
+      setDeleted([...deleted, property]);
+      setToDelete(null);
+    };
+
     return (
-      <LoadError
-        title={"No pudimos cargar tus propiedades"}
-        message={getErrorMessage(error, errorMessages)}
-        onRetry={reload}
-      />
+      <>
+        <p ref={notice} role="status" tabIndex={-1} className="px-4 pt-4 text-center outline-none [overflow-wrap:anywhere]">
+          {deleted.length > 0 && `Eliminaste «${deleted.at(-1).title}».`}
+        </p>
+        {properties.length === 0 ? (
+          <div className="grid items-center justify-center h-screen">
+            <EmptyState
+              title={"Propiedades"}
+              subtitle={"No tenés ninguna propiedad publicada... ¡por ahora!"}
+              showReset={true}
+            />
+          </div>
+        ) : (
+          <Container>
+            <PropertiesUser properties={properties} onDelete={setToDelete} />
+          </Container>
+        )}
+        <DeletePropertyDialog property={toDelete} onClose={() => setToDelete(null)} onDeleted={handleDeleted} />
+      </>
     );
-  }
-
-  const properties = data.filter(({ id }) => !deleted.some((property) => property.id === id));
-
-  const handleDeleted = (property) => {
-    setDeleted([...deleted, property]);
-    setToDelete(null);
   };
 
   return (
-    <>
-      <p ref={notice} role="status" tabIndex={-1} className="px-4 pt-4 text-center outline-none [overflow-wrap:anywhere]">
-        {deleted.length > 0 && `Eliminaste «${deleted.at(-1).title}».`}
-      </p>
-      {properties.length === 0 ? (
-        <div className="grid items-center justify-center h-screen">
-          <EmptyState
-            title={"Propiedades"}
-            subtitle={"No tenés ninguna propiedad publicada... ¡por ahora!"}
-            showReset={true}
-          />
-        </div>
-      ) : (
-        <Container>
-          <PropertiesUser properties={properties} onDelete={setToDelete} />
-        </Container>
-      )}
-      <DeletePropertyDialog property={toDelete} onClose={() => setToDelete(null)} onDeleted={handleDeleted} />
-    </>
+    <section ref={region} tabIndex={-1} aria-label="Tus propiedades" className="outline-none">
+      {renderContent()}
+    </section>
   );
 }
 

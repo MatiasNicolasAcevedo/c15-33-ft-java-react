@@ -28,6 +28,41 @@ const REGISTER_ERRORS = {
     409: 'Ya existe una cuenta con ese mail. Iniciá sesión o usá otro.',
 }
 
+/** Campo de texto con su etiqueta asociada; `describedBy` es el id del mensaje de error visible, si hay. */
+const TextField = ({ id, label, error, describedBy, ...props }) => (
+    <Input
+        id={id}
+        label={label}
+        labelProps={{ htmlFor: id }}
+        error={error}
+        aria-invalid={error}
+        aria-describedby={describedBy}
+        color="indigo"
+        size="lg"
+        {...props}
+    />
+)
+
+/** El botón va después del campo, y no en `icon`, para que Tab llegue primero al campo. */
+const PasswordField = ({ isVisible, onToggle, ...props }) => (
+    <div className="relative">
+        <TextField type={isVisible ? 'text' : 'password'} className="!pr-10" {...props} />
+        <button
+            type="button"
+            className="password-icon absolute right-2 top-1/2 -translate-y-1/2 p-1"
+            aria-label={isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            onClick={onToggle}>
+            <img src={passwordIcon} alt="" className="h-5 w-5" />
+        </button>
+    </div>
+)
+
+const FieldError = ({ id, children }) => (
+    <Typography id={id} role="alert" variant="small" color="red">
+        {children}
+    </Typography>
+)
+
 const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
     const {startSession} = useAuth()
@@ -38,14 +73,12 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     const switchRef = useRef()
     const [registerButtonPressed, setRegisterButtonPressed] = useState(false)
 
-    const [countryValue, setCountryValue] = useState('')
-    
     const [dataMissing, setDataMissing] = useState(false)
     const [invalidEmail, setInvalidEmail] = useState(false)
     const [invalidPassword, setInvalidPassword] = useState(false)
     const [invalidContact, setInvalidContact] = useState(false)
     const [showContactInput, setShowContactInput] = useState(false)
-    const [showPassword, setShowPassword] = useState(true);
+    const [showPassword, setShowPassword] = useState(false);
     const handleShowPassword = () => setShowPassword((cur) => !cur);
     
     const initialUserData = {
@@ -73,10 +106,11 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
     const handleInputChange = (event) => {
         const { name, value } = event.target;
-        setUserData({
+        const nextData = {
             ...userData,
             [name] : value
-        })
+        }
+        setUserData(nextData)
 
         setInputArray({
             ...inputArray,
@@ -87,8 +121,8 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
             return
         }
 
-        for (const key in userData) {
-            if (userData[key]==='' && key!=="role") {
+        for (const key in nextData) {
+            if (nextData[key]==='' && key!=="role") {
                 setDataMissing(true)
                 return
             } else{
@@ -97,37 +131,6 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         }
     };
 
-
-    useEffect(() => {
-        
-        
-        setUserData({
-            ...userData,
-            ['country'] : countryValue
-        })
-
-        setInputArray({
-            ...inputArray,
-            ['country'] : countryValue === ''
-        })
-
-        if(!dataMissing){
-            return
-        }
-
-        for (const key in userData) {
-            if (userData[key]==='' && key!=="role") {
-                setDataMissing(true)
-                return
-            } else{
-                setDataMissing(false)
-            }
-        }
-
-
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- comportamiento existente, ver Backlog
-    }, [countryValue])
 
 
 
@@ -229,6 +232,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         setInvalidContact(false)
         setShowContactInput(false)
         setErrorMessage('')
+        setShowPassword(false)
     }
 
     const showEmptyInput = () => {
@@ -249,16 +253,6 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
     useEffect(() => {
     
-        if(document.getElementsByClassName("password-icon")[0]){
-        
-          const icon = document.getElementsByClassName("password-icon")[0]
-          
-          icon.addEventListener("click", function(event){
-            event.preventDefault()
-            handleShowPassword()
-          })
-        }
-
         if(!openLogin && !openSignUp){
             resetData()
         }
@@ -299,8 +293,26 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
 
     // Mientras se espera la respuesta no se puede cerrar ni cambiar de diálogo.
-    const toggleLogin = () => { if (!isSending) handleOpenLogin() }
-    const toggleSignUp = () => { if (!isSending) handleOpenSignUp() }
+    const closeDialog = () => {
+        if (isSending) return
+        if (openLogin) handleOpenLogin()
+        else handleOpenSignUp()
+    }
+
+    // Es un solo diálogo: con dos, al cerrarse uno devolvía el foco a la página, detrás del otro.
+    const switchDialog = () => {
+        if (isSending) return
+        handleOpenLogin()
+        handleOpenSignUp()
+        resetData()
+    }
+
+    const handleSubmit = (event) => {
+        event.preventDefault()
+        if (isSending) return
+        if (openLogin) handleLogInButton(userData)
+        else handleRegisterButton()
+    }
 
     const sendLogin = async ({ username, password }) => {
         setIsSending(true)
@@ -343,151 +355,127 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     )
 
 
-    return(
-        <>
-            <Dialog 
-                size="sm"
-                open={openLogin}
-                handler={toggleLogin}
-                className="bg-transparent shadow-none">
-                <Card className="mx-auto w-full max-w-[36rem]"> 
-                <CardBody className="flex flex-col gap-4">
-                    <Typography variant="h4" color="blue-gray">
-                    Iniciar Sesión
-                    </Typography>
-                    <Typography
-                    className="-mb-3 font-normal"
-                    variant="paragraph"
-                    color="gray">
-                    Ingresa tu mail y contraseña para iniciar sesión
-                    </Typography>
-                    <div className="h-2">
-                        <Typography className="" variant="small" color="red">
-                        {dataMissing ? "* Completar todos los campos" : ""}
-                        </Typography>
-                    </div>
-                    <Typography className="-mb-2" variant="h6">
+    const loginForm = (
+        <form key="login" noValidate onSubmit={handleSubmit}>
+            <CardBody className="flex flex-col gap-4">
+                <Typography variant="h4" color="blue-gray">
+                Iniciar Sesión
+                </Typography>
+                <Typography
+                className="-mb-3 font-normal"
+                variant="paragraph"
+                color="gray">
+                Ingresa tu mail y contraseña para iniciar sesión
+                </Typography>
+                <div className="h-2">
+                    {dataMissing && <FieldError>* Completar todos los campos</FieldError>}
+                </div>
+                <Typography as="p" className="-mb-2" variant="h6">
+                Tu mail
+                </Typography>
+                <TextField id="login-username" name="username" label="Mail" autoComplete="username" autoFocus error={inputArray.username} onChange={handleInputChange}/>
+                <Typography as="p" className="-mb-2" variant="h6">
+                Tu contraseña
+                </Typography>
+                <PasswordField id="login-password" name="password" label="Contraseña" autoComplete="current-password" error={inputArray.password} isVisible={showPassword} onToggle={handleShowPassword} onChange={handleInputChange}/>
+                <div className="-ml-2.5 -mt-3">
+                <Checkbox label="Recordarme" />
+                </div>
+            </CardBody>
+            <CardFooter className="pt-0">
+                {formError}
+                <Button type="submit" variant="gradient" aria-disabled={isSending} fullWidth>
+                Iniciar sesión
+                </Button>
+                <Typography variant="small" className="mt-4 flex justify-center">
+                ¿No tenés una cuenta?
+                    <button type="button" className="hover-pointer ml-1 font-bold text-blue-gray-800 underline" onClick={switchDialog}>Registrate</button>
+                </Typography>
+            </CardFooter>
+        </form>
+    )
+
+    const signUpForm = (
+        <form key="sign-up" noValidate onSubmit={handleSubmit}>
+            <CardBody className="flex flex-col gap-3">
+                <Typography className='-mb-2' variant="h4" color="blue-gray">
+                Registrarse
+                </Typography>
+                <Typography
+                className="-mb-3 font-normal"
+                variant="paragraph"
+                color="gray">
+                Ingresa tu mail y contraseña para el registro
+                </Typography>
+                <div className="min-h-[0.5rem] flex flex-wrap gap-x-3">
+                    {dataMissing && <FieldError>Existen campos incompletos</FieldError>}
+                    {invalidContact && <FieldError id="contact-error">* Número de contacto inválido</FieldError>}
+                </div>
+                <div className='flex flex-wrap gap-x-2 items-baseline'>
+                    <Typography as="p" className="-mb-2" variant="h6">
                     Tu mail
                     </Typography>
-                    <Input name="username" error={inputArray.username} color="indigo" label="Mail" size="lg"
-                    onChange={(event) => {
-                    handleInputChange(event);
-                    }}/>
-                    <Typography className="-mb-2" variant="h6">
+                    {invalidEmail && <FieldError id="username-error">* Formato de mail inválido (ejemplo@ejemplo.com)</FieldError>}
+                </div>
+                <TextField id="signup-username" name="username" label="Mail" autoComplete="username" autoFocus error={inputArray.username} describedBy={invalidEmail ? "username-error" : undefined} onChange={handleInputChange}/>
+                <div className='flex flex-wrap gap-x-2 items-baseline'>
+                    <Typography as="p" className="-mb-2" variant="h6">
                     Tu contraseña
                     </Typography>
-                    <Input name="password" error={inputArray.password}  type={showPassword ? "password" : ""} color="indigo" label="Contraseña" size="lg" icon={<img className="password-icon" src={passwordIcon}/>} onChange={handleInputChange}/>
-                    <div className="-ml-2.5 -mt-3">
-                    <Checkbox label="Recordarme" />
-                    </div>
-                </CardBody>
-                <CardFooter className="pt-0">
-                    {formError}
-                    <Button variant="gradient" onClick={() => {handleLogInButton(userData)}} disabled={isSending} fullWidth>
-                    Iniciar sesión
-                    </Button>
-                    <Typography variant="small" className="mt-4 flex justify-center">
-                    ¿No tenés una cuenta?                
-                        <span 
-                            className="hover-pointer ml-1 font-bold text-blue-gray-800" 
-                            onClick={() => {
-                                if (isSending) return
-                                handleOpenLogin()
-                                handleOpenSignUp()
-                                resetData()                    
-                        }}>Registrate</span>  
-                    </Typography>
-                </CardFooter>
-                </Card>
-            </Dialog>
+                    {invalidPassword && <FieldError id="password-error">* Mín. 8 caracteres, 1 mayúscula y 1 número</FieldError>}
+                </div>
+                <PasswordField id="signup-password" name="password" label="Contraseña" autoComplete="new-password" error={inputArray.password} describedBy={invalidPassword ? "password-error" : undefined} isVisible={showPassword} onToggle={handleShowPassword} onChange={handleInputChange}/>
+                <Typography as="p" className="-mb-2" variant="h6">
+                Apellido/s
+                </Typography>
+                <TextField id="signup-lastname" name="lastname" label="Apellido/s" autoComplete="family-name" error={inputArray.lastname} onChange={handleInputChange}/>
+                <Typography as="p" className="-mb-2" variant="h6">
+                Nombre/s
+                </Typography>
+                <TextField id="signup-firstname" name="firstname" label="Nombre/s" autoComplete="given-name" error={inputArray.firstname} onChange={handleInputChange}/>
+                <Typography as="p" className="-mb-2" variant="h6">
+                País
+                </Typography>
+                <CountriesSelect
+                    id="signup-country"
+                    error={inputArray.country}
+                    value={userData.country}
+                    onChange={(value) => handleInputChange({ target: { name: 'country', value } })}
+                />
+                <div className='-mb-3 flex flex-wrap items-center justify-between gap-2 w-full min-h-[2.5rem]'>
+                    <Switch label="Soy propietario" inputRef={switchRef} onChange={handleSwitch}/>
+                    {showContactInput && <div className='flex w-full items-center gap-2 sm:w-auto'>
+                        <Typography as="p" variant="h6">
+                            Contacto:
+                        </Typography>
+                        <TextField id="signup-contact" name="contact" type="number" label="Teléfono" containerProps={{ className: "!min-w-0" }} autoComplete="tel" error={inputArray.contact} describedBy={invalidContact ? "contact-error" : undefined} onChange={handleInputChange}/>
+                    </div>}
+                </div>
+            </CardBody>
+            <CardFooter className="pt-0">
+                {formError}
+                <Button type="submit" variant="gradient" aria-disabled={isSending} fullWidth>
+                Registrarse
+                </Button>
+                <Typography variant="small" className="mt-2 -mb-2 flex justify-center">
+                ¿Ya tenés una cuenta?
+                    <button type="button" className="hover-pointer ml-1 font-bold text-blue-gray-800 underline" onClick={switchDialog}>Iniciar Sesión</button>
+                </Typography>
+            </CardFooter>
+        </form>
+    )
 
-            <Dialog
-                size="sm"
-                open={openSignUp}
-                handler={toggleSignUp}
-                className="bg-transparent shadow-none" >
-                <Card className="mx-auto w-full max-w-[36rem]">
-                <CardBody className="flex flex-col gap-3">
-                    <Typography className='-mb-2' variant="h4" color="blue-gray">
-                    Registrarse
-                    </Typography>
-                    <Typography
-                    className="-mb-3 font-normal"
-                    variant="paragraph"
-                    color="gray">
-                    Ingresa tu mail y contraseña para el registro
-                    </Typography>
-                    <div className="h-2 flex gap-3">
-                        <Typography className="" variant="small" color="red">
-                        {dataMissing ? "Existen campos incompletos" : ""}
-                        </Typography>
-                        <Typography className="" variant="small" color="red">
-                        {invalidContact ? "* Número de contacto inválido" : ""}
-                        </Typography>
-                    </div>
-                    <div className='flex gap-2 items-baseline'>
-                        <Typography className="-mb-2" variant="h6">
-                        Tu mail
-                        </Typography>
-                        <Typography className="" variant="small" color="red">
-                        {invalidEmail ? "* Formato de mail inválido (ejemplo@ejemplo.com)" : ""}
-                        </Typography>
-                    </div>
-                    <Input error={inputArray.username} name="username" color="indigo" label="Mail" size="lg" onChange={handleInputChange}/>
-                    <div className='flex gap-2 items-baseline'>
-                        <Typography className="-mb-2" variant="h6">
-                        Tu contraseña
-                        </Typography>
-                        <Typography className="" variant="small" color="red">
-                        {invalidPassword ? "* Mín. 8 caracteres, 1 mayúscula y 1 número" : ""}
-                        </Typography>
-
-                    </div>
-                    <Input error={inputArray.password} name="password" type={showPassword ? "password" : ""} color="indigo" label="Contraseña" size="lg" icon={<img className="password-icon" src={passwordIcon}/>} onChange={handleInputChange}/>
-                    <Typography className="-mb-2" variant="h6">
-                    Apellido/s
-                    </Typography>
-                    <Input error={inputArray.lastname} name="lastname" color="indigo" label="Apellido/s" size="lg" onChange={handleInputChange}/>
-                    <Typography className="-mb-2" variant="h6">
-                    Nombre/s
-                    </Typography>
-                    <Input error={inputArray.firstname} name="firstname" color="indigo" label="Nombre/s" size="lg" onChange={handleInputChange}/>
-                    <Typography className="-mb-2" variant="h6">
-                    País
-                    </Typography>
-                    <CountriesSelect newError={inputArray.country} name="country" newValue={countryValue} setCountryValue={setCountryValue}/> 
-                    <div className='-mb-3 flex justify-between w-full h-10'>
-                        <Switch label="Soy propietario" inputRef={switchRef} onChange={handleSwitch}/>
-                        {showContactInput && <div className='flex items-center gap-2'>
-                            <Typography variant="h6">
-                                Contacto:
-                            </Typography>
-                            <Input error={inputArray.contact} name="contact" color="indigo" type="number" label="Teléfono" size="lg" onChange={handleInputChange}/>
-                        </div>}
-                    
-                    </div>
-                </CardBody>
-                <CardFooter className="pt-0">
-                    {formError}
-                    <Button variant="gradient" onClick={handleRegisterButton} disabled={isSending} fullWidth>
-                    Registrarse
-                    </Button>
-                    <Typography variant="small" className="mt-2 -mb-2 flex justify-center">
-                    ¿Ya tenés una cuenta?
-                        <span 
-                            className="hover-pointer ml-1 font-bold text-blue-gray-800" 
-                            onClick={() => {
-                                if (isSending) return
-                                handleOpenSignUp()
-                                handleOpenLogin()
-                                resetData()}}
-                        >Iniciar Sesión</span>                
-                    </Typography>
-                    
-                </CardFooter>
-                </Card>
-            </Dialog>
-        </>
+    return(
+        <Dialog
+            size="sm"
+            open={openLogin || openSignUp}
+            handler={closeDialog}
+            aria-label={openSignUp ? "Registrarse" : "Iniciar Sesión"}
+            className="bg-transparent shadow-none">
+            <Card className="mx-auto w-full max-w-[36rem]">
+                {openSignUp ? signUpForm : loginForm}
+            </Card>
+        </Dialog>
     )
 }
 

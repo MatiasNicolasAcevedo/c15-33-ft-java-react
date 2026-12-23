@@ -1,11 +1,10 @@
-import { Button, Checkbox, Dialog, DialogBody, DialogFooter, DialogHeader, Input, Option, Select,  Textarea, Typography } from "@material-tailwind/react";
+import { Button, Checkbox, Dialog, DialogBody, DialogFooter, DialogHeader, Input, Textarea, Typography } from "@material-tailwind/react";
 import { useState } from "react";
-import { useEffect } from "react";
 import { CountriesSelect } from '../countries/CountryList'
 import { submitProperty } from "../../services/apiRequests.jsx";
 import { getErrorMessage } from "../../services/apiErrors";
 import { useAuth } from "../../context/authContext";
-import { Link } from "react-router-dom";
+import { ButtonLink, SelectField } from "../shared";
 
 const SUBMIT_ERRORS = {
     400: "Falta completar algún dato o hay uno inválido. Revisá título, descripción, fotos, precio, país, categoría, subcategoría, baños, camas y dormitorios.",
@@ -91,6 +90,15 @@ const services = [
 ];
 
 
+const quantityOptions = quantity.map((name) => ({ name, value: name.charAt(0) }));
+
+/** Etiqueta con el aspecto de los títulos de sección, asociada a su campo. */
+const FieldLabel = ({ id, children }) => (
+    <Typography as="label" variant="h5" htmlFor={id}>
+        {children}
+    </Typography>
+);
+
 export const PropertyRegister = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const handleOpenDialog = () => setOpenDialog(!openDialog);
@@ -113,9 +121,6 @@ export const PropertyRegister = () => {
     })
 
 
-    const [countryValue, setCountryValue] = useState('')
-
-   
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setPropertyData((prevData) => ({
@@ -163,18 +168,13 @@ export const PropertyRegister = () => {
         }));
     };
 
-    useEffect(() => {
-        handleSelectChange("country", countryValue)
-    }, [countryValue])
-
-    
-
 
     const { logoutUser } = useAuth();
     const [isSending, setIsSending] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
     const sendPropertyInfo = async () => {
+        if (isSending) return
         setIsSending(true)
         setErrorMessage('')
         try {
@@ -190,41 +190,35 @@ export const PropertyRegister = () => {
 
 
     return (
-        <div className="flex flex-col items-center mb-8 px-14">
+        <div className="flex flex-col items-center mb-8 px-4 sm:px-14">
             <Typography variant="h3" className="text-center my-8">
                 Información de la propiedad
             </Typography>
             <div className="flex md:w-5/12 w-full flex-col justify-center gap-6">
     
                 <div className="flex flex-col gap-2">
-                    <Typography variant="h5">
-                        Titulo
-                    </Typography>
-                    <Typography color="gray" variant="small">
+                    <FieldLabel id="property-title">Título</FieldLabel>
+                    <Typography id="property-title-help" color="gray" variant="small">
                         Escribí un título llamativo. Por este nombre será llamada tu propiedad.
                     </Typography>
-                    <Input name="title" maxLength="100" onChange={handleInputChange} />
+                    <Input id="property-title" aria-describedby="property-title-help" name="title" maxLength="100" onChange={handleInputChange} />
                 </div>
     
                 <div className="flex flex-col gap-2">
-                    <Typography variant="h5">
-                        Descripción
-                    </Typography>
-                    <Typography color="gray" variant="small">
+                    <FieldLabel id="property-description">Descripción</FieldLabel>
+                    <Typography id="property-description-help" color="gray" variant="small">
                         Describí lo mejor posible tu propiedad para atraer más clientes.
                     </Typography>
-                    <Textarea name="description" size="md" maxLength="255" onChange={handleInputChange}/>
+                    <Textarea id="property-description" aria-describedby="property-description-help" name="description" size="md" maxLength="255" onChange={handleInputChange}/>
                 </div>
     
                 <div className="flex flex-col gap-2">
-                    <Typography variant="h5">
-                        Fotos
-                    </Typography>
-                    <Typography color="gray" variant="small">
+                    <FieldLabel id="property-images">Fotos</FieldLabel>
+                    <Typography id="property-images-help" color="gray" variant="small">
                         Subí de 1 a 10 fotos de tu propiedad, en JPEG, PNG o WebP y de hasta 10 MB cada una.
                     </Typography>
                     <input
-                        name="images"
+                        id="property-images" aria-describedby="property-images-help" name="images"
                         type="file"
                         multiple
                         accept=".jpg, .jpeg, .png, .webp"
@@ -233,14 +227,12 @@ export const PropertyRegister = () => {
                 </div>
     
                 <div className="flex flex-col gap-2">
-                    <Typography variant="h5">
-                        Precio
-                    </Typography>
-                    <Typography color="gray" variant="small">
+                    <FieldLabel id="property-value">Precio</FieldLabel>
+                    <Typography id="property-value-help" color="gray" variant="small">
                         Por noche en USD, mayor a 0 y hasta 1.000.000.
                     </Typography>
                     <div className="md:w-4/12 w-full">
-                        <Input name="value" type="number" onChange={handleInputChange}/>
+                        <Input id="property-value" aria-describedby="property-value-help" name="value" type="number" onChange={handleInputChange}/>
                     </div>
                 </div>
     
@@ -251,7 +243,7 @@ export const PropertyRegister = () => {
                     <Typography color="gray" variant="small">
                         Elegí el país donde está ubicada la propiedad
                     </Typography>
-                    <CountriesSelect name="country" newValue={countryValue} setCountryValue={setCountryValue} newError={false}/>
+                    <CountriesSelect id="property-country" value={propertyData.country} onChange={(value) => handleSelectChange("country", value)}/>
                 </div>
     
                 <div className="flex flex-col gap-2 md:w-7/12 w-full">
@@ -261,24 +253,20 @@ export const PropertyRegister = () => {
                     <Typography color="gray" variant="small">
                         Seleccioná el tipo de alojamiento
                     </Typography>
-                    <Select
-                    name="category"
-                    label="Categoría"
-                    onChange={(value) => handleSelectChange("category", value)}
-                    >
-                        {categories.map((category, index) => (
-                            <Option key={index} value={category.value}>{category.name}</Option>
-                        ))}
-                    </Select>
-                    <Select
-                    name="subCategory"
-                    label="Subcategoría"
-                    onChange={(value) => handleSelectChange("subCategory", value)}
-                    >
-                        {subcategories.map((subCategory, index) => (
-                            <Option key={index} value={subCategory.value}>{subCategory.name}</Option>
-                        ))}
-                    </Select>
+                    <SelectField
+                        id="property-category"
+                        label="Categoría"
+                        options={categories}
+                        value={propertyData.category}
+                        onChange={(value) => handleSelectChange("category", value)}
+                    />
+                    <SelectField
+                        id="property-subCategory"
+                        label="Subcategoría"
+                        options={subcategories}
+                        value={propertyData.subCategory}
+                        onChange={(value) => handleSelectChange("subCategory", value)}
+                    />
                 </div>
     
                 <div className="flex flex-col gap-2 md:w-7/12 w-full">
@@ -288,42 +276,39 @@ export const PropertyRegister = () => {
                     <Typography color="gray" variant="small">
                         Cantidad de baños (incluyendo toilette)
                     </Typography>
-                    <Select
-                    name="bathroom"
-                    onChange={(value) => handleSelectChange("bathroom", value)}
-                    >
-                        {quantity.map((quantity, index) => (
-                            <Option key={index} value={quantity.charAt(0)}>{quantity}</Option>
-                        ))}
-                    </Select>
+                    <SelectField
+                        id="property-bathroom"
+                        label="Baños"
+                        options={quantityOptions}
+                        value={propertyData.bathroom}
+                        onChange={(value) => handleSelectChange("bathroom", value)}
+                    />
                     <Typography color="gray" variant="small">
                         Cantidad de camas
                     </Typography>
-                    <Select
-                    name="bed"
-                    onChange={(value) => handleSelectChange("bed", value)}
-                    >
-                        {quantity.map((quantity, index) => (
-                            <Option key={index} value={quantity.charAt(0)}>{quantity}</Option>
-                        ))}
-                    </Select>
+                    <SelectField
+                        id="property-bed"
+                        label="Camas"
+                        options={quantityOptions}
+                        value={propertyData.bed}
+                        onChange={(value) => handleSelectChange("bed", value)}
+                    />
                     <Typography color="gray" variant="small">
                         Cantidad de dormitorios
                     </Typography>
-                    <Select
-                    name="bedroom"
-                    onChange={(value) => handleSelectChange("bedroom", value)}
-                    >
-                        {quantity.map((quantity, index) => (
-                            <Option key={index} value={quantity.charAt(0)}>{quantity}</Option>
-                        ))}
-                    </Select>
+                    <SelectField
+                        id="property-bedroom"
+                        label="Dormitorios"
+                        options={quantityOptions}
+                        value={propertyData.bedroom}
+                        onChange={(value) => handleSelectChange("bedroom", value)}
+                    />
                 </div>
     
-                <Typography variant="h4">
+                <Typography id="property-services" variant="h4">
                     Servicios disponibles
                 </Typography>
-                <div className="flex flex-wrap">
+                <div role="group" aria-labelledby="property-services" className="flex flex-wrap">
                     {services.map((service, index) => (
                         <Checkbox
                         name={service.value}
@@ -340,8 +325,8 @@ export const PropertyRegister = () => {
                 </Typography>}
 
                 <div className="flex justify-center">
-                    <Button className="mt-4" onClick={sendPropertyInfo} disabled={isSending}>Enviar Formulario</Button>
-                    <Dialog open={openDialog} handler={handleOpenDialog}>
+                    <Button className="mt-4" onClick={sendPropertyInfo} aria-disabled={isSending}>Enviar Formulario</Button>
+                    <Dialog open={openDialog} handler={handleOpenDialog} aria-label="¡Propiedad Registrada!">
                             <DialogHeader>¡Propiedad Registrada!</DialogHeader>
                             <DialogBody>                              
                               <Typography variant="h6">Los datos fueron cargados con éxito.</Typography>                            
@@ -355,10 +340,7 @@ export const PropertyRegister = () => {
                               >
                                 <span>Cerrar</span>
                               </Button>
-                              <Link to="/">
-                              <Button variant="gradient" color="green">
-                                <span>Volver a Inicio</span>
-                              </Button></Link>
+                              <ButtonLink to="/" variant="green">Volver a Inicio</ButtonLink>
                             </DialogFooter>
                     </Dialog>
                 </div>

@@ -78,7 +78,7 @@ describe('barra de navegación', () => {
 
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Registrar una Propiedad' })).toHaveFocus())
     await user.keyboard('{ArrowDown}')
-    expect(screen.getByRole('menuitem', { name: 'Cuenta' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Cuenta' })).toHaveFocus())
     await user.keyboard('{Enter}')
     expect(screen.getByLabelText('ruta')).toHaveTextContent('/account-settings')
   })

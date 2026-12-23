@@ -1,7 +1,7 @@
 # T-027 · Corregir accesibilidad y uso en celular
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
-- Rama: `fix/T-027-accessibility-mobile` · Depende de: T-011, T-020, T-021
+- Rama: `claude/project-thread-d6exat` (la que asignó el entorno, en lugar de `fix/T-027-accessibility-mobile`) · Depende de: T-011, T-020, T-021
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
@@ -25,12 +25,19 @@ Las pantallas principales sin fallas críticas ni serias de axe y usables con te
 - axe en los E2E de T-013 si ya está mergeada; si no, en tests de componentes.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] axe (WCAG 2 A y AA) sin críticas ni serias en home, detalle, login, registro, alta y cuenta, a 375 y 1280
-- [ ] Registro completo solo con teclado
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 213 tests del back y 93 del front en verde; el front sube de 68,45 % a 84,41 % y el back no cambió
+- [x] axe (WCAG 2 A y AA) sin críticas ni serias en home, detalle, login, registro, alta y cuenta, a 375 y 1280. Evidencia: axe-core 4.14.1 en Chromium con la API real, 0 fallas en 18 pantallas y estados por ancho (antes, 47 en 375 y 40 en 1280 sumando reglas por pantalla)
+- [x] Registro completo solo con teclado. Evidencia: Chromium con la API real en ambos anchos, desde «Iniciar Sesión» → «Registrate», como propietario y con teléfono; además, el test de `Forms.test.jsx`
 
 ## Notas de implementación
-- Hecho: … · Pendiente: … · Próximo paso: …
+- Sin el arreglo fallan 35 de 90 tests, más `ErrorPage.test.jsx`, que no cargaba porque el componente no existía. Parte de los 35 son tests anteriores que ahora buscan por etiqueta o por el texto nuevo de las fotos.
+- **Lista de países (y las del alta):** con el teclado, el `Select` de Material Tailwind elegía otra opción («Arg» → «Antigua and Barbuda»), cerrado mostraba un valor que el formulario no recibía, y Escape cerraba todo el diálogo. Se reemplazó por una lista nativa (`shared/SelectField`).
+- **Login y registro** son un solo diálogo: con dos, al pasar de uno a otro el foco quedaba en la página, detrás del diálogo.
+- El aviso «Existen campos incompletos» quedaba un cambio atrasado y podía impedir enviar el registro ya completo.
+- **Contraste:** `tailwind.config.js` oscurece los tonos que no llegaban a 4,5:1. Los botones de color dejan el degradado, que axe no mide y cuyo extremo claro no llegaba.
+- axe en tests de componentes (`src/test/axe.js`), porque T-013 no estaba mergeada. jsdom no calcula contraste ni anchos: eso se miró en Chromium.
+- En celular, «Registrarse» e «Iniciar Sesión» pasan a una segunda fila de la barra.
+- No se probó con un lector de pantalla real ni en un teléfono físico.
 
 ## Resultado
-- PR: #N · Qué cambió: … · Pendientes → …
+- PR #N · Qué cambió: pantallas principales sin fallas graves de axe, usables con teclado y en celular; página de error según el caso; imágenes propias · Pendientes → axe en los E2E (T-013)

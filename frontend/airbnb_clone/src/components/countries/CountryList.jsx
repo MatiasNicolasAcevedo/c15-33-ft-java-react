@@ -1,25 +1,8 @@
-import { Option, Select } from '@material-tailwind/react';
 import { countries } from 'countries-list'
+import { SelectField } from '../shared/SelectField'
 
-const countryList = []
-for (const key in countries) {
-    if (Object.prototype.hasOwnProperty.call(countries, key)) {
-      countryList.push(countries[key].name);
-    }
-  }
+const countryList = Object.values(countries)
+    .map(({ name }) => ({ name, value: name }))
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
 
-countryList.sort()
-
-
-export const CountriesSelect = ({ countryValue, setCountryValue, newError }) => {
-
-
-
-    return(
-            <Select label="País" color="indigo" className="w-full" value={countryValue} onChange={(e) =>setCountryValue(e)} error={newError}>
-            {countryList.map((country, index) => (
-                <Option key={index} value={country}>{country}</Option>
-            ))}
-            </Select>
-    )
-}
+export const CountriesSelect = (props) => <SelectField label="País" options={countryList} {...props} />

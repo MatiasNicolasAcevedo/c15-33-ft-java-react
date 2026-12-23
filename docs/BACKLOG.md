@@ -4,7 +4,7 @@
 
 ## En revisión
 
-Ninguna.
+- [T-027](tasks/T-027-accessibility-mobile.md) · Accesibilidad y celular · PR #N
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -28,7 +28,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 | [T-030](tasks/T-030-owner-edit-property.md) | Editar una propiedad no guarda nada | T-012, T-018, T-021, T-022 |
 | [T-013](tasks/T-013-e2e-infra.md) | Pruebas de punta a punta en celular y escritorio | T-010, T-011, T-012, T-020, T-021, T-029 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
-| [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
 
 **Punto sano para frenar:** proyecto publicado como `v0.1.0` y presentable.
@@ -69,6 +68,11 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
 - Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general.
+
+**De T-027**
+- Sumar axe con contraste a los E2E de T-013: jsdom no lo calcula.
+- Personalizar el título de la pestaña por pantalla y agregar un enlace «Saltar al contenido».
+- La cuenta llama «Segundo nombre» al apellido.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)

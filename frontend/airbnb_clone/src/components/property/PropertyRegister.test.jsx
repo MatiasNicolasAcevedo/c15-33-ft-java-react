@@ -123,6 +123,6 @@ describe('alta de propiedad', () => {
     await userEvent.setup().keyboard('{Escape}')
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getByRole('button', { name: 'Enviar Formulario' })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar Formulario' })).toHaveFocus())
   })
 })

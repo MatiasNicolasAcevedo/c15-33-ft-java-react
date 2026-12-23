@@ -1,6 +1,5 @@
-import { Button } from "@material-tailwind/react";
 import { Heading } from "../../cards";
-import { Link } from "react-router-dom";
+import { ButtonLink } from "../ButtonLink";
 
 export const EmptyState = ({
     title = "Reservas",
@@ -25,11 +24,9 @@ export const EmptyState = ({
       />
       <div className="w-48 mt-4">
         {showReset && (
-            <Link to='/'>
-                <div className="flex justify-center mt-4">
-                    <Button variant="outlined" type="submit">Empieza a buscar</Button>
-                </div>
-            </Link>
+            <div className="flex justify-center mt-4">
+                <ButtonLink to="/">Empieza a buscar</ButtonLink>
+            </div>
         )}
       </div>
     </div>

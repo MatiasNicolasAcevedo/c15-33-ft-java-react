@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Root from "../components/root/Root";
-import { Error404 } from "../components/error404/Error404";
+import { ErrorPage } from "../components/errorPage/ErrorPage";
 import { CardContainer } from "../components/shared";
 import { PropertyRegister } from "../components/property/PropertyRegister";
 import { DetailContainerCard } from "../components/cards";
@@ -17,7 +17,7 @@ const router = createBrowserRouter([
     {
         path: "/",
         element: <Root/>,
-        errorElement: <Error404/>,
+        errorElement: <ErrorPage/>,
         children: [
             {
                 path: "/",

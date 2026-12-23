@@ -18,7 +18,7 @@ export const DetailCardHead = ({image, title, country}) => {
         {image && <img
           className="h-full w-full object-cover object-center"
           src={image}
-          alt="image"
+          alt={`Foto de ${title}`}
         />}
       </div>
     </>

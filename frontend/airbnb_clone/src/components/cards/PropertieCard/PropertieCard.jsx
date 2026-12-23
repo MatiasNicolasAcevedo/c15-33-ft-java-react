@@ -9,7 +9,7 @@ export const PropertieCard = ({ id, title, location, value, imageIds, onDelete }
         <HostCardItem title={title} location={location} value={value} imageIds={imageIds} />
       </Link>
 
-      <Button onClick={onDelete} color="pink" variant="gradient" type="button" aria-label={`Eliminar ${title}`}>
+      <Button onClick={onDelete} color="pink" type="button" aria-label={`Eliminar ${title}`}>
         Eliminar
       </Button>
     </div>
