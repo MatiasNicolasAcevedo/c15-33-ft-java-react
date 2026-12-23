@@ -99,13 +99,13 @@ docker compose --profile app up -d --build --wait
 
 **Resultado esperado:** `Container clonair-db-1 Healthy`, `Container clonair-server-1 Healthy`, `Container clonair-client-1 Healthy`.
 
-4. Crear el usuario y las cuatro propiedades de demo, y comprobar el login (se puede repetir: no duplica nada):
+4. Crear los dos usuarios (dueño y huésped) y las 12 propiedades de demo, y comprobar el login (se puede repetir: no duplica nada):
 
 ```bash
 ./scripts/seed-demo.sh
 ```
 
-**Resultado esperado:** `propiedades demo: 4 creadas, 0 ya existían` y `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`
+**Resultado esperado:** `propiedades demo: 12 creadas, 0 ya existían` y `✅ login demo OK · dueño: demo-owner@clonair.local · huésped: demo-guest@clonair.local · contraseña: Demo1234!`
 
 5. Abrir: front http://localhost:8081 · API http://localhost:8080 · Swagger http://localhost:8080/swagger-ui
 6. Apagar y borrar los datos:
@@ -146,13 +146,13 @@ curl -s -w '\n%{http_code}\n' http://localhost:8080/actuator/health
 
 → `200` y `{"status":"UP"}` en `/actuator/health` (público; incluye la conexión a MySQL sin exponer detalles).
 
-**5. Crear el usuario y las propiedades de demo** (desde la raíz):
+**5. Crear los usuarios y las propiedades de demo** (desde la raíz):
 
 ```bash
 ./scripts/seed-demo.sh
 ```
 
-**Resultado esperado:** `✅ login demo OK · usuario: demo-owner@clonair.local · contraseña: Demo1234!`.
+**Resultado esperado:** `✅ login demo OK · dueño: demo-owner@clonair.local · huésped: demo-guest@clonair.local · contraseña: Demo1234!`.
 
 **6. Levantar el front** (en una terminal nueva, desde `frontend/airbnb_clone/`):
 

@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ImageRepository extends JpaRepository<Image, String> {
 
-    /** Solo los ids: cargar las imágenes traería también su contenido. */
+    /** Solo los ids, en el mismo orden que Property.images: cargar las imágenes traería también su contenido. */
     @Query("""
             select i.property.id as propertyId, i.id as imageId from Image i
-            where i.property.id in :propertyIds order by i.id""")
+            where i.property.id in :propertyIds order by i.position asc nulls last, i.id""")
     List<PropertyImageId> findIdsByProperties(Collection<String> propertyIds);
 
     interface PropertyImageId {
