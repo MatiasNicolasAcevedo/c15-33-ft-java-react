@@ -6,13 +6,17 @@ import com.clonair.back.security.request.LoginRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -104,6 +108,89 @@ class PropertyLifecycleIntegrationTest {
         assertThat(attemptLogin(owner).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
+    @Test
+    void update_whenPhotoIsNew_detailShowsItAndNotThePreviousOne() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createProperty(auth, "Foto");
+        PropertyRow other = createProperty(auth, "Otra foto");
+
+        assertThat(update(edited, form(auth, "Foto nueva", file("nueva.jpg", 7))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+
+        JsonNode imageIds = detail(edited).path("imageIds");
+        assertThat(imageIds).hasSize(1);
+        assertThat(imageIds.path(0).asText()).isNotEqualTo(edited.imageId());
+        assertThat(photo(imageIds.path(0).asText())).isEqualTo(jpeg(7));
+        assertThat(count("image where id = ?", edited.imageId())).isZero();
+        assertThat(count("image where id = ? and property_id = ?", other.imageId(), other.id())).isOne();
+    }
+
+    @Test
+    void update_whenPhotosShareTheirName_keepsEachOne() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createProperty(auth, "Mismo nombre");
+
+        // Los celulares suelen mandar todas las fotos con el mismo nombre; la guardada también se llama así.
+        assertThat(update(edited, form(auth, "Dos fotos", file("test.jpg", 7), file("test.jpg", 8))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+
+        assertThat(detail(edited).path("imageIds")).extracting(id -> photo(id.asText()))
+                .containsExactlyInAnyOrder(jpeg(7), jpeg(8));
+        assertThat(count("image where property_id = ?", edited.id())).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void update_whenNoPhotoIsChosen_savesTheDataAndKeepsThePhotos(boolean sendsEmptyPart) {
+        User owner = createUser(Role.OWNER);
+        HttpHeaders auth = login(owner);
+        PropertyRow edited = createProperty(auth, "Sin tocar fotos");
+        // Un selector de archivos sin elegir nada manda una parte vacía; otros clientes no mandan el campo.
+        HttpEntity<MultiValueMap<String, Object>> request = sendsEmptyPart
+                ? form(auth, "Solo datos", emptyFile()) : form(auth, "Solo datos", new Resource[0]);
+        request.getBody().set("value", "250");
+        request.getBody().set("services", "KITCHEN,WIFI");
+
+        assertThat(update(edited, request).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        JsonNode detail = detail(edited);
+        assertThat(detail.path("title").asText()).isEqualTo("Solo datos");
+        assertThat(detail.path("value").asDouble()).isEqualTo(250);
+        assertThat(detail.path("services")).extracting(JsonNode::asText).containsExactlyInAnyOrder("KITCHEN", "WIFI");
+        assertThat(detail.path("imageIds")).extracting(JsonNode::asText).containsExactly(edited.imageId());
+        assertStored(edited, owner);
+    }
+
+    private ResponseEntity<String> update(PropertyRow row, HttpEntity<MultiValueMap<String, Object>> request) {
+        return restTemplate.exchange(PROPERTIES + "/" + row.id(), HttpMethod.PUT, request, String.class);
+    }
+
+    private JsonNode detail(PropertyRow row) {
+        return restTemplate.getForObject(PROPERTIES + "/" + row.id(), JsonNode.class);
+    }
+
+    private byte[] photo(String id) {
+        return restTemplate.getForObject("/v1/api/img/" + id, byte[].class);
+    }
+
+    private static byte[] jpeg(int lastByte) {
+        return new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) lastByte};
+    }
+
+    private static Resource file(String name, int lastByte) {
+        return resource(name, jpeg(lastByte));
+    }
+
+    private static Resource emptyFile() {
+        return resource("", new byte[0]);
+    }
+
+    private static Resource resource(String name, byte[] content) {
+        return new ByteArrayResource(content) {
+            @Override public String getFilename() { return name; }
+        };
+    }
+
     private record PropertyRow(String id, String locationId, String imageId) { }
 
     private PropertyRow createProperty(HttpHeaders auth, String title) {
@@ -134,6 +221,10 @@ class PropertyLifecycleIntegrationTest {
     }
 
     private HttpEntity<MultiValueMap<String, Object>> form(HttpHeaders auth, String title) {
+        return form(auth, title, file("test.jpg", 1));
+    }
+
+    private HttpEntity<MultiValueMap<String, Object>> form(HttpHeaders auth, String title, Resource... images) {
         MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
         form.add("title", title);
         form.add("category", "APARTMENT");
@@ -147,9 +238,9 @@ class PropertyLifecycleIntegrationTest {
         form.add("bed", "1");
         form.add("bedroom", "1");
         form.add("services", "WIFI");
-        form.add("images", new ByteArrayResource(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3}) {
-            @Override public String getFilename() { return "test.jpg"; }
-        });
+        for (Resource image : images) {
+            form.add("images", image);
+        }
         HttpHeaders headers = new HttpHeaders();
         headers.putAll(auth);
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);

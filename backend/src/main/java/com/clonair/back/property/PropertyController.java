@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,7 +44,7 @@ public class PropertyController {
     @ResponseStatus(HttpStatus.CREATED)
     public void register(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token,
-            @Valid @ModelAttribute PropertyRequest request
+            @Validated(PropertyRequest.OnCreate.class) @ModelAttribute PropertyRequest request
     ) throws Exception {
         propertyService.save(token, request);
     }
