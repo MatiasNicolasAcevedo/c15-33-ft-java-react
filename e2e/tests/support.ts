@@ -3,11 +3,18 @@ import { expect, type Page } from '@playwright/test'
 /** API que usa el front de compose y de dev.sh. */
 export const API_URL = 'http://localhost:8080/v1/api'
 
-/** Usuario que crea ./scripts/seed-demo.sh. Solo para local. */
+/** Usuarios que crea ./scripts/seed-demo.sh. Solo para local. */
 export const demoOwner = {
   username: 'demo-owner@clonair.local',
   password: 'Demo1234!',
   firstname: 'Demo',
+}
+
+/** Rol USER. */
+export const demoGuest = {
+  username: 'demo-guest@clonair.local',
+  password: demoOwner.password,
+  firstname: 'Huésped',
 }
 
 /** PNG de 1×1: la API comprueba la firma del archivo. */
@@ -31,19 +38,21 @@ export const propertyCard = (page: Page, title: string) =>
   page.getByRole('link', { name: title }).filter({ hasText: title })
 
 /** Inicia sesión desde el formulario, como lo haría una persona. */
-export async function loginAsDemoOwner(page: Page) {
+export async function login(page: Page, user: typeof demoOwner) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click()
 
   const dialog = page.getByRole('dialog')
-  await dialog.locator('input[name="username"]').fill(demoOwner.username)
-  await dialog.locator('input[name="password"]').fill(demoOwner.password)
+  await dialog.locator('input[name="username"]').fill(user.username)
+  await dialog.locator('input[name="password"]').fill(user.password)
   await dialog.getByRole('button', { name: 'Iniciar sesión', exact: true }).click()
 
-  await expectSession(page)
+  await expectSession(page, user.firstname)
   await expect(dialog).toBeHidden()
 }
 
-export async function expectSession(page: Page) {
-  await expect(page.getByText(`Bienvenido: ${demoOwner.firstname}`)).toBeVisible()
+export const loginAsDemoOwner = (page: Page) => login(page, demoOwner)
+
+export async function expectSession(page: Page, firstname = demoOwner.firstname) {
+  await expect(page.getByText(`Bienvenido: ${firstname}`)).toBeVisible()
 }

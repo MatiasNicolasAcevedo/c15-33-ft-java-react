@@ -45,6 +45,6 @@ Publicar, administrar las propias propiedades y usar el panel se ve terminado y 
 - Los tests del alta se reescribieron porque cambió la pantalla: cubren los mismos casos (400, 401, 403, red, éxito, fotos, límites, axe) y suman 413, 500, campos obligatorios y pedido único.
 
 ## Resultado  _(al cerrar)_
-- `verify.sh` en verde: 378 tests del back y 234 del front. Cobertura del front: 92,70 % de líneas (antes 91,34 %).
-- Punta a punta contra `dev.sh`: las 26 pruebas pasan, en 1280 y 375 px. Axe en el navegador suma «Propiedades», el panel y su listado, sin fallas graves ni desplazamiento de costado. El ADMIN se simula en el navegador.
+- `verify.sh` en verde, con T-037 incorporada: 381 tests del back y 235 del front. Cobertura del front: 92,71 % de líneas (antes 91,35 %).
+- Punta a punta contra `dev.sh`: las 30 pruebas pasan, en 1280 y 375 px. Axe en el navegador suma «Propiedades», el panel y su listado, sin fallas graves ni desplazamiento de costado. El ADMIN se simula en el navegador.
 - Capturas a 375 y 1280 px en el hilo del PR (`etapa4/T-042/` de los archivos del proyecto).

@@ -29,7 +29,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -139,6 +142,36 @@ class PropertyLifecycleIntegrationTest {
         assertThat(count("image where property_id = ?", edited.id())).isEqualTo(2);
     }
 
+    @Test
+    void photos_areReturnedInUploadOrder_whenCreatedAndWhenReplaced() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        String title = "Orden " + UUID.randomUUID();
+        // Los ids son aleatorios: con seis fotos es muy improbable que el orden salga bien de casualidad.
+        assertThat(restTemplate.postForEntity(PROPERTIES, form(auth, title, files(1, 2, 3, 4, 5, 6)), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        PropertyRow edited = findByTitle(title);
+        assertThat(photos(edited)).containsExactly(jpeg(1), jpeg(2), jpeg(3), jpeg(4), jpeg(5), jpeg(6));
+
+        // Fotos nuevas mezcladas con dos que ya estaban (mismo nombre) y cambiaron de lugar.
+        assertThat(update(edited, form(auth, title, files(7, 6, 8, 1, 9, 10))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(photos(edited)).containsExactly(jpeg(7), jpeg(6), jpeg(8), jpeg(1), jpeg(9), jpeg(10));
+    }
+
+    @Test
+    void photos_withoutPosition_areKeptAtTheEnd() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        String title = "Sin posición " + UUID.randomUUID();
+        restTemplate.postForEntity(PROPERTIES, form(auth, title, files(1, 2, 3, 4)), String.class);
+        PropertyRow row = findByTitle(title);
+
+        // Así quedan las fotos guardadas antes de que existiera la columna.
+        jdbcTemplate.update("update image set position = null where property_id = ? and name in ('1.jpg', '2.jpg')",
+                row.id());
+
+        assertThat(photos(row)).hasSize(4).startsWith(jpeg(3), jpeg(4)).contains(jpeg(1), jpeg(2));
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void update_whenNoPhotoIsChosen_savesTheDataAndKeepsThePhotos(boolean sendsEmptyPart) {
@@ -173,12 +206,22 @@ class PropertyLifecycleIntegrationTest {
         return restTemplate.getForObject("/v1/api/img/" + id, byte[].class);
     }
 
+    private List<byte[]> photos(PropertyRow row) {
+        return StreamSupport.stream(detail(row).path("imageIds").spliterator(), false)
+                .map(id -> photo(id.asText())).toList();
+    }
+
     private static byte[] jpeg(int lastByte) {
         return new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) lastByte};
     }
 
     private static Resource file(String name, int lastByte) {
         return resource(name, jpeg(lastByte));
+    }
+
+    /** Un archivo por número, con ese número como nombre y contenido. */
+    private static Resource[] files(int... numbers) {
+        return IntStream.of(numbers).mapToObj(n -> file(n + ".jpg", n)).toArray(Resource[]::new);
     }
 
     private static Resource emptyFile() {
@@ -198,10 +241,14 @@ class PropertyLifecycleIntegrationTest {
         ResponseEntity<String> response = restTemplate.postForEntity(
                 PROPERTIES, form(auth, uniqueTitle), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return findByTitle(uniqueTitle);
+    }
+
+    private PropertyRow findByTitle(String title) {
         return jdbcTemplate.queryForObject("""
                 select p.id, p.location_id, i.id from property p
-                join image i on i.property_id = p.id where p.title = ?""",
-                (row, n) -> new PropertyRow(row.getString(1), row.getString(2), row.getString(3)), uniqueTitle);
+                join image i on i.property_id = p.id where p.title = ? limit 1""",
+                (row, n) -> new PropertyRow(row.getString(1), row.getString(2), row.getString(3)), title);
     }
 
     private void assertStored(PropertyRow row, User owner) {

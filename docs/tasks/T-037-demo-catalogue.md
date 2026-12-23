@@ -1,7 +1,7 @@
 # T-037 · Armar un catálogo de demo con más propiedades
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #44 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `feat/T-037-demo-catalogue` (desde `main` actualizado) · Depende de: — · Spec/ADR: —
+- Rama: `claude/project-thread-o2ay2s`, asignada por el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
@@ -31,14 +31,20 @@ La app de demo se ve llena, cada ambiente tiene al menos un resultado y la prime
 - Punta a punta: las 12 propiedades una sola vez y cada ambiente con resultados.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] Correr `seed-demo.sh` dos veces: la segunda informa 0 creadas
-- [ ] Con una base creada antes del cambio, la app levanta y muestra las fotos que ya había
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, corrido por partes (`--server` y `--client`): con `main` incorporada (PR 41, 42 y 43), 381 tests del back (93,59 → 93,61 % de líneas) y 213 del front (91,34 → 91,35 %)
+- [x] Correr `seed-demo.sh` dos veces: la segunda informa 0 creadas. Evidencia: con la base vacía, `12 creadas, 0 ya existían`; al repetir, `0 creadas, 12 ya existían`
+- [x] Con una base creada antes del cambio, la app levanta y muestra las fotos que ya había. Evidencia: base creada con `main` (3593955), cuatro propiedades de demo y una con tres fotos; al levantar este cambio, los mismos `imageIds` en el mismo orden, y el seed sumó las 8 que faltaban
 - [ ] El job `e2e` pasa en GitHub
-- [ ] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: Chromium contra `dev.sh`; capturas en los archivos del proyecto (`etapa2/T-037/`) y 28 pruebas de punta a punta en verde en los dos anchos
 
 ## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+- **Test primero:** sin el arreglo, `photos_areReturnedInUploadOrder_whenCreatedAndWhenReplaced` falla porque `imageIds` vuelve en otro orden. Usa seis fotos y no tres: con ids aleatorios, tres salen bien de casualidad una de cada seis veces.
+- **Orden:** `Image.position`, desde 0, y `@OrderBy("position ASC NULLS LAST, id ASC")` en `Property.images`. MySQL pone los nulos primero, por eso el `NULLS LAST`. Al editar con fotos nuevas se numeran de nuevo, también las que conservan su id.
+- **Reservas (T-038):** `ImageRepository.findIdsByProperties`, que elige la portada de «Mis viajes», usa el mismo orden; `getMine_showsTheFirstUploadedPhotoAsCover` falla con el orden anterior por id.
+- **Fotos viejas:** quedan sin posición y se ordenan por id. Una base sembrada antes conserva una sola foto en «Casa frente al mar»: el script no edita lo que ya existe.
+- **Países:** el buscador compara con los nombres en inglés de `countries-list`. Los del catálogo se escriben igual en los dos idiomas; «Brasil» no se encontraría.
+- **Ilustraciones:** 18 nuevas, dibujadas como SVG para este proyecto; ninguna es foto ni representa un lugar real.
+- **Tests cambiados:** los de `PropertiesContainer` y `HostCardItem` buscaban solo el país; ahora piden «Ciudad, País».
 
 ## Resultado  _(al cerrar)_
-- Pendiente.
+- 12 propiedades (nueve ambientes, cuatro tipos; cinco con tres fotos), `demo-guest@clonair.local` y fotos en orden de subida. Pendiente: revisión y job `e2e` en GitHub.

@@ -58,7 +58,7 @@ cat <<MSG
    Front:   http://localhost:5173
    Back:    http://localhost:8080   · Swagger: http://localhost:8080/swagger-ui
    DB:      localhost:${DB_PORT} (clonair / clonair_local_only)
-   Usuario demo: demo-owner@clonair.local / Demo1234!
+   Usuarios demo: demo-owner@clonair.local y demo-guest@clonair.local / Demo1234!
    Ctrl+C para cortar back y front.
 MSG
 wait

@@ -4,17 +4,28 @@ import { HostCardItem } from './HostCardItem'
 import { API_URL } from '../../../services/config'
 
 describe('HostCardItem', () => {
-  it('muestra el título, país y precio por noche del alojamiento', () => {
+  it('muestra el título, ciudad, país y precio por noche del alojamiento', () => {
     render(<HostCardItem
       title="Casa de prueba"
-      location={{ country: 'Argentina' }}
+      location={{ city: 'Mendoza', country: 'Argentina' }}
       value={120}
       imageIds={['casa']}
     />)
 
     expect(screen.getByText('Casa de prueba')).toBeVisible()
-    expect(screen.getByText('Argentina')).toBeVisible()
+    expect(screen.getByText('Mendoza, Argentina')).toBeVisible()
     expect(screen.getByText('$120 por noche')).toBeVisible()
+  })
+
+  it('muestra solo el país si falta la ciudad', () => {
+    render(<HostCardItem
+      title="Casa de prueba"
+      location={{ city: null, country: 'Argentina' }}
+      value={120}
+      imageIds={[]}
+    />)
+
+    expect(screen.getByText('Argentina')).toBeVisible()
   })
 
   it('usa la primera imagen y actualiza los datos al cambiar las props', () => {

@@ -26,6 +26,9 @@ public class Image {
 
     private String url;
 
+    /** Lugar en el que se subió, desde 0. Es nulo en las fotos guardadas antes de que existiera. */
+    private Integer position;
+
     @ManyToOne
     @JoinColumn(name = "property_id") // Nombre de la columna en la tabla Image que referencia a Property
     private Property property;
