@@ -53,6 +53,15 @@ describe('DetailContainerCard', () => {
     expect(await screen.findByText('Anfitrión: Ana')).toBeVisible()
   })
 
+  it('muestra el precio por noche sin ofrecer una reserva que no existe', async () => {
+    openDetail()
+
+    expect(await screen.findByText('$ 120')).toBeVisible()
+    expect(screen.getByText('la noche')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /reservar/i })).not.toBeInTheDocument()
+    expect(screen.queryByText('Total')).not.toBeInTheDocument()
+  })
+
   it('muestra la primera imagen del alojamiento', async () => {
     renderDetail()
 
