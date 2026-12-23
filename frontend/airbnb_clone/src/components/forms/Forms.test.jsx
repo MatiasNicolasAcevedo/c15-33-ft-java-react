@@ -168,6 +168,32 @@ describe('accesibilidad de los formularios', () => {
     expect(await seriousViolations(dialog)).toEqual([])
   })
 
+  it.each([
+    ['Iniciar Sesión', 'Registrate', 'Registrarse'],
+    ['Registrarse', 'Iniciar Sesión', 'Iniciar Sesión'],
+  ])('«%s» deja el foco en Mail y al cerrar con Escape vuelve al botón, también después de cambiar de formulario', async (name, switchTo, otherName) => {
+    const user = renderNavBar()
+    const opener = screen.getByRole('button', { name })
+    const closeAndExpectFocusOnOpener = async () => {
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await waitFor(() => expect(opener).toHaveFocus())
+    }
+
+    await user.click(opener)
+    await screen.findByRole('dialog', { name })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await closeAndExpectFocusOnOpener()
+
+    await user.keyboard('{Enter}')
+    await screen.findByRole('dialog', { name })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await user.click(screen.getByRole('button', { name: switchTo }))
+    await screen.findByRole('dialog', { name: otherName })
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
+    await closeAndExpectFocusOnOpener()
+  })
+
   it('completa el registro de un propietario solo con el teclado, desde el inicio de sesión', async () => {
     const token = tokenFor(ana.username)
     let sent
