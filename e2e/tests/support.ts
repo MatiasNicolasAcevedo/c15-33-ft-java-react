@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
 /** API que usa el front de compose y de dev.sh. */
@@ -46,4 +47,19 @@ export async function loginAsDemoOwner(page: Page) {
 
 export async function expectSession(page: Page) {
   await expect(page.getByText(`Bienvenido: ${demoOwner.firstname}`)).toBeVisible()
+}
+
+/** Sin fallas críticas ni serias de axe (WCAG 2 A y AA, con contraste) y sin desplazamiento horizontal. */
+export async function expectAccessible(page: Page) {
+  // Durante las animaciones de entrada el contraste todavía no es el final.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))))
+  await expect(async () => {
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const serious = violations
+      .filter(({ impact }) => impact === 'critical' || impact === 'serious')
+      .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)
+    expect(serious).toEqual([])
+  }).toPass({ timeout: 10_000 })
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 }

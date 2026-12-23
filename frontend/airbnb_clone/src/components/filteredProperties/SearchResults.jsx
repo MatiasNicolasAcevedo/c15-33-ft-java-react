@@ -11,7 +11,7 @@ const Results = ({ title, criteria, matches }) => {
   const properties = data?.filter(matches);
 
   const renderContent = () => {
-    if (loading) return <LoadingState />;
+    if (loading) return <LoadingState compact />;
 
     if (error) {
       return (
@@ -19,6 +19,7 @@ const Results = ({ title, criteria, matches }) => {
           title={"No pudimos cargar los alojamientos"}
           message={getErrorMessage(error)}
           onRetry={retry}
+          compact
         />
       );
     }
