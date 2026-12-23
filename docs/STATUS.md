@@ -14,7 +14,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 158 tests del back (91,79 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 41 del front (56,24 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 158 tests del back (91,79 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 56 del front (66,77 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | 🟡 | se puede publicar y ver; falta borrar (T-029) y editar (T-030) desde la app |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; la API acepta datos inválidos (T-022) y falta limitar los intentos de login (Backlog, antes de una demo pública) |
