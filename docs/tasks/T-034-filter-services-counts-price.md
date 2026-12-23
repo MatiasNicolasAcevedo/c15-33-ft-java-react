@@ -35,4 +35,4 @@ Los resultados respetan lo último que se eligió en el diálogo, sin ocultar pr
 - «1» a «5» siguen pidiendo la cantidad exacta.
 
 ## Resultado
-- PR: pendiente · Qué cambió: el filtro aplica los últimos servicios elegidos, «6+» funciona y sin precio máximo no se oculta ninguna propiedad · Pendientes → ninguno
+- PR: [PR #36](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/36) · Qué cambió: el filtro aplica los últimos servicios elegidos, «6+» funciona y sin precio máximo no se oculta ninguna propiedad · Pendientes → ninguno

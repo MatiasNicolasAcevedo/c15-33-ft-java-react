@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-034](tasks/T-034-filter-services-counts-price.md) · Servicios, «6+» y precio máximo del filtro · PR pendiente
+- [T-034](tasks/T-034-filter-services-counts-price.md) · Servicios, «6+» y precio máximo del filtro · [PR #36](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/36)
 - [T-033](tasks/T-033-filters-without-type.md) · Filtros sin resultados al no elegir un tipo · [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35)
 - [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
 
