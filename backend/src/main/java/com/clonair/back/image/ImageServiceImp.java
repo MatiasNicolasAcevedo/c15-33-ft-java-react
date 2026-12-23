@@ -79,6 +79,7 @@ public class ImageServiceImp implements ImageService{
                 if(!imageElem.isEmpty()){
                     Image img = new Image();
                     applyFile(img, imageElem);
+                    img.setPosition(images.size());
 
                     Image savedImage = imageRepository.save(img);
 
@@ -225,14 +226,16 @@ public class ImageServiceImp implements ImageService{
                     .findFirst()
                     .orElse(null);
 
+            Image updatedImage;
             if (sameName != null) {
                 replacedImages.removeIf(image -> image == sameName);
-                updatedImages.add(updateOne(newImageFile, sameName.getId()));
+                updatedImage = updateOne(newImageFile, sameName.getId());
             } else {
-                Image savedImage = saveOne(newImageFile);
-                savedImage.setProperty(existingProperty);
-                updatedImages.add(savedImage);
+                updatedImage = saveOne(newImageFile);
+                updatedImage.setProperty(existingProperty);
             }
+            updatedImage.setPosition(updatedImages.size());
+            updatedImages.add(updatedImage);
         }
 
         imageRepository.deleteAll(replacedImages);

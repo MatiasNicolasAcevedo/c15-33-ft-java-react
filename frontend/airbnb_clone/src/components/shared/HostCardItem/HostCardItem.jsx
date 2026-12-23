@@ -1,6 +1,9 @@
 import { API_URL } from "../../../services/config";
 
 export const HostCardItem = ({title, location, value, imageIds}) => {
+  // Las propiedades viejas pueden no tener ciudad.
+  const place = [location.city, location.country].filter(Boolean).join(', ');
+
   return (
     <div
       className="col-span-1 cursor-pointer group"
@@ -44,7 +47,7 @@ export const HostCardItem = ({title, location, value, imageIds}) => {
         </div> */}
 
         <div className="font-light text-gray-700 xl:text-sm md:text-base sm:text-lg truncate">
-          {location.country}
+          {place}
         </div>
 
         {/* <div className="font-light text-gray-700 xl:text-sm md:text-base sm:text-lg truncate">
