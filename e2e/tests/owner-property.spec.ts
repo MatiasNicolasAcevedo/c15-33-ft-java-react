@@ -46,7 +46,7 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
 
   await test.step('el detalle muestra la ciudad escrita', async () => {
     await card.click()
-    await expect(page.getByText('Villa La Angostura, Argentina')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Alojamiento' }).getByText('Villa La Angostura, Argentina')).toBeVisible()
     await page.goBack()
   })
 

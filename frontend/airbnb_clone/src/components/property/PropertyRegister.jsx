@@ -4,7 +4,7 @@ import { useTitle } from "../../hooks/useTitle";
 import { submitProperty } from "../../services/apiRequests";
 
 const submitErrors = {
-  400: "Hay algún dato inválido. Revisá los textos, el precio (hasta 1.000.000) y las fotos (de 1 a 10, en JPEG, PNG o WebP, de hasta 10 MB cada una).",
+  400: "Hay algún dato inválido. Revisá los textos (no pueden quedar en blanco), el precio (hasta 1.000.000) y las fotos (de 1 a 10, en JPEG, PNG o WebP, de hasta 10 MB cada una).",
   401: "Tu sesión venció. Iniciá sesión de nuevo y volvé a publicar: lo que escribiste sigue en el formulario.",
   403: "Para publicar una propiedad necesitás una cuenta de propietario.",
   413: "Las fotos pesan demasiado. Probá con menos fotos o con archivos más livianos.",
