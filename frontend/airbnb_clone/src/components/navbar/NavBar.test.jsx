@@ -53,6 +53,7 @@ describe('barra de navegación', () => {
 
     screen.getByRole('button', { name: /País de Destino/ }).focus()
     await user.keyboard('{Enter}')
+    await screen.findByRole('option', { name: 'Argentina' })
     await user.selectOptions(screen.getByRole('combobox', { name: 'País de destino' }), 'Argentina')
     await user.tab()
     await user.keyboard('{Enter}')

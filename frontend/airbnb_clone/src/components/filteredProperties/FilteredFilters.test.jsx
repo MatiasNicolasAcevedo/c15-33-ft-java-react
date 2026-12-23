@@ -90,7 +90,7 @@ describe('Filtros del catálogo', () => {
   it('muestra el estado vacío cuando ninguna propiedad cumple', async () => {
     await applyFilters({ types: ['Hotel'], services: ['Cocina'] })
 
-    expect(await screen.findByText(/No hay ningún alojamiento publicado/)).toBeInTheDocument()
+    expect(await screen.findByText('Ningún alojamiento coincide con tu búsqueda')).toBeInTheDocument()
     await expectOnly([])
   })
 

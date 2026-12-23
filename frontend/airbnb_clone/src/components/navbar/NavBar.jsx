@@ -39,6 +39,13 @@ export const NavBar = ({ hideSearch }) => {
     };
 
     const navRef = useRef(null);
+    const searchButton = useRef(null);
+
+    // Al buscar se cierra para dejar ver los resultados; el foco vuelve al botón que la abrió.
+    const closeSearch = () => {
+        setIsSearchOpen(false);
+        searchButton.current?.focus();
+    };
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -60,13 +67,13 @@ export const NavBar = ({ hideSearch }) => {
                 <section className="py-3 px-4 sm:px-8 flex flex-wrap sm:flex-nowrap gap-y-2 justify-between items-center">        
                 <Logo/>
                     {!hideSearch && <div className="flex flex-col justify-center items-center sm:-ml-8 sm:mr-4" ref={navRef}>
-                        <Button variant="outlined" onClick={openSearch} aria-expanded={isSearchOpen} className="box-border flex items-center gap-2 rounded-3xl border border-gray-300 shadow-md hover:shadow-lg px-3 py-1">                              
+                        <Button ref={searchButton} variant="outlined" onClick={openSearch} aria-expanded={isSearchOpen} className="box-border flex items-center gap-2 rounded-3xl border border-gray-300 shadow-md hover:shadow-lg px-3 py-1">                              
                             <div className="flex items-center">
                                 <span className="sr-only md:not-sr-only md:mr-1">País de Destino | Huéspedes</span>                               
                                 <FontAwesomeIcon icon={faMagnifyingGlass} className="p-3 rounded-full m-0.5 bg-red-500 text-white text-sm" />                                
                             </div>                                                  
                         </Button>                    
-                        {isSearchOpen && <Search />}
+                        {isSearchOpen && <Search onSearch={closeSearch} />}
                     </div>}
                     <div className={`flex flex-row gap-px md:gap-4 ${user ? "" : "w-full justify-center sm:w-auto"}`}> 
                         {!user ? 

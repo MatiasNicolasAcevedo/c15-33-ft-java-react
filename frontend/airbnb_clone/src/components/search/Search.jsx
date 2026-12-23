@@ -6,14 +6,17 @@ import {
     faMapLocationDot,
     faMagnifyingGlass
   } from "@fortawesome/free-solid-svg-icons";
-import { countries } from 'countries-list';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { countryLabel } from '../countries/countryNames';
+import { useLoad } from '../../hooks/useLoad';
+import { getAllProperties } from '../../services/apiRequests';
 
-export const Search = () => {    
-    const queryParams = new URLSearchParams(location.search);   
+export const Search = ({ onSearch }) => {
+    // Al reabrirlo en los resultados, conserva la búsqueda que está en la URL.
+    const queryParams = new URLSearchParams(useLocation().search);
     const navigate = useNavigate(); 
 
-    const [destination, setDestination] = useState("");  
+    const [destination, setDestination] = useState(countryLabel(queryParams.get('destination') ?? ''));
     const [openOptions, setOpenOptions] = useState(false);
     const [options, setOptions] = useState({
         adult: parseInt(queryParams.get('adults'), 10) || 1,
@@ -51,7 +54,7 @@ export const Search = () => {
     }, []);
   
     const handleSearch = () => {
-        if (destination.trim() === '' ) {
+        if (destination === '') {
             setEmptyInput(true);
             return;
         }         
@@ -62,18 +65,30 @@ export const Search = () => {
         searchParams.set('children', options.children);
         searchParams.set('rooms', options.room);
             
-        navigate(`/filtered-search?${searchParams.toString()}`);         
+        navigate(`/filtered-search?${searchParams.toString()}`);
+        onSearch();
     };
     
-    const countryNames = (Object.values(countries).map((country) => country.name)).sort();
+    const { loading, error, data: properties = [], reload } = useLoad(getAllProperties);
+    // Solo países con propiedades, más el de la búsqueda actual aunque ya no tenga.
+    const countryNames = [...new Set([destination, ...properties.map(({ location }) => countryLabel(location.country))])]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, 'es'));
+
+    // «Reintentar» desaparece al volver a cargar: el foco pasa a la lista.
+    const countrySelect = useRef(null);
+    const retry = () => {
+        countrySelect.current.focus();
+        reload();
+    };
 
     return (
         <div className="flex flex-col justify-center absolute z-10 bg-white box-border top-16 inset-x-2 sm:inset-x-auto sm:top-auto sm:mt-32 sm:ml-20 shadow-md hover:shadow-lg border-2 border-gray-300 rounded-xl"> 
                 <div className="h-30 flex border items-center justify-around p-3 rounded-xl gap-4 text-sm">
                     <div className="flex items-center gap-2.5">   
                         <FontAwesomeIcon icon={faMapLocationDot} />
-                       <select aria-label="País de destino" value={destination} onChange={(e) => setDestination(e.target.value)} className="border-0 outline-0 w-20 md:w-28 cursor-pointer bg-white text-gray-700">
-                            <option className="text-gray-600">País</option>
+                       <select ref={countrySelect} aria-label="País de destino" value={destination} onChange={(e) => setDestination(e.target.value)} className="border-0 outline-0 w-20 md:w-28 cursor-pointer bg-white text-gray-700">
+                            <option value="" className="text-gray-600">{loading ? "Cargando…" : "País"}</option>
                             {countryNames.map((countryName) => (
                                 <option key={countryName} value={countryName} className="text-gray-600">
                                     {countryName}
@@ -175,6 +190,11 @@ export const Search = () => {
                     </Button>
                     </div>
                 </div>
+                {error &&
+                <div role="alert" className="flex items-center justify-center gap-2 p-1 text-sm text-red-700">
+                    No pudimos cargar los países.
+                    <button type="button" onClick={retry} className="font-bold underline">Reintentar</button>
+                </div>}
                 {emptyInput ?
                 <div className="h-fit p-1 text-center">
                     <Typography role="alert" variant="small" color="red">

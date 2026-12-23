@@ -10,6 +10,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - Enlace «Saltar al contenido» para quien navega con teclado.
 - Catálogo de demo con 12 propiedades en los nueve ambientes, 18 ilustraciones propias nuevas y un huésped de prueba.
 - El detalle muestra ciudad y país, los servicios con su ícono y una galería con todas las fotos, que se recorre con botones, teclado o deslizando.
+- Los resultados dicen qué se buscó, cuántos alojamientos hay y qué filtros se aplicaron, con «Quitar filtros».
 - Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas.
 - Reservar desde el detalle: fechas, huéspedes, noches y total, con las fechas ocupadas a la vista. No hay pagos y la app lo dice antes de confirmar.
 - «Mis viajes»: próximos, pasados y cancelados, con cancelación. El huésped de demo ya tiene un viaje.
@@ -17,6 +18,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 
 ### Cambiado
 - Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.
+- El buscador ofrece, en español, solo los países con alojamientos, y conserva la búsqueda al reabrirlo.
+- La barra de ambientes ocupa todo el ancho, marca el elegido y en celular muestra que hay más.
 - El detalle solo avisa la disponibilidad cuando la propiedad está inactiva.
 - Un dato con formato inválido en un JSON indica qué campo es.
 - Las tarjetas del catálogo muestran la ciudad además del país.
@@ -29,6 +32,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
+- Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.
+- Un ambiente desconocido en la URL ya no queda cargando para siempre.
 - Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
 
 ## [0.1.0] - 2026-12-23

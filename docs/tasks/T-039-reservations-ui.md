@@ -32,11 +32,11 @@ Un huésped reserva desde el detalle, ve su viaje en «Mis viajes» y lo puede c
 - Punta a punta a 1280 y 375 px: entrar como huésped, reservar, ver el viaje y cancelarlo. axe en `/trips`.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa → 409 tests del back y 278 del front; líneas del front de 91,59 % a 92,45 %, también con Node 24
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa → 409 tests del back y 309 del front; líneas del front de 92,22 % en `main` a 93,01 %, con Node 24
 - [x] El aviso de que no se cobra se ve antes de confirmar → arriba del botón; `ReservationCard.test.jsx` y `reservation.spec.ts`
 - [x] Reservar fechas ya ocupadas muestra el motivo y no pierde lo elegido → `ReservationCard.test.jsx`, antes de enviar y con el 409 de la API
-- [ ] El job `e2e` pasa en GitHub
-- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR → 36 de 36 pruebas de punta a punta contra `dev.sh`
+- [x] El job `e2e` pasa en GitHub → en verde sobre `cb5af6b`; se vuelve a comprobar en el commit que se mergea
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR → 40 de 40 pruebas de punta a punta contra `dev.sh`
 
 ## Notas de implementación
 - `DetailCardPrice` se reemplazó por `ReservationCard`, que incluye el precio.
