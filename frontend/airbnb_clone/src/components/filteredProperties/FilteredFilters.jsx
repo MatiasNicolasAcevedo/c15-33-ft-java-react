@@ -5,6 +5,21 @@ import { Container, EmptyState, HostCardItem } from "..";
 import { getAllProperties } from "../../services/apiRequests";
 
 
+// "6+" es seis o más; el resto de las opciones pide la cantidad exacta.
+const matchesCount = (count, selected) => {
+    if (selected === 'cualquiera') return true;
+    return selected.endsWith('+') ? count >= parseInt(selected) : count === Number(selected);
+};
+
+// Un valor ausente o mal formado en la URL no filtra.
+const parseServices = (text) => {
+    try {
+        return JSON.parse(text) ?? {};
+    } catch {
+        return {};
+    }
+};
+
 const FilteredFilters = () => {
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -20,11 +35,7 @@ const FilteredFilters = () => {
     const selectedRooms = queryParams.get('selectedRooms') || 'cualquiera';
     const selectedBeds = queryParams.get('selectedBeds') || 'cualquiera';
     const selectedBaths = queryParams.get('selectedBaths') || 'cualquiera';
-    const checkboxString = queryParams.get('services');
-    const initialCheckboxes = checkboxString ? JSON.parse(checkboxString) : {};
-
-    const [checkboxes] = useState(initialCheckboxes);
-   
+    const checkboxes = parseServices(queryParams.get('services'));
 
     useEffect(() => {         
              
@@ -34,9 +45,9 @@ const FilteredFilters = () => {
                 const filteredProperties = properties.filter(property => {                
                     const priceRange = property.value >= Number(minValue) && property.value <= Number(maxValue);                    
                     const propertyTypeSelected = selectedTypes.length === 0 || selectedTypes.includes(property.category);                    
-                    const roomsMatch = selectedRooms === 'cualquiera' || property.bedroom == selectedRooms;
-                    const bedsMatch = selectedBeds === 'cualquiera' || property.bed == selectedBeds;
-                    const bathsMatch = selectedBaths === 'cualquiera' || property.bathroom == selectedBaths;
+                    const roomsMatch = matchesCount(property.bedroom, selectedRooms);
+                    const bedsMatch = matchesCount(property.bed, selectedBeds);
+                    const bathsMatch = matchesCount(property.bathroom, selectedBaths);
                                    
                     const servicesMatch = Object.keys(checkboxes).every(key => {
                         const lowercaseKey = key.toLowerCase();

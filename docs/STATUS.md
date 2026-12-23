@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-024_
+_Actualizado: 2026-12-23 · T-034_
 
 ## Próximo paso exacto
 
@@ -13,7 +13,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 300 tests del back (92,51 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 138 del front (77,78 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 300 tests del back (92,51 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 147 del front (78,76 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |

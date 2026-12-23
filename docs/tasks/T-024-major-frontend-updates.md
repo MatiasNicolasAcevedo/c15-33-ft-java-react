@@ -1,5 +1,5 @@
 # T-024 · Actualizar React Router y Vitest a versiones sin fallas conocidas
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #34 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-rbl4zm` (asignada por la nube, en lugar de `chore/T-024-major-frontend-updates`) · Depende de: T-023, T-013
 - Revisa: 🧠 sesión nueva + 👤
