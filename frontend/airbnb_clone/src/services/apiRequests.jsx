@@ -40,7 +40,6 @@ export async function register(userData) {
 export function logout() {
     if (localStorage.getItem('token')) {
         localStorage.removeItem('token');
-        console.log('Sesión cerrada correctamente.')
     }
 }
 
@@ -197,24 +196,12 @@ export async function getUser (username) {
         }
 }
 
+/** Catálogo público, o lanza ApiError; también si la respuesta no es una lista. */
 export async function getAllProperties () {
-    try {
-        const response = await fetch(`${API_URL}/property`, {
-            method: 'GET',
-            headers: {
-            }
-        })
-
-        if(response.ok){
-            const data = await response.json()
-            return data
-        } else {
-            console.error('error de respuesta');
-        }
-        
-    } catch (error) {
-        console.error('Error de red:', error);
-    }
+    const response = await requestOrThrow('/property')
+    const properties = await response.json()
+    if (!Array.isArray(properties)) throw new ApiError(response.status)
+    return properties
 }
 
 /** Propiedad por id, o lanza ApiError (404 si no existe o está inactiva y es ajena). */
@@ -274,7 +261,6 @@ export async function getImageUrlById (id) {
         if(response.ok){
             const blob = await response.blob();
             const imageUrl = URL.createObjectURL(blob);
-            console.log('URL de la imagen:', imageUrl);
             return imageUrl;
         } else {
             console.error('error de respuesta');

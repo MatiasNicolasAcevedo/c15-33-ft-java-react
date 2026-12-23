@@ -1,82 +1,16 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { Spinner } from "@material-tailwind/react";
-import { Container, EmptyState, HostCardItem } from "..";
+import { useParams } from "react-router-dom";
 import { useTitle } from "../../hooks/useTitle";
-import { getAllProperties } from "../../services/apiRequests";
 import { SUBCATEGORY_NAMES } from "../property/propertyOptions";
+import { SearchResults } from "./SearchResults";
 
 const FilteredSubcategory = () => {
-    const [properties, setProperties] = useState([]);
-    const [loading, setLoading] = useState(true);
     const { text } = useParams();
     useTitle(`Alojamientos: ${text}`);
-    
-   
-    useEffect(() => {        
-        const propertiesFetch = async () => {
-            try {
-                const properties = await getAllProperties();
-                const subcategoryValue = Object.keys(SUBCATEGORY_NAMES).find(key => SUBCATEGORY_NAMES[key] === text);
-                if (subcategoryValue) {
-                    const filteredProps = properties.filter(property => property.subCategory === subcategoryValue);                    
-                    setProperties(filteredProps);
-                    setLoading(false);  
-                }               
-            } catch (error) {
-                console.error('Error al obtener propiedades:', error);
-                setLoading(false);
-            }
-        };
 
-        propertiesFetch();
-    }, [text]);
-   
-   
-    if (properties.length === 0) {
-      return (
-        <div className="grid items-center justify-center h-screen">
-          {
-            loading
-          ? 
-            (<Spinner className="h-12 w-12" />)
-          :
-            (
-              <EmptyState
-                title={"Alojamientos"}
-                subtitle={"No hay ningún alojamiento publicado... ¡por ahora!"}
-                showReset={true}
-              />
-            )
-        }
-        </div>
-      );
-    }
-  
-    return (
-      <Container>
-        <div className="pt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-8">
-            {loading ? 
-                  (<div className="grid items-center justify-center h-screen">
-                      <Spinner className="h-12 w-12" /></div>)
-                : 
-                  (properties.map((propertie) => (
-                        <Link   key={propertie.id}
-                                to={`/property-detail/${propertie.id}`}>
-                            <HostCardItem
-                            title={propertie.title}
-                            description={propertie.description}
-                            location={propertie.location}                        
-                            value={propertie.value}
-                            imageIds={propertie.imageIds}/>
-                        </Link>
-                    )
-                    )
-                  )
-            }
-          </div>
-      </Container>
-    )
+    // Un ambiente desconocido no coincide con ninguna propiedad.
+    const matches = (property) => SUBCATEGORY_NAMES[property.subCategory] === text;
+
+    return <SearchResults title={text} criteria={[]} matches={matches} />;
 };
 
 export default FilteredSubcategory;
