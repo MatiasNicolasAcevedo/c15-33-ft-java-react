@@ -4,8 +4,7 @@
 
 ## En revisión
 
-- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
-- [T-017](tasks/T-017-property-delete-cascade.md) · Borrar una propiedad elimina la cuenta del dueño · [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18), apilado sobre #17: **se mergea después de #17**.
+- [T-017](tasks/T-017-property-delete-cascade.md) · Borrar una propiedad elimina la cuenta del dueño · [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -47,7 +46,7 @@
 
 ## Bloqueadas
 
-Ninguna.
+- [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
