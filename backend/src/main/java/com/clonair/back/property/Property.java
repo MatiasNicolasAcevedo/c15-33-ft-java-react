@@ -35,8 +35,8 @@ public class Property {
 
     private boolean active;
 
+    // Sin cascada: borrar o guardar una propiedad nunca debe tocar la cuenta del dueño.
     @ManyToOne
-    @Cascade(value = CascadeType.ALL)
     private User user;
 
     @OneToOne
