@@ -4,20 +4,12 @@
 
 ## En revisión
 
-- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
-- [T-017](tasks/T-017-property-delete-cascade.md) · Borrar una propiedad elimina la cuenta del dueño · [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18), apilado sobre #17: **se mergea después de #17**.
-- [T-018](tasks/T-018-image-ownership.md) · Cualquier usuario pisa o borra imágenes ajenas · [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19), apilado sobre #18: **se mergea después de #18**.
-- [T-019](tasks/T-019-public-data-exposure.md) · Mails y perfiles expuestos; propiedades inactivas visibles · [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20), apilado sobre #19: **se mergea después de #19**.
-- [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21), apilado sobre #20: **se mergea después de #20**.
-- [T-011](tasks/T-011-home-error-state.md) · La home cae si la API falla · [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22), apilado sobre #21: **se mergea después de #21**.
-- [T-020](tasks/T-020-form-feedback-session.md) · Éxitos falsos, login sin mensaje y sesión que se pierde · [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23), apilado sobre #22: **se mergea después de #22**.
-- [T-022](tasks/T-022-request-validation.md) · La API acepta datos vacíos o negativos · [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27), apilado sobre #23: **se mergea después de #23, #24, #25 y el de T-021**.
+- [T-022](tasks/T-022-request-validation.md) · La API acepta datos vacíos o negativos · [PR #27](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/27).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-021](tasks/T-021-detail-and-my-properties.md) | Detalle por enlace y «Propiedades» vacío | T-012 |
 | [T-029](tasks/T-029-owner-delete-property.md) | El dueño no puede borrar desde la app | T-017, T-021 |
 
 **Punto sano para frenar:** se puede registrar, publicar, ver y borrar propiedades en local sin perder datos ni tocar lo ajeno.
@@ -27,8 +19,6 @@
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-014](tasks/T-014-branch-protection.md) | 👤 Proteger la rama principal y exigir los checks | T-010, T-031 |
-| [T-023](tasks/T-023-npm-safe-updates.md) | Dependencias del front sin cambios mayores | T-010, T-031 |
-| [T-025](tasks/T-025-spring-boot-patch.md) | Parche de Spring Boot y Tomcat | T-010, T-031 |
 
 **Punto sano para frenar:** ningún cambio entra sin tests en verde y las dependencias quedan en su último parche.
 
@@ -47,7 +37,7 @@
 
 ## Bloqueadas
 
-Ninguna.
+- [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
@@ -71,6 +61,12 @@ Ninguna.
 **De la revisión de T-012** (fallas anteriores a ese PR)
 - Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
 - Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
+
+**De T-023**
+- Vite 5 tiene un aviso crítico: ejecución de código si el servidor de desarrollo se expone a la red. Se corrige desde 6.4.6 (cambio mayor). `npm run dev` y `dev.sh` escuchan solo en `localhost`: no usar `--host` hasta actualizar. Resolverlo junto con T-024: Vitest 5 ya pide Vite 6.4 o posterior.
+
+**De la revisión de T-021**
+- «Propiedades» no distingue las inactivas de las activas hasta abrir el detalle.
 
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
@@ -102,4 +98,4 @@ Ninguna.
 
 ## Hecho
 
-T-000 a T-010, T-015 y T-016, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-023 y T-025, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

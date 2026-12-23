@@ -1,53 +1,159 @@
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { delay, http, HttpResponse } from 'msw'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DetailContainerCard } from './DetailContainerCard'
 import { API_URL } from '../../../services/config'
+import { server } from '../../../test/msw/server'
+import { problem } from '../../../test/session'
+
+const property = {
+  id: 'property-test-1',
+  title: 'Casa de prueba',
+  hostName: 'Ana',
+  category: 'HOUSE',
+  subCategory: 'BEACH',
+  description: 'Alojamiento ficticio para tests',
+  value: 120,
+  active: true,
+  imageIds: ['primera', 'segunda'],
+  location: { id: 'location-test-1', country: 'Argentina', city: 'Mar del Plata' },
+  bathroom: 1,
+  bed: 2,
+  bedroom: 1,
+}
+
+const detailUrl = `${API_URL}/property/:id`
+
+/** Abre el detalle como un enlace compartido: sin estado de navegación. */
+const openDetail = (id = property.id) => render(
+  <MemoryRouter initialEntries={[`/property-detail/${id}`]}>
+    <Link to="/property-detail/otra">Otra propiedad</Link>
+    <Routes>
+      <Route path="/property-detail/:id" element={<DetailContainerCard />} />
+    </Routes>
+  </MemoryRouter>
+)
 
 const renderDetail = (overrides) => {
-  const state = {
-    title: 'Casa de prueba',
-    hostName: 'Ana',
-    category: 'HOUSE',
-    subCategory: 'BEACH',
-    description: 'Alojamiento ficticio para tests',
-    value: 120,
-    active: true,
-    imageIds: ['primera', 'segunda'],
-    location: { country: 'Argentina', city: 'Mar del Plata' },
-    bathroom: 1,
-    bed: 2,
-    bedroom: 1,
-    ...overrides,
-  }
-
-  render(
-    <MemoryRouter initialEntries={[{ pathname: '/property-detail/property-test-1', state }]}>
-      <Routes>
-        <Route path="/property-detail/:id" element={<DetailContainerCard />} />
-      </Routes>
-    </MemoryRouter>
-  )
+  server.use(http.get(detailUrl, () => HttpResponse.json({ ...property, ...overrides })))
+  openDetail()
 }
 
 describe('DetailContainerCard', () => {
-  it('muestra el nombre del anfitrión', () => {
-    renderDetail()
-
-    expect(screen.getByText('Anfitrión: Ana')).toBeVisible()
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
   })
 
-  it('muestra la primera imagen del alojamiento', () => {
+  it('muestra el nombre del anfitrión', async () => {
     renderDetail()
 
-    expect(screen.getByRole('img', { name: 'image' }))
+    expect(await screen.findByText('Anfitrión: Ana')).toBeVisible()
+  })
+
+  it('muestra la primera imagen del alojamiento', async () => {
+    renderDetail()
+
+    expect(await screen.findByRole('img', { name: 'image' }))
       .toHaveAttribute('src', `${API_URL}/img/primera`)
   })
 
-  it('no pide ninguna imagen si el alojamiento no tiene fotos', () => {
+  it('no pide ninguna imagen si el alojamiento no tiene fotos', async () => {
     renderDetail({ imageIds: [] })
 
-    expect(screen.getByText('Casa de prueba')).toBeVisible()
+    expect(await screen.findByText('Casa de prueba')).toBeVisible()
     expect(screen.queryByRole('img', { name: 'image' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Detalle abierto desde un enlace', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+  })
+
+  it('pide la propiedad del enlace y avisa mientras carga', async () => {
+    server.use(http.get(detailUrl, async ({ params }) => {
+      await delay(50)
+      return HttpResponse.json({ ...property, title: `Título de ${params.id}` })
+    }))
+
+    openDetail('abc')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
+    expect(await screen.findByText('Título de abc')).toBeVisible()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('avisa que la propiedad no existe, sin ofrecer reintentar', async () => {
+    server.use(http.get(detailUrl, () => problem(404)))
+
+    openDetail()
+
+    expect(await screen.findByText('No encontramos este alojamiento')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Empieza a buscar' })).toHaveAttribute('href', '/')
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['responde 500', () => problem(500)],
+    ['no está disponible', () => HttpResponse.error()],
+  ])('muestra un error cuando la API %s y permite reintentar', async (_name, resolver) => {
+    const user = userEvent.setup()
+    server.use(
+      http.get(detailUrl, resolver, { once: true }),
+      http.get(detailUrl, () => HttpResponse.json(property)),
+    )
+    openDetail()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el alojamiento')
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText('Casa de prueba')).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('envía el token guardado, para que el dueño vea su propiedad inactiva', async () => {
+    localStorage.setItem('token', 'token-del-dueno')
+    server.use(http.get(detailUrl, ({ request }) =>
+      request.headers.get('Authorization') === 'Bearer token-del-dueno'
+        ? HttpResponse.json({ ...property, active: false })
+        : problem(404)))
+
+    openDetail()
+
+    expect(await screen.findByText('No disponible')).toBeVisible()
+  })
+
+  it('muestra una propiedad pública aunque el token guardado haya vencido', async () => {
+    localStorage.setItem('token', 'vencido')
+    server.use(http.get(detailUrl, ({ request }) =>
+      request.headers.has('Authorization') ? problem(401) : HttpResponse.json(property)))
+
+    openDetail()
+
+    expect(await screen.findByText('Casa de prueba')).toBeVisible()
+  })
+
+  it('al pasar a otra propiedad no la pisa la respuesta tardía de la anterior', async () => {
+    const user = userEvent.setup()
+    let answerFirst
+    server.use(http.get(detailUrl, async ({ params }) => {
+      if (params.id === property.id) {
+        await new Promise((resolve) => { answerFirst = resolve })
+        return HttpResponse.json(property)
+      }
+      return HttpResponse.json({ ...property, title: 'Otra casa' })
+    }))
+    openDetail()
+
+    await vi.waitFor(() => expect(answerFirst).toBeDefined())
+    await user.click(screen.getByText('Otra propiedad'))
+    expect(await screen.findByText('Otra casa')).toBeVisible()
+    answerFirst()
+    await delay(50)
+
+    expect(screen.getByText('Otra casa')).toBeVisible()
+    expect(screen.queryByText('Casa de prueba')).not.toBeInTheDocument()
   })
 })

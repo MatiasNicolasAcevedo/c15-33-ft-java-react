@@ -1,5 +1,5 @@
 # T-019 · Dejar de exponer mails y perfiles ajenos
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #20 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-8wcq96` (asignada por la nube, en lugar de `fix/T-019-public-data-exposure`) · Depende de: T-010, T-031, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -38,8 +38,6 @@ Un anónimo ve el nombre del anfitrión, no su mail; cada usuario lee solo su pr
 - ADMIN también ve las propiedades inactivas: `AdminPanel` muestra su estado.
 - Una propiedad inactiva responde 404, igual que una inexistente.
 - `AuthorizationIntegrationTest` creaba su propiedad de catálogo inactiva sin querer; ahora la crea activa. Los tests unitarios que leían `username` pasan a `hostName`.
-- Apilado sobre el PR #19 (T-018): se mergea después, con la base en `main`.
-- Pendiente: revisión independiente y merge.
 
 ## Resultado
 - PR: [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20) · Qué cambió: el catálogo muestra el nombre del anfitrión y no su mail, cada usuario lee solo su perfil y las propiedades inactivas quedan ocultas · Pendientes → fotos de propiedades inactivas (Backlog)

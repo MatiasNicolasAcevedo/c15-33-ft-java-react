@@ -85,20 +85,7 @@ const FilteredFilters = () => {
                 : 
                   (properties.map((propertie) => (
                         <Link   key={propertie.id}
-                                to={`/property-detail/${propertie.id}`}
-                                state={{
-                                title: propertie.title,
-                                hostName: propertie.hostName,
-                                category: propertie.category,
-                                subCategory: propertie.subCategory,
-                                description: propertie.description,
-                                value: propertie.value,
-                                active: propertie.active,
-                                imageIds: propertie.imageIds,
-                                location: propertie.location,
-                                bathroom: propertie.bathroom,
-                                bed: propertie.bed,
-                                bedroom: propertie.bedroom,}}>
+                                to={`/property-detail/${propertie.id}`}>
                             <HostCardItem
                             title={propertie.title}
                             description={propertie.description}

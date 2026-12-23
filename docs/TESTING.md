@@ -56,6 +56,8 @@ T-019 agrega [DataExposureIntegrationTest](../backend/src/test/java/com/clonair/
 
 T-020 agrega en el front `Forms.test.jsx`, `PropertyRegister.test.jsx` y `authContext.test.jsx` (errores de formularios y sesión), con los datos comunes en `src/test/session.js`. El setup simula `element.animate`, que jsdom no implementa y los botones de Material Tailwind usan al hacer clic.
 
+T-021 agrega `PropertiesContainer.test.jsx`, `PersonalInfoForm.test.jsx` y `AdminPanel.test.jsx`, y amplía `DetailContainerCard.test.jsx` con el detalle abierto por enlace. Los handlers comunes responden también `GET /property/{id}`.
+
 T-022 agrega [RequestValidationIntegrationTest](../backend/src/test/java/com/clonair/back/common/validation/RequestValidationIntegrationTest.java): qué campos rechaza cada endpoint, los valores en el límite y que no se guarde nada. `application-test.properties` repite los límites de subida de la app.
 
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
@@ -76,8 +78,8 @@ la suite después de lint/build; la medición de cobertura se corre por separado
 
 Vitest y `@vitest/coverage-v8` están fijados en **3.2.7** (ambos iguales, compatibles
 con Vite 5), jsdom **26.1.0**, RTL **16.3.0** con su peer `@testing-library/dom`
-**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. Se conservan
-Vite **5.0.2** y React/React DOM **18.2.0** del lockfile. Fuentes:
+**10.4.2**, jest-dom **6.9.1**, user-event **14.6.8** y MSW **2.15.0**. El
+lockfile fija Vite **5.4.21** (T-023) y React/React DOM **18.2.0**. Fuentes:
 [configuración de Vitest 3](https://v3.vitest.dev/config/),
 [RTL](https://testing-library.com/docs/react-testing-library/intro/) y
 [MSW en Node](https://mswjs.io/api/setup-server/).
@@ -95,7 +97,7 @@ obtenido el 2026-10-13 con configuración de tests y MySQL efímera. `Location.i
 es string, las categorías son enums y la API devuelve `imageIds`, el mismo
 nombre que usan las cards y el detalle (T-012).
 El caso 500 usa `application/problem+json` y conserva `undefined` como resultado
-actual del cliente; los estados de error de la home corresponden a T-011.
+actual del cliente; la home muestra ese error con «Reintentar» (T-011).
 
 `test.env` fija `VITE_API_URL` a `http://localhost:8080` para que los tests sean
 independientes del entorno local. MSW usa `onUnhandledRequest: 'error'`: ningún

@@ -1,5 +1,5 @@
 # T-020 · Mostrar errores reales en los formularios y conservar la sesión
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #23 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-rcvlcu` (asignada por la nube, en lugar de `fix/T-020-form-feedback-session`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -36,7 +36,6 @@ Cada formulario informa éxito solo si la API respondió bien, muestra el motivo
   ```
 - El detalle que manda la API es técnico y está en inglés: cada formulario define su texto por código.
 - «Cuenta» leía al usuario antes de tenerlo y se rompía al recargar; ahora muestra un aviso. Las rutas según el rol siguen en T-026.
-- Pendiente: revisión independiente y merge, después de #22.
 
 ## Resultado
 - PR: [PR #23](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/23) · Qué cambió: los formularios muestran el motivo del error, registrarse inicia sesión y la sesión sobrevive a una recarga · Pendientes → rutas según el rol (T-026), campos sin etiqueta (T-027)

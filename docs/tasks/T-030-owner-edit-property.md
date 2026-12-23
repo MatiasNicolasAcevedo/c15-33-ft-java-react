@@ -14,6 +14,10 @@ El dueño edita los datos y las fotos de su propiedad y ve los cambios al recarg
 - Incluye: asociar las imágenes nuevas y quitar las reemplazadas en la API; conectar el formulario con todos los campos que exige `PUT`; errores visibles.
 - **No incluye:** edición de perfil, orden de fotos.
 
+## A tener en cuenta
+- Editar sin elegir fotos hoy da 400 y conserva las que había (T-018); la API exige al menos una foto (T-022): definir cómo guardar cambios sin tocar las fotos.
+- La edición acepta las categorías en minúsculas y devuelve los campos rechazados en `errors` (T-022).
+
 ## Leer antes
 - `frontend/airbnb_clone/src/components/owner/PropertiesUpdateForm/PropertiesUpdateForm.jsx`
 - `backend/src/main/java/com/clonair/back/property/PropertyServiceImp.java` → `update`

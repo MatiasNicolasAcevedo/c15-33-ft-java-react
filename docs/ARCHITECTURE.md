@@ -90,7 +90,7 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN se asigna por base/seed. |
 | `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
-| `GET property/user/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
+| `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER. Reglas en `PropertyRequest` |
 | `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | Mismas reglas que el alta |
 | `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño. Borra también su ubicación e imágenes, nunca la cuenta |

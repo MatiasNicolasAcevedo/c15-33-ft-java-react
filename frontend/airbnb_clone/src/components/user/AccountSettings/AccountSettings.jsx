@@ -60,7 +60,7 @@ export const AccountSettings = () => {
     )
   }
 
-  const { id, username , firstname, lastname, country, role, propertyIds, contact, description } = user;
+  const { username, firstname, role } = user;
 
   return (  
     <div
@@ -99,9 +99,6 @@ export const AccountSettings = () => {
             <Link 
               key={section.id}
               to={section.path}
-              state={{
-                id, username , firstname, lastname, country, propertyIds, contact, description
-              }}
             >
               <UserCardDashboard section={section} />
             </Link>
@@ -110,9 +107,6 @@ export const AccountSettings = () => {
             <Link
               key={section.id}
               to={section.path}
-              state={{
-                id, username , firstname, lastname, country, propertyIds, contact, description
-              }}
             >
               <UserCardDashboard section={section} />
             </Link>

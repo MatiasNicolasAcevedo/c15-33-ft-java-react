@@ -79,6 +79,8 @@ export const AdminPanel = () => {
   };
 
   const fetchUserProperties = async (userId) => {
+    // Si la carga falla, no quedan a la vista las propiedades del usuario anterior.
+    setUserProperties([]);
     try {
       const properties = await getPropertiesByUserId(userId);      
       setUserProperties(properties);
