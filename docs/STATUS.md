@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-013_
+_Actualizado: 2026-12-23 · T-026_
 
 ## Próximo paso exacto
 
@@ -13,9 +13,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 217 tests del back (92,33 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 83 del front (72,87 %, umbral 1 %), lint y build |
+| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 300 tests del back (92,51 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 124 del front (84,73 %, umbral 1 %), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR; al mergear, recién cuando la rama se llame `main` (T-031); Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | ✅ | se puede publicar, ver, editar y borrar |
+| Uso en local | 🟡 | se puede publicar, ver, editar y borrar propiedades; «Borrar usuario» del panel de ADMIN borra a otro (Backlog, De T-026) |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 13 avisos (3 críticos, 3 altos) que piden versiones mayores (T-024); 1 alto llega al navegador, por React Router 6. Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
 | Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 5 recorridos en 1280 y 375 px, también en cada PR (T-013) |
@@ -33,12 +33,12 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 | Los agentes mergean con revisión independiente aprobada y checks en verde | [CONTRIBUTING](../CONTRIBUTING.md) §5 |
 | Ocultar las reservas simuladas en `v0.1.0`; las reales quedan como mejora futura | T-028 |
 | Licencia MIT; el equipo la aceptó | T-028 |
-| Un ADMIN se crea solo con un script local, nunca por la API | T-026 |
+| Un ADMIN se crea solo con un script local, nunca por la API | T-026: `scripts/create-admin.sh` |
 
 ## Pendiente del dueño
 
 Cambiar el nombre de la rama principal ([T-031](tasks/T-031-rename-default-branch.md)); es el paso 1 de arriba.
 
-[T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks, incluido `e2e` cuando se mergee T-013. No frena la cola, pero sí `v0.1.0`.
+[T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks, incluido `e2e`. No frena la cola, pero sí `v0.1.0`.
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

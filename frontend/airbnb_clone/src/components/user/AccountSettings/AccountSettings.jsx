@@ -49,6 +49,12 @@ const ownerSections = [
     // },
 ];
 
+const roleNames = {
+  USER: "Huesped",
+  OWNER: "Propietario",
+  ADMIN: "Administrador",
+};
+
 export const AccountSettings = () => {
   const { user, isRestoring } = useAuth();
 
@@ -75,9 +81,9 @@ export const AccountSettings = () => {
         pb-4"
     >
         <div className="container mt-5 font-mono">
-          <div className="text-2xl">Cuenta:
+          <div className="text-2xl">Cuenta:{" "}
             {
-              role !== "USER" ? <span> Propietario</span> : <span> Huesped</span>
+              <span>{roleNames[role]}</span>
             }
           </div>
           <span className="text-lg">
@@ -95,7 +101,7 @@ export const AccountSettings = () => {
           gap-8
           "
         >
-          {role !== "USER" ? ownerSections.map((section) => (
+          {role === "OWNER" ? ownerSections.map((section) => (
             <Link 
               key={section.id}
               to={section.path}
