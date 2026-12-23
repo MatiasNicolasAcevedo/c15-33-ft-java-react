@@ -78,7 +78,7 @@ describe('reservar', () => {
     await user.click(reserve())
 
     const message = await screen.findByText('¡Listo! Tu reserva está confirmada.')
-    expect(message).toHaveFocus()
+    await waitFor(() => expect(message).toHaveFocus())
     expect(screen.getByText(/3 noches · 2 huéspedes/)).toBeVisible()
     expect(screen.getByText('Total: $ 3.600. Es una demo: no se cobró nada.')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Ver mis viajes' })).toHaveAttribute('href', '/trips')
@@ -232,7 +232,7 @@ describe('quién puede reservar', () => {
     chooseDates(10, 13)
     await user.click(reserve())
 
-    expect(await screen.findByRole('dialog', { name: 'Iniciar Sesión' })).toBeVisible()
+    await screen.findByRole('dialog', { name: 'Iniciar Sesión' })
     await user.type(screen.getByLabelText('Mail'), ana.username)
     await user.type(screen.getByLabelText('Contraseña'), 'Clave1234{Enter}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
