@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos.
+- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

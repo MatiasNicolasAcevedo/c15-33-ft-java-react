@@ -44,4 +44,4 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 - Fuera de alcance, encontrado al probar: «Borrar usuario» tiene la misma falla y borra a otro (Backlog, De T-026).
 
 ## Resultado
-- PR: #NNN · Qué cambió: pantallas según el rol, matriz de permisos probada, borrado de propiedades por ADMIN y script para crear un ADMIN local · Pendientes → «Borrar usuario» (Backlog), edición (T-030)
+- PR: [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31) · Qué cambió: pantallas según el rol, matriz de permisos probada, borrado de propiedades por ADMIN y script para crear un ADMIN local · Pendientes → «Borrar usuario» (Backlog), edición (T-030)
