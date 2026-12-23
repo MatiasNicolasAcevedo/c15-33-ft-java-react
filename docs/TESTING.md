@@ -91,7 +91,7 @@ obtenido el 2026-10-13 con configuración de tests y MySQL efímera. `Location.i
 es string, las categorías son enums y la API devuelve `imageIds`, el mismo
 nombre que usan las cards y el detalle (T-012).
 El caso 500 usa `application/problem+json` y conserva `undefined` como resultado
-actual del cliente; los estados de error de la home corresponden a T-011.
+actual del cliente; la home muestra ese error con «Reintentar» (T-011).
 
 `test.env` fija `VITE_API_URL` a `http://localhost:8080` para que los tests sean
 independientes del entorno local. MSW usa `onUnhandledRequest: 'error'`: ningún

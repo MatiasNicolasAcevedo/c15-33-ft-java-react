@@ -1,5 +1,5 @@
 # T-012 · Alinear el contrato de imágenes entre front y back
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
+- Estado: Hecha (PR #21 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
 - Rama: `claude/project-thread-me17mc` (asignada por la nube, en lugar de `fix/T-012-image-contract`) · Depende de: T-018 · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
@@ -36,8 +36,6 @@ Las cards y el detalle muestran la primera imagen de cada propiedad, servida por
 - Una propiedad puede no tener fotos: la card y el detalle muestran un fondo gris y no piden `/img/undefined`.
 - En el detalle la foto ahora ocupa todo su recuadro; en celular dejaba más de la mitad vacía.
 - `Image.url` se sigue guardando pero nadie la lee.
-- Apilado sobre el PR #20 (T-019), que cambia la misma respuesta y las mismas pantallas: se mergea después, con la base en `main`.
-- Pendiente: revisión independiente y merge.
 
 ## Resultado
 - PR: [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21) · Qué cambió: la home funciona con propiedades publicadas y las fotos se ven en las cards y el detalle · Pendientes → carga y error de la home (T-011), detalle por enlace y «Propiedades» (T-021), columna `Image.url` y orden de las fotos (Backlog)

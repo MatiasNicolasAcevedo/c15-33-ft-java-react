@@ -22,7 +22,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 
 - ✅ Registro e inicio de sesión con JWT (roles USER y OWNER).
 - ✅ Alta de propiedades con imágenes, servicios y ubicación (OWNER).
-- 🚧 Búsqueda y filtros por categoría/subcategoría (UI lista; se rompe con propiedades publicadas: T-012).
+- 🚧 Búsqueda y filtros por categoría/subcategoría (el filtro por servicio todavía no da resultados: Backlog).
 - 🚧 Detalle de propiedad e imágenes (T-012, T-021).
 - 🚧 Reservas y "mis viajes" (solo UI; sin back).
 - 🚧 Panel de administración (la API ya exige ADMIN; falta proteger la pantalla: T-026).
