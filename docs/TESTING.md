@@ -62,7 +62,7 @@ T-022 agrega [RequestValidationIntegrationTest](../backend/src/test/java/com/clo
 
 T-029 suma a `PropertiesContainer.test.jsx` el borrado: confirmar, cancelar, errores y pedido en curso. Mientras un diálogo de Material Tailwind está abierto o cerrándose, el resto de la página tiene `aria-hidden`: esperá a que desaparezca antes de consultar por rol. Cerrarse le lleva unos 500 ms, y más de 1 s con la CPU ocupada: por eso `src/test/setup.js` sube a 5 s la espera de Testing Library y `vite.config.js` a 20 s el límite por test.
 
-T-026 agrega [PermissionMatrixIntegrationTest](../backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) (rol por endpoint; falla si hay un endpoint sin regla) y `Routes.test.jsx` (rol por pantalla, con el router real; usa el `AbortController` de Node porque Node 24 rechaza el de jsdom), y suma a `AdminPanel.test.jsx` el borrado de propiedades.
+T-026 agrega [PermissionMatrixIntegrationTest](../backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) (rol por endpoint; falla si hay un endpoint sin regla) y `Routes.test.jsx` (rol por pantalla, con el router real; usa el `AbortController` de Node porque Node 24 rechaza el de jsdom), y suma a `AdminPanel.test.jsx` el borrado de propiedades. T-032 suma el de usuarios: borra al elegido entre varios, cancelar y errores.
 
 T-030 suma a `PropertyLifecycleIntegrationTest` la edición de fotos (reemplazar, repetir nombre, no elegir ninguna) y agrega `PropertiesUpdateForm.test.jsx`: datos cargados, campos que se mandan con `PUT`, errores y sesión vencida.
 

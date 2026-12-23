@@ -162,25 +162,15 @@ export async function updateUser( formData, id ) {
     }
 }
 
+/** Borra la cuenta con sus propiedades, o lanza ApiError. */
 export async function deleteUser (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-    try {
-        const response = await fetch(`${API_URL}/user/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },            
-        });
-        
-
-        if (!response.ok) {
-            throw new Error();
+    await requestOrThrow(`/user/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${token}`
         }
-
-    } catch (error) {
-        console.error('There was an error:', error);
-    }
+    })
 }
 
 export async function getAllUsers () {

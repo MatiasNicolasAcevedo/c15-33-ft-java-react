@@ -23,7 +23,7 @@ Un filtro que no se elige no descarta propiedades.
 - Por tipo, por varios tipos, por varios servicios, por tipo y servicio, sin coincidencias y sin parámetros.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 300 tests del back (sin cambios en `backend/`) y 132 del front (84,73 % → 85,71 %)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 300 tests del back (sin cambios en `backend/`) y 132 del front (84,73 % → 85,71 %); con #33 incorporado, 138 (86,59 %)
 - [x] En el navegador (375 y 1280), con la API real: filtrar solo por «Wifi» muestra las propiedades con wifi de cualquier tipo. Evidencia: Chromium con cuatro propiedades locales; también sin elegir nada, por tipo, por tipo y servicio, y sin parámetros
 
 ## Notas de implementación
