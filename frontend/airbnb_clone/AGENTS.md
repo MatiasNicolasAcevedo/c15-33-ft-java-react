@@ -14,6 +14,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; sin `role`, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
+- Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.
 - Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
 - Accesibilidad (T-027): listas con `shared/SelectField` (no el `Select` de Material Tailwind, que falla con el teclado); enlaces con aspecto de botón con `shared/ButtonLink` (nunca `<Link><Button>`); `Input` con `id` + `labelProps={{ htmlFor }}`; `Dialog` con `aria-label`; al enviar, `aria-disabled` en lugar de `disabled` para no perder el foco; «Reintentar» con `src/hooks/useRetryFocus.js`.

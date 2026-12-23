@@ -1,6 +1,6 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-032**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-034**.
 
 ## En revisión
 
@@ -35,8 +35,9 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
-**De T-026** (conviene antes de `v0.1.0`)
-- «Borrar usuario» del panel de ADMIN borra a otro: abre un diálogo por fila y confirma sobre el último usuario de la lista, con todas sus propiedades. Además, el panel no avisa los errores. Hasta corregirlo, no borrar usuarios desde el panel.
+**De T-026**
+- El panel de ADMIN no avisa cuando falla la carga de usuarios o de propiedades: la lista queda vacía.
+- En el listado de propiedades del panel, «Cancelar» y «Confirmar» solo cierran: alcanza con un «Cerrar».
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
@@ -78,7 +79,11 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - El alta no pide la ciudad y guarda siempre «ciudad» (`PropertyRegister.jsx`); al editar sí se puede corregir.
 - Corregir «Parilla» → «Parrilla» en `components/property/propertyOptions.js`.
 - Test: editar con una foto válida junto a una inválida.
-- Test del filtro por servicio.
+
+**De T-033** (fallas del filtro, anteriores a esa tarea; conviene antes de `v0.1.0`)
+- Volver a filtrar desde los resultados cambiando los servicios sigue aplicando los primeros: `FilteredFilters.jsx` los guarda en un `useState` y no los vuelve a leer de la URL.
+- «6+» en dormitorios, camas o baños nunca da resultados: compara el número con el texto `6+`.
+- El precio máximo del filtro es 1000 y se aplica siempre: las propiedades más caras no aparecen (la API acepta hasta 1.000.000).
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
@@ -106,4 +111,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029, T-030, T-032 y T-033, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

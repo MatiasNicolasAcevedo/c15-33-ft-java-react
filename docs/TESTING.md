@@ -64,9 +64,11 @@ T-029 suma a `PropertiesContainer.test.jsx` el borrado: confirmar, cancelar, err
 
 T-027 agrega `src/test/axe.js` (`seriousViolations(container)`: fallas críticas y serias de axe) y lo usa en los tests de cada pantalla. jsdom no calcula contraste ni anchos: eso lo mira [accessibility.spec.ts](../e2e/tests/accessibility.spec.ts) con axe en un navegador, a 375 y 1280 px. Con un diálogo abierto, pasale el diálogo. Buscá los campos por su etiqueta (`getByLabelText`) y elegí en las listas con `user.selectOptions`.
 
-T-026 agrega [PermissionMatrixIntegrationTest](../backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) (rol por endpoint; falla si hay un endpoint sin regla) y `Routes.test.jsx` (rol por pantalla, con el router real; usa el `AbortController` de Node porque Node 24 rechaza el de jsdom), y suma a `AdminPanel.test.jsx` el borrado de propiedades.
+T-026 agrega [PermissionMatrixIntegrationTest](../backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) (rol por endpoint; falla si hay un endpoint sin regla) y `Routes.test.jsx` (rol por pantalla, con el router real; usa el `AbortController` de Node porque Node 24 rechaza el de jsdom), y suma a `AdminPanel.test.jsx` el borrado de propiedades. T-032 suma el de usuarios: borra al elegido entre varios, cancelar y errores.
 
 T-030 suma a `PropertyLifecycleIntegrationTest` la edición de fotos (reemplazar, repetir nombre, no elegir ninguna) y agrega `PropertiesUpdateForm.test.jsx`: datos cargados, campos que se mandan con `PUT`, errores y sesión vencida.
+
+T-033 agrega `FilteredFilters.test.jsx`: elige los filtros en el diálogo y comprueba qué propiedades quedan, por tipo, por servicio, combinados y sin elegir nada.
 
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 

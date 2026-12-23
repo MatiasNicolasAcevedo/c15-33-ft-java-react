@@ -18,9 +18,10 @@ import {
   DialogBody,
   DialogFooter,  
 } from "@material-tailwind/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DeleteUserDialog } from "./DeleteUserDialog";
 import { DeletePropertyDialog } from "../owner";
-import { deleteUser, getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
+import { getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
  
 const TABS = [
   {
@@ -47,12 +48,17 @@ export const AdminPanel = () => {
   const [openPropList, setOpenPropList] = useState(false);
   const [usersData, setUsersData] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
-  const [openAlert, setOpenAlert] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [deletedUser, setDeletedUser] = useState(null);
+  const userNotice = useRef(null);
   const [userProperties, setUserProperties] = useState([]);
   const [propertyToDelete, setPropertyToDelete] = useState(null);
   const [deletedTitle, setDeletedTitle] = useState(null);
  
-  const handleOpenAlert = () => setOpenAlert(!openAlert);
+  // El botón que abrió el diálogo ya no existe: sin esto el foco vuelve al principio de la página.
+  useEffect(() => {
+    if (deletedUser) userNotice.current?.focus();
+  }, [deletedUser]);
 
   const handleOpenPropList = (userId) => {
     setOpenPropList(!openPropList);    
@@ -61,14 +67,10 @@ export const AdminPanel = () => {
     }
   };
 
-  const handleDeleteUser = async (id) => {
-    try {
-        await deleteUser(id);        
-        const updatedUsers = await getAllUsers();
-        setUsersData(updatedUsers);
-    } catch (error) {
-        console.error('Error deleting user:', error);
-    }
+  const handleUserDeleted = (deleted) => {
+    setUsersData((users) => users.filter((user) => user.id !== deleted.id));
+    setDeletedUser(deleted);
+    setUserToDelete(null);
   };
 
   const handlePropertyDeleted = ({ id, title }) => {
@@ -158,6 +160,9 @@ export const AdminPanel = () => {
         </section>
       </CardHeader>
       <CardBody className="overflow-auto px-2">
+        <p ref={userNotice} role="status" tabIndex={-1} className="outline-none [overflow-wrap:anywhere]">
+          {deletedUser && `Eliminaste a «${deletedUser.username}».`}
+        </p>
         <table className="w-full min-w-max table-auto text-left">
           <thead>
             <tr>
@@ -258,32 +263,14 @@ export const AdminPanel = () => {
                     </td>
                     <td className={classes}> 
                     { role === "ADMIN" ? " " :
-                      <>                    
                         <Tooltip content="Borrar Usuario">
-                          <IconButton variant="text" onClick={handleOpenAlert}>                      
+                          <IconButton
+                            variant="text"
+                            aria-label={`Borrar usuario ${username}`}
+                            onClick={() => setUserToDelete({ id, username, firstname, lastname })}>
                             <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4"/>
                           </IconButton>
                         </Tooltip>
-                          <Dialog open={openAlert} handler={handleOpenAlert}>
-                            <DialogHeader>¿Eliminar usuario?</DialogHeader>
-                            <DialogBody>
-                              <Typography variant="h5">¿Estás seguro que deseas borrar el usuario?</Typography>
-                              <Typography variant="h6">Los datos no podrán recuperarse y el usuario deberá volver a registrarse.</Typography>                            
-                            </DialogBody>
-                            <DialogFooter>
-                              <Button
-                                variant="text"
-                                color="red"
-                                onClick={handleOpenAlert}
-                                className="mr-1">
-                                <span>Cancel</span>
-                              </Button>
-                              <Button variant="gradient" color="green" onClick={() => handleDeleteUser(id)}>
-                                <span>Confirm</span>
-                              </Button>
-                            </DialogFooter>
-                          </Dialog>
-                      </>
                     }                    
                     </td>
                   </tr>
@@ -368,6 +355,11 @@ export const AdminPanel = () => {
           </Button>
         </DialogFooter>
       </Dialog>
+      <DeleteUserDialog
+        user={userToDelete}
+        onClose={() => setUserToDelete(null)}
+        onDeleted={handleUserDeleted}
+      />
       <DeletePropertyDialog
         property={propertyToDelete}
         onClose={() => setPropertyToDelete(null)}
