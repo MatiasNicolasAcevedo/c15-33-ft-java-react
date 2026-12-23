@@ -1,0 +1,164 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { API_URL } from '../services/config'
+import { server } from '../test/msw/server'
+import { ana, problem, profileHandler, tokenFor } from '../test/session'
+import { Router } from './Routes'
+
+const screens = {
+  '/property-register': () => screen.findByText('Información de la propiedad'),
+  '/properties': () => screen.findByText('No tenés ninguna propiedad publicada... ¡por ahora!'),
+  '/admin-panel': () => screen.findByText('Panel de Administración de Usuarios'),
+  '/account-settings': () => screen.findByText(`Ana, ${ana.username}`),
+  '/personal-info': () => screen.findByDisplayValue('Prueba'),
+  '/trips': () => screen.findByText('Reservas'),
+}
+
+const login = () => screen.findByText('Iniciá sesión para ver esta página.')
+const onlyOwners = () => screen.findByText('Esta página es solo para propietarios.')
+const onlyAdmins = () => screen.findByText('Esta página es solo para administradores.')
+
+const signInAs = (role) => {
+  const user = { ...ana, role }
+  const token = tokenFor(user.username)
+  localStorage.setItem('token', token)
+  server.use(profileHandler(user, token))
+}
+
+/** Abre una URL como al escribirla o recargarla: el router de la app escucha el historial. */
+const openPage = (path) => {
+  window.history.pushState(null, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  return render(<Router />)
+}
+
+beforeEach(() => {
+  server.use(
+    http.get(`${API_URL}/user`, () => HttpResponse.json([])),
+    http.get(`${API_URL}/property/user/:id`, () => HttpResponse.json([])),
+  )
+})
+
+describe('acceso a cada pantalla según el rol', () => {
+  const allowed = 'accede'
+  it.each([
+    // ruta, sin sesión, USER, OWNER, ADMIN
+    ['/property-register', login, onlyOwners, allowed, onlyOwners],
+    ['/properties', login, onlyOwners, allowed, onlyOwners],
+    ['/properties-form', login, onlyOwners, null, onlyOwners], // con OWNER: T-030
+    ['/admin-panel', login, onlyAdmins, onlyAdmins, allowed],
+    ['/account-settings', login, allowed, allowed, allowed],
+    ['/personal-info', login, allowed, allowed, allowed],
+    ['/trips', login, allowed, allowed, allowed],
+  ].flatMap(([path, ...expected]) => ['sin sesión', 'USER', 'OWNER', 'ADMIN']
+    .map((role, index) => ({ path, role, expected: expected[index] }))
+    .filter((testCase) => testCase.expected)
+  ))('$path · $role', async ({ path, role, expected }) => {
+    if (role !== 'sin sesión') signInAs(role)
+
+    openPage(path)
+
+    if (expected === allowed) {
+      expect(await screens[path]()).toBeInTheDocument()
+      expect(screen.queryByText(/^Esta página es solo para|^Iniciá sesión para/)).not.toBeInTheDocument()
+    } else {
+      expect(await expected()).toBeInTheDocument()
+    }
+  })
+
+  it.each(['sin sesión', 'USER', 'OWNER', 'ADMIN'])('la home es pública · %s', async (role) => {
+    if (role !== 'sin sesión') signInAs(role)
+
+    openPage('/')
+
+    expect(await screen.findByText('Casa de prueba')).toBeInTheDocument()
+  })
+
+  it('/test ya no existe', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    openPage('/test')
+
+    expect(await screen.findByText(/Página no encontrada/)).toBeInTheDocument()
+  })
+})
+
+describe('sesión en una pantalla protegida', () => {
+  it('espera a que se restaure la sesión, sin pedir login ni cambiar la URL', async () => {
+    const token = tokenFor(ana.username)
+    let answer
+    localStorage.setItem('token', token)
+    server.use(http.get(`${API_URL}/user/username/:username`, async () => {
+      await new Promise((resolve) => { answer = resolve })
+      return HttpResponse.json({ ...ana, role: 'ADMIN' })
+    }))
+
+    openPage('/admin-panel')
+
+    await waitFor(() => expect(answer).toBeDefined())
+    expect(screen.getByText('Cargando…')).toBeInTheDocument()
+    expect(screen.queryByText(/^Iniciá sesión para/)).not.toBeInTheDocument()
+    answer()
+    expect(await screens['/admin-panel']()).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/admin-panel')
+  })
+
+  it('después de iniciar sesión desde el aviso muestra la pantalla pedida', async () => {
+    const token = tokenFor(ana.username)
+    server.use(
+      http.post(`${API_URL}/auth/login`, () => HttpResponse.json({ token })),
+      profileHandler(ana, token),
+    )
+    const user = userEvent.setup()
+    openPage('/properties')
+
+    await user.click(await screen.findByRole('button', { name: 'Ingresar' }))
+    await screen.findByRole('dialog')
+    await user.type(document.querySelector('input[name="username"]'), ana.username)
+    await user.type(document.querySelector('input[name="password"]'), 'Clave1234')
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+
+    expect(await screens['/properties']()).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/properties')
+  })
+
+  it('no pierde lo escrito en el alta cuando la sesión vence al enviar', async () => {
+    signInAs('OWNER')
+    server.use(http.post(`${API_URL}/property`, () => problem(401)))
+    const user = userEvent.setup()
+    openPage('/property-register')
+    await screens['/property-register']()
+    await user.type(document.querySelector('input[name="title"]'), 'Casa')
+
+    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión venció')
+    expect(screen.getByRole('button', { name: 'Iniciar Sesión' })).toBeInTheDocument()
+    expect(document.querySelector('input[name="title"]')).toHaveValue('Casa')
+  })
+
+  it('al cerrar sesión vuelve a la home y la pantalla pide login de nuevo', async () => {
+    signInAs('OWNER')
+    const user = userEvent.setup()
+    const { unmount } = openPage('/properties')
+    await screens['/properties']()
+
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(await screen.findByText('Cerrar Sesión'))
+    expect(await screen.findByText('Casa de prueba')).toBeInTheDocument()
+
+    unmount()
+    openPage('/properties')
+    expect(await login()).toBeInTheDocument()
+  })
+})
+
+it('«Cuenta» no le ofrece a un ADMIN las propiedades, que son de OWNER', async () => {
+  signInAs('ADMIN')
+
+  openPage('/account-settings')
+
+  expect(await screen.findByText('Administrador')).toBeInTheDocument()
+  expect(screen.queryByText('Información de las propiedades')).not.toBeInTheDocument()
+})

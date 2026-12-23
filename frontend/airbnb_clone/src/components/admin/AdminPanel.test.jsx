@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AdminPanel } from './AdminPanel'
 import { API_URL } from '../../services/config'
 import { server } from '../../test/msw/server'
@@ -34,4 +34,57 @@ it('no deja a la vista las propiedades de otro usuario cuando falla la carga', a
   await waitFor(() => expect(secondLoadFailed).toBe(true))
   await waitFor(() => expect(screen.getAllByText('No hay propiedades registradas').length).toBeGreaterThan(0))
   expect(screen.queryByText('Casa de Ana')).not.toBeInTheDocument()
+})
+
+describe('borrado de una propiedad por ADMIN', () => {
+  const openList = async (respondDelete) => {
+    const deleted = []
+    server.use(
+      http.get(`${API_URL}/user`, () => HttpResponse.json([ana])),
+      http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json([
+        { id: 'casa', title: 'Casa', hostName: 'Ana', active: true },
+        { id: 'depto', title: 'Depto', hostName: 'Ana', active: false },
+      ])),
+      http.delete(`${API_URL}/property/:id`, ({ params }) => {
+        deleted.push(params.id)
+        return respondDelete()
+      }),
+    )
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<AdminPanel />)
+    await user.click(await screen.findByRole('button', { name: 'Propiedades' }))
+    await user.click(await screen.findByRole('button', { name: 'Borrar propiedad Casa' }))
+    await screen.findByRole('dialog', { name: '¿Eliminar «Casa»?' })
+    return { user, deleted }
+  }
+
+  it('borra la elegida, no otra de la lista, y la quita al confirmarlo la API', async () => {
+    const { user, deleted } = await openList(() => new HttpResponse(null, { status: 204 }))
+
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+
+    expect(await screen.findByText('Eliminaste «Casa».')).toBeInTheDocument()
+    expect(deleted).toEqual(['casa'])
+    expect(screen.queryByRole('button', { name: 'Borrar propiedad Casa' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Borrar propiedad Depto' })).toBeInTheDocument()
+  })
+
+  it('si la API la rechaza muestra el error y la propiedad sigue en la lista', async () => {
+    const { user } = await openList(() => problem(403))
+
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No tenés permiso')
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByRole('button', { name: 'Borrar propiedad Casa' })).toBeInTheDocument()
+  })
+
+  it('cancelar no llama a la API', async () => {
+    const { user, deleted } = await openList(() => new HttpResponse(null, { status: 204 }))
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(await screen.findByRole('button', { name: 'Borrar propiedad Casa' })).toBeInTheDocument()
+    expect(deleted).toEqual([])
+  })
 })
