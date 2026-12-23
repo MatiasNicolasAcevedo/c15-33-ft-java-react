@@ -13,6 +13,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Componentes funcionales `.jsx` con `export const Nombre = (...) => {}`; una carpeta por componente (`components/cards/DetailCardHead/DetailCardHead.jsx` + `index.js` que re-exporta).
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; sin `role`, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
+- Error por campo: en un 400, `ApiError.errors` trae el motivo de cada campo. Referencia: `user/PersonalInfoForm`.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
 - Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
 - Países: la base guarda el nombre en inglés; para mostrarlo o compararlo, `components/countries/countryNames.js`.
@@ -20,7 +21,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Desplazamiento: `ScrollRestoration` en `Root` + `src/hooks/useLateScrollRestoration.js`, que repite la posición cuando llegan los datos.
 - Marca: `shared/Logo` y `components/footer`; el dibujo está solo en `public/favicon.svg`. Cada pantalla define su título con `useTitle("…")` de `src/hooks/useTitle.js`, antes de cualquier `return`.
 - Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.
-- Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).
+- Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`). Después de guardar el perfil, `updateSessionUser(perfil)` actualiza el saludo.
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
 - Accesibilidad (T-027): listas con `shared/SelectField` (no el `Select` de Material Tailwind, que falla con el teclado); enlaces con aspecto de botón con `shared/ButtonLink` (nunca `<Link><Button>`); `Input` con `id` + `labelProps={{ htmlFor }}`; `Dialog` con `aria-label`; al enviar, `aria-disabled` en lugar de `disabled` para no perder el foco; «Reintentar» con `src/hooks/useRetryFocus.js`.
 - Indentación mayormente 2 espacios (hay archivos con 4: respetá el del archivo que tocás).

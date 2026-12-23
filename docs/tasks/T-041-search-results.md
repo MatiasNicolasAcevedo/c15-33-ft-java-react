@@ -31,10 +31,10 @@ Los resultados dicen qué se buscó, cuántos hay y cómo limpiar, y distinguen 
 - Los tests actuales de filtros siguen pasando sin cambios de comportamiento.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa. Evidencia: 2026-12-23, 381 tests del back y 244 del front (91,35 % → 92,01 % de líneas)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa. Evidencia: 2026-12-23, con T-040 incorporada, 409 tests del back y 251 del front (91,59 % → 92,22 % de líneas)
 - [x] `grep -rn 'console.log' frontend/airbnb_clone/src --include=*.jsx | grep -v test` no devuelve nada
 - [x] Un país guardado en inglés en la base («Brazil») se encuentra por su nombre en español. Evidencia: `SearchResults.test.jsx` y, contra la API real, `?destination=Brasil` devuelve la propiedad guardada con «Brazil»
-- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: 32 pruebas de punta a punta contra `dev.sh`; las capturas están en los archivos del proyecto (`etapa4/T-041/`), no incrustadas en el PR
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: 34 pruebas de punta a punta contra `dev.sh`; las capturas están en los archivos del proyecto (`etapa4/T-041/`), no incrustadas en el PR
 
 ## Notas de implementación  _(las completa quien implementa)_
 - Antes del cambio fallaban 27 tests: con un 500, `Unable to find role="alert"`; con una categoría desconocida, cargaba para siempre.
