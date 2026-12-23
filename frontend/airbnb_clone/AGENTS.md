@@ -14,6 +14,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; `notFor="ADMIN"`, cualquiera menos ese; sin ninguno, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
 - Error por campo: en un 400, `ApiError.errors` trae el motivo de cada campo. Referencia: `user/PersonalInfoForm`.
+- Fotos: `getImageUrl(id)` de `src/services/config.js`, nunca la URL armada a mano. Si cambia un pedido o una regla de la API, actualizá también `src/demo/demoApi.js`, que la simula en la demo online.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
 - Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
 - Países: la base guarda el nombre en inglés; para mostrarlo o compararlo, `components/countries/countryNames.js`.

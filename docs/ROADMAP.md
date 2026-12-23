@@ -20,4 +20,4 @@ La iteración 4 se termina cuando un visitante puede buscar, reservar (sin pago,
 
 - **Actualizar** ([ADR 0002](adr/0002-migration-path.md)): Spring Boot 3.5 o posterior, Java 21, React 19, Flyway.
 - **Completar:** imágenes fuera de la base, paginación.
-- **Publicar:** demo online ([T-044](tasks/T-044-online-demo.md)); si incluye el back, con límite de intentos de login y token en cookie `HttpOnly`.
+- **Publicar:** la app completa en internet (la [demo online](tasks/T-044-online-demo.md) simula la API), con límite de intentos de login y token en cookie `HttpOnly`.
