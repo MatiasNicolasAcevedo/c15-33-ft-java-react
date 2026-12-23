@@ -25,7 +25,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 - ✅ Búsqueda y filtros por categoría, subcategoría y servicios.
 - ✅ Detalle de propiedad e imágenes.
 - 🚧 Reservas y "mis viajes" (solo UI; sin back).
-- 🚧 Panel de administración, solo para ADMIN (borrar usuarios desde el panel tiene una falla: Backlog). Para probarlo en local: `./scripts/create-admin.sh`.
+- 🚧 Panel de administración, solo para ADMIN. Para probarlo en local: `./scripts/create-admin.sh`.
 
 🎬 [Video demostración](https://youtu.be/30RxYVl8nh8)
 
@@ -34,7 +34,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 | Parte | Tecnologías |
 |---|---|
 | Back (`backend/`) | Java 17 · Spring Boot 3.2.12 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 2.2 · Maven Wrapper |
-| Front (`frontend/airbnb_clone/`) | React 18.2 · Vite 5 · React Router 6 · Tailwind CSS 3 + Material Tailwind · JavaScript |
+| Front (`frontend/airbnb_clone/`) | React 18.2 · Vite 6 · React Router 7 · Tailwind CSS 3 + Material Tailwind · JavaScript |
 | Infra local | Docker Compose (MySQL + back + front con nginx) |
 
 Arquitectura, modelo de datos y endpoints: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -48,7 +48,7 @@ Arquitectura, modelo de datos y endpoints: [`docs/ARCHITECTURE.md`](docs/ARCHITE
 | Git | cualquiera reciente | `git --version` | https://git-scm.com/downloads |
 | Docker + Compose v2 | Docker 24+ | `docker compose version` | https://docs.docker.com/get-docker/ |
 | JDK (solo opción B) | 17 (también compila con 21) | `java -version` | SDKMAN: `sdk env install` en `backend/` (usa `backend/.sdkmanrc`) |
-| Node.js (solo opción B) | 24 LTS (verificado con 22 y 24) | `node -v` | nvm: `nvm install` en `frontend/airbnb_clone/` (usa `.nvmrc`) |
+| Node.js (solo opción B) | 24 LTS, desde 24.15 (también 22, desde 22.22.2) | `node -v` | nvm: `nvm install` en `frontend/airbnb_clone/` (usa `.nvmrc`) |
 
 > Para la **opción A** alcanza con Git y Docker. ⚠️ `sdk env install` y `nvm install` no se pudieron probar en la auditoría (sin SDKMAN/nvm en el entorno).
 
@@ -120,7 +120,7 @@ Paso a paso (cada comando en su bloque, desde la carpeta indicada):
 
 **1. Clonar** (ver opción A, pasos 1–2) y copiar los `.example`.
 
-**2. Fijar versiones** (opcional si ya tenés JDK 17+ y Node 22+). Desde `backend/`: `sdk env install` · desde `frontend/airbnb_clone/`: `nvm install`.
+**2. Fijar versiones** (opcional si ya tenés JDK 17+ y Node 22.22.2+). Desde `backend/`: `sdk env install` · desde `frontend/airbnb_clone/`: `nvm install`.
 
 **3. Levantar la DB** (desde la raíz):
 

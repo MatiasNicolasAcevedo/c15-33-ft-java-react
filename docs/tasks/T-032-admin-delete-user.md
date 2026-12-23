@@ -1,5 +1,5 @@
 # T-032 · Corregir «Borrar usuario» del panel de ADMIN, que borra a otro
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #33 mergeado) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-n7j1hn` (asignada por la nube, en lugar de `fix/T-032-admin-delete-user`) · Depende de: T-026
 - Revisa: 🧠 sesión nueva + 👤

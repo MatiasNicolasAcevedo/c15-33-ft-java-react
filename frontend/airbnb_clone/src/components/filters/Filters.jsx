@@ -13,6 +13,9 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Tope de la barra de precios: en ese valor no se limita el precio máximo.
+const MAX_PRICE = 1000;
+
 export const Filters = () => {    
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();    
@@ -23,7 +26,7 @@ export const Filters = () => {
 
     const clearFilters = () => {
         setMinValue(0), 
-        setMaxValue(1000),
+        setMaxValue(MAX_PRICE),
         setSelectedTypes([]),
         setSelectedRooms('cualquiera'),
         setSelectedBeds('cualquiera'),
@@ -33,7 +36,7 @@ export const Filters = () => {
 
     //Price inputs
     const [minValue, setMinValue] = useState(0);
-    const [maxValue, setMaxValue] = useState(1000);
+    const [maxValue, setMaxValue] = useState(MAX_PRICE);
   
     const handleMinChange = (event) => {
       const value = parseInt(event.target.value);
@@ -128,7 +131,7 @@ export const Filters = () => {
         const searchParams = new URLSearchParams();  
           
         searchParams.set('minValue', minValue);
-        searchParams.set('maxValue', maxValue);
+        if (maxValue !== MAX_PRICE) searchParams.set('maxValue', maxValue);
         searchParams.set('propType', selectedTypes);
         searchParams.set('selectedRooms', selectedRooms);
         searchParams.set('selectedBeds', selectedBeds);
@@ -154,7 +157,7 @@ export const Filters = () => {
                         <div className="pb-1 px-6">
                             <label htmlFor="minRange" className="text-sm">Valor Mínimo</label>                        
                             <input type="range"  id="minRange" min={0} max={1000} value={minValue} onChange={handleMinChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
-                            <label htmlFor="maxRange" className="text-sm">Valor Máximo</label>
+                            <label htmlFor="maxRange" className="text-sm">Valor Máximo{maxValue === MAX_PRICE && ` (${MAX_PRICE} o más)`}</label>
                             <input type="range"  id="maxRange" min={0} max={1000} value={maxValue} onChange={handleMaxChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
                         </div>                        
                         <div className="flex flex-col gap-2 md:flex-row md:gap-4 px-4">
