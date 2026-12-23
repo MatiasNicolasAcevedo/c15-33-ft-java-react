@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectAccessible, loginAsDemoOwner, seededProperty } from './support'
+import { demoGuest, expectAccessible, login, loginAsDemoOwner, seededProperty } from './support'
 
 test('home, detalle, login y registro son accesibles', async ({ page }) => {
   const { id, title } = seededProperty()
@@ -13,6 +13,12 @@ test('home, detalle, login y registro son accesibles', async ({ page }) => {
   await test.step('detalle', async () => {
     await page.goto(`/property-detail/${id}`)
     await expect(page.getByText(title)).toBeVisible()
+    await expectAccessible(page)
+  })
+
+  await test.step('reserva, con un error a la vista', async () => {
+    await page.getByRole('button', { name: 'Reservar' }).click()
+    await expect(page.getByLabel('Llegada')).toHaveAccessibleDescription('Elegí la fecha de llegada.')
     await expectAccessible(page)
   })
 
@@ -60,4 +66,16 @@ test('alta y cuenta son accesibles', async ({ page }) => {
     await expect(page.getByRole('menu')).toBeVisible()
     await expectAccessible(page)
   })
+})
+
+test('«Mis viajes» y su confirmación son accesibles', async ({ page }) => {
+  await login(page, demoGuest)
+
+  await page.goto('/trips')
+  await expect(page.getByRole('heading', { name: 'Mis viajes' })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.getByRole('button', { name: /^Cancelar viaje: Casa del lago/ }).first().click()
+  await expect(page.getByRole('dialog', { name: '¿Cancelar este viaje?' })).toBeVisible()
+  await expectAccessible(page)
 })

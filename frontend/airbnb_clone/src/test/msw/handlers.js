@@ -24,6 +24,7 @@ const catalog = [
 
 export const handlers = [
   http.get(`${API_URL}/property`, () => HttpResponse.json(catalog)),
+  http.get(`${API_URL}/property/:id/reserved-dates`, () => HttpResponse.json([])),
   http.get(`${API_URL}/property/:id`, ({ params }) => {
     const property = catalog.find(({ id }) => id === params.id)
     return property ? HttpResponse.json(property) : new HttpResponse(null, { status: 404 })

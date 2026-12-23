@@ -11,13 +11,15 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 ## Convenciones actuales
 
 - Componentes funcionales `.jsx` con `export const Nombre = (...) => {}`; una carpeta por componente (`components/cards/DetailCardHead/DetailCardHead.jsx` + `index.js` que re-exporta).
-- Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; sin `role`, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
+- Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; `notFor="ADMIN"`, cualquiera menos ese; sin ninguno, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
 - Error por campo: en un 400, `ApiError.errors` trae el motivo de cada campo. Referencia: `user/PersonalInfoForm`.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
 - Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
 - Países: la base guarda el nombre en inglés; para mostrarlo o compararlo, `components/countries/countryNames.js`.
 - Textos de los enums de la API (tipo, ambiente, servicios): solo en `components/property/propertyOptions.js`.
+- Reservas: reglas de fechas y formatos en `components/reservation/reservationDates.js` y `reservationText.js`; las fechas son textos `AAAA-MM-DD`, sin librería.
+- El encabezado es fijo: lo que recibe el foco por código lejos del principio lleva `scroll-mt-60`, para no quedar detrás.
 - Desplazamiento: `ScrollRestoration` en `Root` + `src/hooks/useLateScrollRestoration.js`, que repite la posición cuando llegan los datos.
 - Marca: `shared/Logo` y `components/footer`; el dibujo está solo en `public/favicon.svg`. Cada pantalla define su título con `useTitle("…")` de `src/hooks/useTitle.js`, antes de cualquier `return`.
 - Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.

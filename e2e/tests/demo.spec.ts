@@ -47,13 +47,20 @@ test('el huésped de demo inicia sesión', async ({ page }) => {
   await expect(page.getByText('Bienvenido: Huésped')).toBeVisible()
 })
 
-test('la app todavía no ofrece reservas', async ({ page }) => {
+test('el huésped de demo tiene un viaje reservado', async ({ page }) => {
+  await login(page, demoGuest)
+
+  await page.goto('/trips')
+
+  await expect(page.getByRole('link', { name: 'Casa del lago' }).first()).toBeVisible()
+})
+
+test('el dueño ve un aviso en lugar del botón para reservar', async ({ page }) => {
   await loginAsDemoOwner(page)
 
   await propertyCard(page, demoTitles[0]).click()
-  await expect(page.getByText('$ 180')).toBeVisible()
-  await expect(page.getByRole('button', { name: /reservar/i })).toHaveCount(0)
 
-  await page.goto('/trips')
-  await expect(page.getByText('No encontramos esta página')).toBeVisible()
+  await expect(page.getByText('$ 180')).toBeVisible()
+  await expect(page.getByText('Este alojamiento es tuyo: no podés reservarlo.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reservar' })).toHaveCount(0)
 })

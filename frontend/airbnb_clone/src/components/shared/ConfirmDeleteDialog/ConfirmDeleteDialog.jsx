@@ -4,9 +4,21 @@ import { getErrorMessage } from "../../../services/apiErrors";
 
 /**
  * Pide confirmación para borrar `item`; está cerrado si es null. Usá uno solo por pantalla, no uno por fila.
+ * Los textos de los botones son los de borrar si no se indican otros.
  * `onDelete` recibe el id y tiene que lanzar si falla; `onDeleted` se llama solo si la API confirmó.
  */
-export const ConfirmDeleteDialog = ({ item, question, warning, errorMessages, onDelete, onClose, onDeleted }) => {
+export const ConfirmDeleteDialog = ({
+  item,
+  question,
+  warning,
+  errorMessages,
+  confirmText = "Eliminar",
+  confirmingText = "Eliminando…",
+  dismissText = "Cancelar",
+  onDelete,
+  onClose,
+  onDeleted,
+}) => {
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -39,9 +51,9 @@ export const ConfirmDeleteDialog = ({ item, question, warning, errorMessages, on
         {errorMessage && <p role="alert" className="mt-4 font-normal text-red-700">{errorMessage}</p>}
       </DialogBody>
       <DialogFooter className="gap-2">
-        <Button variant="text" onClick={close} aria-disabled={deleting}>Cancelar</Button>
+        <Button variant="text" onClick={close} aria-disabled={deleting}>{dismissText}</Button>
         <Button color="red" onClick={confirm} aria-disabled={deleting}>
-          {deleting ? "Eliminando…" : "Eliminar"}
+          {deleting ? confirmingText : confirmText}
         </Button>
       </DialogFooter>
     </Dialog>

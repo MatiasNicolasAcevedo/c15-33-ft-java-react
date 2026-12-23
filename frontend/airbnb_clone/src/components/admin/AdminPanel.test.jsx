@@ -117,7 +117,7 @@ describe('borrado de un usuario por ADMIN', () => {
     const { user, deleted, dialog } = await askToDeleteBeto(noContent)
 
     expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(1)
-    expect(dialog.getByText(/la cuenta de Beto Prueba, con todas sus propiedades/)).toBeInTheDocument()
+    expect(dialog.getByText(/la cuenta de Beto Prueba, con todas sus propiedades y fotos, las reservas de esas propiedades y sus propios viajes/)).toBeInTheDocument()
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

@@ -1,7 +1,7 @@
 # T-039 · Reservar y ver «Mis viajes» en la app
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `feat/T-039-reservations-ui` (desde `main` actualizado) · Depende de: T-036, T-037, T-038 · Spec/ADR: [spec de reservas](../specs/reservations.md)
+- Rama: `claude/project-thread-vrpsz3` (la que asignó el entorno, en lugar de `feat/T-039-reservations-ui`) · Depende de: T-036, T-037, T-038 · Spec/ADR: [spec de reservas](../specs/reservations.md)
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
@@ -32,14 +32,20 @@ Un huésped reserva desde el detalle, ve su viaje en «Mis viajes» y lo puede c
 - Punta a punta a 1280 y 375 px: entrar como huésped, reservar, ver el viaje y cancelarlo. axe en `/trips`.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
-- [ ] El aviso de que no se cobra se ve antes de confirmar
-- [ ] Reservar fechas ya ocupadas muestra el motivo y no pierde lo elegido
-- [ ] El job `e2e` pasa en GitHub
-- [ ] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa → 409 tests del back y 309 del front; líneas del front de 92,22 % en `main` a 93,01 %, con Node 24
+- [x] El aviso de que no se cobra se ve antes de confirmar → arriba del botón; `ReservationCard.test.jsx` y `reservation.spec.ts`
+- [x] Reservar fechas ya ocupadas muestra el motivo y no pierde lo elegido → `ReservationCard.test.jsx`, antes de enviar y con el 409 de la API
+- [x] El job `e2e` pasa en GitHub → en verde sobre `cb5af6b`; se vuelve a comprobar en el commit que se mergea
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR → 40 de 40 pruebas de punta a punta contra `dev.sh`
 
-## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+## Notas de implementación
+- `DetailCardPrice` se reemplazó por `ReservationCard`, que incluye el precio.
+- El dueño se reconoce pidiendo sus propiedades (`GET property/user/{id}`): `user.propertyIds` queda viejo si publicó algo después de entrar, y la API no publica quién es el dueño.
+- Después de iniciar sesión desde «Reservar» no se reserva solo: la persona vuelve a la tarjeta con lo elegido y confirma.
+- `ProtectedRoute` suma `notFor`, porque «Mis viajes» es para cualquier sesión menos ADMIN.
+- «Próximos» incluye el viaje en curso, hasta el día de salida. Cancelar depende solo de `cancellable`.
+- En celular la confirmación quedaba detrás del encabezado fijo: se corrigió con `scroll-mt-60` y lo comprueba `reservation.spec.ts`.
+- `demo.spec.ts` y `Routes.test.jsx` comprobaban que no hubiera reservas ni `/trips`: ahora comprueban lo contrario.
 
-## Resultado  _(al cerrar)_
-- Pendiente.
+## Resultado
+- Qué cambió: reservar desde el detalle, «Mis viajes», avisos de borrado y un viaje en los datos de demo · Pendientes → ninguno

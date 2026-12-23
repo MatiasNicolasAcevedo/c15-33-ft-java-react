@@ -1,5 +1,5 @@
 # T-041 · Mejorar la búsqueda y los resultados
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #46 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-leyy3r`, asignada por el entorno (desde `main` actualizado) · Depende de: T-035, T-036 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

@@ -8,6 +8,7 @@ import FilteredFilters from '../../filteredProperties/FilteredFilters'
 import FilteredSearch from '../../filteredProperties/FilteredSearch'
 import FilteredSubcategory from '../../filteredProperties/FilteredSubcategory'
 import { DetailContainerCard } from '../../cards'
+import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
@@ -33,7 +34,7 @@ describe('Cards del catálogo', () => {
       <MemoryRouter initialEntries={[url]}>
         <Routes>
           <Route path={path} element={element} />
-          <Route path="/property-detail/:id" element={<DetailContainerCard />} />
+          <Route path="/property-detail/:id" element={<AuthProvider><DetailContainerCard /></AuthProvider>} />
         </Routes>
       </MemoryRouter>
     )

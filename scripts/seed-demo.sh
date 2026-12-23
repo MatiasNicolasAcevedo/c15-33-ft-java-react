@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crea por la API el dueño demo (OWNER), sus 12 propiedades de muestra y un huésped demo (USER).
+# Crea por la API el dueño demo (OWNER), sus 12 propiedades de muestra y un huésped demo (USER) con un viaje reservado.
 # Idempotente: solo agrega lo que falta.
 # Uso: ./scripts/seed-demo.sh [URL_DEL_BACK]   (por defecto http://localhost:8080)
 # Credenciales SOLO para local. Las imágenes de scripts/demo-images son ilustraciones propias.
@@ -32,7 +32,8 @@ register "$GUEST" Huésped Demo USER
 
 TOKEN=$(login "$USERNAME")
 [ -n "$TOKEN" ] || { echo "❌ login de $USERNAME falló"; exit 1; }
-[ -n "$(login "$GUEST")" ] || { echo "❌ login de $GUEST falló"; exit 1; }
+GUEST_TOKEN=$(login "$GUEST")
+[ -n "$GUEST_TOKEN" ] || { echo "❌ login de $GUEST falló"; exit 1; }
 
 # Las propiedades del usuario demo, incluidas las inactivas: así una segunda corrida no duplica.
 OWNER_ID=$(curl -fs -H "Authorization: Bearer $TOKEN" "$BASE/user/username/$USERNAME" | sed -n 's/^{"id":"\([^"]*\)".*/\1/p')
@@ -94,4 +95,23 @@ property depto-lago.jpg "Departamento con balcón al lago" \
   90 Argentina "Villa Carlos Paz" apartment lake 1 3 1 "wifi,kitchen,heating,parking_lot"
 
 echo "propiedades demo: $CREATED creadas, $((TOTAL - CREATED)) ya existían"
+
+# Un viaje próximo para el huésped. Si ya tiene uno que se puede cancelar, no agrega otro.
+days_ahead() { date -d "+$1 days" +%F 2>/dev/null || date -v "+$1d" +%F; } # GNU o macOS
+TRIPS=$(curl -fs -H "Authorization: Bearer $GUEST_TOKEN" "$BASE/reservation/mine") \
+  || { echo "❌ no se pudieron leer los viajes de $GUEST"; exit 1; }
+case "$TRIPS" in
+  *'"cancellable":true'*) echo "el huésped demo ya tenía un viaje próximo" ;;
+  *)
+    LAKE_ID=$(curl -fs "$BASE/property" | grep -o '"id":"[^"]*","title":"Casa del lago"' | head -n 1 | cut -d '"' -f 4)
+    [ -n "$LAKE_ID" ] || { echo "❌ no se encontró «Casa del lago» para reservarla"; exit 1; }
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/reservation" -H "Authorization: Bearer $GUEST_TOKEN" \
+      -H 'Content-Type: application/json' \
+      -d '{"propertyId":"'"$LAKE_ID"'","checkIn":"'"$(days_ahead 30)"'","checkOut":"'"$(days_ahead 34)"'","guests":2}')
+    case "$code" in
+      201) echo "viaje demo reservado en «Casa del lago»" ;;
+      409) echo "⚠️ otra persona ya reservó «Casa del lago» en esas fechas: el huésped demo queda sin viaje" ;;
+      *) echo "❌ no se pudo reservar el viaje demo (HTTP $code)"; exit 1 ;;
+    esac ;;
+esac
 echo "✅ login demo OK · dueño: $USERNAME · huésped: $GUEST · contraseña: $PASSWORD"
