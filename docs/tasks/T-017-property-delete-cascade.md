@@ -1,5 +1,5 @@
 # T-017 · Evitar que borrar una propiedad elimine a su dueño
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #18 mergeado) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-at6g2n` (asignada por la nube, en lugar de `fix/T-017-property-delete-cascade`) · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
@@ -41,8 +41,6 @@ Borrar una propiedad elimina la propiedad, su ubicación y sus imágenes; el usu
 
 - Arreglo: `Property.user` queda sin cascada. `User.properties` la conserva, así que borrar un usuario sigue borrando sus propiedades.
 - `AuthorizationIntegrationTest` creaba al dueño a través de la cascada; ahora lo guarda antes, con las mismas comprobaciones.
-- Apilado sobre el PR #17 (T-031): se mergea después, con la base en `main`.
-- Pendiente: revisión independiente y merge.
 
 ## Resultado
 - PR: [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18) · Qué cambió: borrar una propiedad ya no toca la cuenta del dueño ni sus otras propiedades · Pendientes → ninguno

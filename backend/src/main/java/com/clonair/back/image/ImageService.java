@@ -20,6 +20,12 @@ public interface ImageService {
     
     public void delete(String id) throws Exception;
 
+    /** Reemplaza el contenido solo si la imagen es de una propiedad del usuario autenticado. */
+    public void replaceOwned(MultipartFile input, String id) throws Exception;
+
+    /** Borra solo si la imagen es de una propiedad del usuario autenticado. */
+    public void deleteOwned(String id) throws Exception;
+
     public String getUrl(String id);
 
     public String generateImageUrl(String id);

@@ -4,13 +4,12 @@
 
 ## En revisión
 
-- [T-017](tasks/T-017-property-delete-cascade.md) · Borrar una propiedad elimina la cuenta del dueño · [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18).
+- [T-018](tasks/T-018-image-ownership.md) · Cualquier usuario pisa o borra imágenes ajenas · [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-018](tasks/T-018-image-ownership.md) | 🔴 Cualquier usuario pisa o borra imágenes ajenas | T-010, T-031 |
 | [T-012](tasks/T-012-image-contract.md) | 🔴 La home se rompe con una propiedad; las fotos no se ven | T-018 |
 | [T-011](tasks/T-011-home-error-state.md) | La home cae si la API falla | T-012 |
 | [T-019](tasks/T-019-public-data-exposure.md) | Mails y perfiles expuestos; propiedades inactivas visibles | T-010, T-031 |
@@ -85,4 +84,4 @@
 
 ## Hecho
 
-T-000 a T-010, T-015 y T-016, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-015, T-016 y T-017, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
