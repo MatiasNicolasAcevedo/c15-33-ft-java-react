@@ -1,9 +1,11 @@
 import { transferableAbortController } from 'node:util'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_URL } from '../services/config'
+import { seriousViolations } from '../test/axe'
+import { DEFAULT_TITLE } from '../hooks/useTitle'
 import { server } from '../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../test/session'
 import { Router } from './Routes'
@@ -168,4 +170,74 @@ it('«Cuenta» no le ofrece a un ADMIN las propiedades, que son de OWNER', async
 
   expect(await screen.findByText('Administrador')).toBeInTheDocument()
   expect(screen.queryByText('Información de las propiedades')).not.toBeInTheDocument()
+})
+
+it('«Saltar al contenido» recibe el foco con el primer Tab y lleva a main', async () => {
+  const user = userEvent.setup()
+  openPage('/')
+  await screen.findByText('Casa de prueba')
+
+  await user.tab()
+  expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+
+  expect(screen.getByRole('main')).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('link', { name: /Casa de prueba/ })).toHaveFocus()
+})
+
+describe('marca', () => {
+  it('la home muestra el logo, un pie con el repositorio y no tiene fallas graves de axe', async () => {
+    openPage('/')
+    await screen.findByText('Casa de prueba')
+
+    expect(screen.getByRole('link', { name: /^Clonair/ })).toHaveAttribute('href', '/')
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText(/proyecto de portfolio/)).toBeVisible()
+    expect(footer.getByRole('link', { name: 'Código en GitHub' }))
+      .toHaveAttribute('href', 'https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react')
+    expect(footer.getByRole('link', { name: 'Equipo de No Country' })).toBeVisible()
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('el pie también está en la página de error', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    openPage('/no-existe')
+
+    expect(await screen.findByRole('contentinfo')).toBeVisible()
+    expect(document.title).toBe('No encontramos esta página · Clonair')
+  })
+
+  it('el título cambia al pasar de la home a un detalle y al volver', async () => {
+    const user = userEvent.setup()
+    openPage('/')
+
+    await user.click(await screen.findByRole('link', { name: /Casa de prueba/ }))
+    await waitFor(() => expect(document.title).toBe('Casa de prueba · Clonair'))
+
+    await user.click(screen.getByRole('link', { name: /^Clonair/ }))
+    await waitFor(() => expect(document.title).toBe(DEFAULT_TITLE))
+  })
+
+  it.each([
+    ['/property-detail/no-existe', null, 'Alojamiento no encontrado'],
+    ['/filtered-properties/Playa', null, 'Alojamientos: Playa'],
+    ['/filtered-search?destination=Argentina', null, 'Alojamientos en Argentina'],
+    ['/filtered-filters', null, 'Alojamientos filtrados'],
+    ['/properties', null, 'Iniciá sesión'],
+    ['/admin-panel', 'USER', 'Sin permiso'],
+    ['/admin-panel', 'ADMIN', 'Panel de administración'],
+    ['/property-register', 'OWNER', 'Publicar una propiedad'],
+    ['/properties', 'OWNER', 'Tus propiedades'],
+    ['/properties-form/casa-1', 'OWNER', 'Editar propiedad'],
+    ['/account-settings', 'OWNER', 'Cuenta'],
+    ['/personal-info', 'OWNER', 'Información personal'],
+  ])('título de %s (%s)', async (path, role, title) => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    if (role) signInAs(role)
+
+    openPage(path)
+
+    await waitFor(() => expect(document.title).toBe(`${title} · Clonair`))
+  })
 })
