@@ -1,5 +1,6 @@
 package com.clonair.back.property;
 
+import com.clonair.back.reservation.ReservationService;
 import com.clonair.back.security.config.SecurityConfig;
 import com.clonair.back.security.jwt.JwtAuthenticationFilter;
 import com.clonair.back.security.jwt.JwtService;
@@ -33,6 +34,8 @@ class PropertyControllerTest {
 
     @MockBean
     private PropertyService propertyService;
+    @MockBean
+    private ReservationService reservationService;
     @MockBean
     private JwtService jwtService;
     @MockBean
