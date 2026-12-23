@@ -1,5 +1,5 @@
 # T-036 · Completar el detalle de la propiedad
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #42 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `feat/T-036-property-detail` (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

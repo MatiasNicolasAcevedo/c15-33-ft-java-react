@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -214,6 +215,20 @@ class ReservationIntegrationTest {
         // El precio posterior no cambia lo reservado.
         assertThat(trip.path("total").decimalValue()).isEqualByComparingTo("241");
         assertThat(trips.toString()).doesNotContain(owner.getUsername(), guest.getUsername());
+    }
+
+    @Test
+    void getMine_showsTheFirstUploadedPhotoAsCover() {
+        // El orden de subida es el inverso al de los ids, y la del id más bajo es anterior a la columna.
+        List<Image> byId = Stream.generate(() -> createImage(property)).limit(3)
+                .sorted(Comparator.comparing(Image::getId)).toList();
+        setPosition(byId.get(1), 1);
+        setPosition(byId.get(2), 0);
+        reserve(guest, START, START.plusDays(2));
+
+        JsonNode trips = exchange(HttpMethod.GET, RESERVATIONS + "/mine", guest, null).getBody();
+
+        assertThat(trips.get(0).path("imageId").asText()).isEqualTo(byId.get(2).getId());
     }
 
     @Test
@@ -420,6 +435,11 @@ class ReservationIntegrationTest {
         image.setContent(new byte[]{1, 2, 3});
         image.setProperty(target);
         return imageRepository.save(image);
+    }
+
+    private void setPosition(Image image, int position) {
+        image.setPosition(position);
+        imageRepository.save(image);
     }
 
     private User createUser(Role role) {

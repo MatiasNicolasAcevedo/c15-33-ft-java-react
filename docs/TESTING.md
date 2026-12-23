@@ -86,7 +86,7 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 
 T-040 agrega [ProfileUpdateIntegrationTest](../backend/src/test/java/com/clonair/back/user/ProfileUpdateIntegrationTest.java) (quién edita, qué se guarda y que el rol, el mail y la contraseña no cambien), los casos de `PersonalInfoForm.test.jsx` y [profile.spec.ts](../e2e/tests/profile.spec.ts). Este último registra una cuenta por corrida, porque cambiar el nombre de la de demo rompería a los tests que corren a la vez; contra `dev.sh`, esa cuenta queda en la DB de desarrollo.
 
-T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las cuatro propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, y la app no ofrece reservas. Si cambiás esos datos, cambiá también el test.
+T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las 12 propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, cada ambiente de la barra muestra las suyas, el huésped de demo inicia sesión, y la app no ofrece reservas. Si cambiás esos datos, cambiá también el test.
 
 T-035 suma a `Routes.test.jsx` el logo, el pie, el título de cada pantalla y «Saltar al contenido», y agrega [brand.spec.ts](../e2e/tests/brand.spec.ts): comprueba lo mismo en un navegador y que el ícono de la pestaña exista.
 

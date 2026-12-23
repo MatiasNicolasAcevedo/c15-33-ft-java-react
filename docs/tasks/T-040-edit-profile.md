@@ -31,7 +31,7 @@ Cada usuario edita sus datos y los ve guardados al recargar.
 - RTL: guardar, error por campo, error de la API sin perder lo escrito.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa. Evidencia: 2026-12-23, 378 → 406 tests del back (93,59 % → 95,13 % de líneas) y 212 → 219 del front (91,34 % → 91,58 %, con Node 24)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa. Evidencia: 2026-12-23, con `main` incorporada (PR 44), 381 → 409 tests del back (93,61 % → 95,14 % de líneas) y 213 → 220 del front (91,35 % → 91,59 %, con Node 24)
 - [x] Los usuarios creados por los scripts, con país `AR`, pueden guardar. Evidencia: `demo-owner` desde el navegador; `demo-admin` por la API con el país en `AR`; `profile.spec.ts` usa una cuenta con `AR`
 - [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR. Evidencia: guardado y error por campo; 26 pruebas de punta a punta contra `dev.sh`. Las capturas están en los archivos del proyecto (`etapa4/T-040/`), no incrustadas en el PR
 
