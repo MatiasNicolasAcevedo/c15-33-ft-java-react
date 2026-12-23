@@ -45,22 +45,21 @@ public class UserServiceImp implements UserService {
                 .toList();
     }
 
+    /** Reemplaza los datos del perfil propio. Ni ADMIN edita los ajenos, existan o no. */
     @Override
-    public void update(String id, String token, UserRequest request) throws Exception {
-        User user = findById(id);
-        if (user != null) {
-            // Actualizar los campos del usuario con los datos proporcionados en el UserRequest
-            user.setFirstname(request.firstname());
-            user.setLastname(request.lastname());
-            user.setCountry(request.country());
-            user.setContact(request.contact());
-            user.setDescription(request.description());
+    public UserResponse update(String id, UserRequest request) {
+        obtenerUsuarioActual()
+                .filter(current -> current.getId().equals(id))
+                .orElseThrow(() -> new ForbiddenException("No tiene permiso para editar este perfil"));
+        User user = userRepository.findById(id).orElseThrow(() -> new NotFoundException("User not found"));
 
-            // Guardar los cambios en la base de datos
-            userRepository.save(user);
-        } else {
-            throw new NotFoundException("User not found");
-        }
+        user.setFirstname(request.firstname());
+        user.setLastname(request.lastname());
+        user.setCountry(request.country());
+        user.setContact(request.contact());
+        user.setDescription(request.description());
+
+        return mapUserToResponse(userRepository.save(user));
     }
 
     @Override

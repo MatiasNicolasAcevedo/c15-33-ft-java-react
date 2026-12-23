@@ -12,7 +12,7 @@ const ownerSections = [
     {
       id: 1,
       title: "Información personal",
-      description: "Consultá los datos personales de tu cuenta.",
+      description: "Consultá y editá tus datos personales.",
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },
@@ -29,7 +29,7 @@ const ownerSections = [
     {
         id: 1,
       title: "Información personal",
-      description: "Consultá los datos personales de tu cuenta.",
+      description: "Consultá y editá tus datos personales.",
       path: "/personal-info",
       icon: <FontAwesomeIcon icon={faAddressCard} />,
     },

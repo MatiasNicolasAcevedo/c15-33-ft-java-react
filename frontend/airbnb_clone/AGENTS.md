@@ -13,19 +13,22 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Componentes funcionales `.jsx` con `export const Nombre = (...) => {}`; una carpeta por componente (`components/cards/DetailCardHead/DetailCardHead.jsx` + `index.js` que re-exporta).
 - Rutas: todas en `src/routes/Routes.jsx` (`createBrowserRouter`, hijas de `Root`). Si no es pública, va dentro de `ProtectedRoute` (`role="OWNER"` o `"ADMIN"`; sin `role`, cualquier sesión), con su fila en la matriz de `docs/ARCHITECTURE.md` y en `Routes.test.jsx`.
 - API: **todas** las llamadas en `src/services/apiRequests.jsx` (`fetch`, token en `localStorage`). Los componentes no llaman a `fetch` directo.
+- Error por campo: en un 400, `ApiError.errors` trae el motivo de cada campo. Referencia: `user/PersonalInfoForm`.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
+- Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
+- Países: la base guarda el nombre en inglés; para mostrarlo o compararlo, `components/countries/countryNames.js`.
 - Textos de los enums de la API (tipo, ambiente, servicios): solo en `components/property/propertyOptions.js`.
 - Alta y edición de una propiedad: un solo formulario, `components/property/PropertyForm.jsx`.
 - Tabla que en celular se ve como tarjetas: `components/admin/AdminPanel.jsx`, con los roles de ARIA puestos a mano.
 - Desplazamiento: `ScrollRestoration` en `Root` + `src/hooks/useLateScrollRestoration.js`, que repite la posición cuando llegan los datos.
 - Marca: `shared/Logo` y `components/footer`; el dibujo está solo en `public/favicon.svg`. Cada pantalla define su título con `useTitle("…")` de `src/hooks/useTitle.js`, antes de cualquier `return`.
 - Confirmar un borrado: `ConfirmDeleteDialog` de `components/shared`, uno solo por pantalla y fuera de las filas; con uno por fila se abren todos y se borra otro.
-- Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`).
+- Estado de sesión: `src/context/authContext.jsx` (`useAuth()` → `user`, `isAdmin`, `isOwner`). Después de guardar el perfil, `updateSessionUser(perfil)` actualiza el saludo.
 - Estilos: Tailwind en `className` + componentes de `@material-tailwind/react`; íconos FontAwesome.
 - Accesibilidad (T-027): listas con `shared/SelectField` (no el `Select` de Material Tailwind, que falla con el teclado); enlaces con aspecto de botón con `shared/ButtonLink` (nunca `<Link><Button>`); `Input` con `id` + `labelProps={{ htmlFor }}`; `Dialog` con `aria-label`; al enviar, `aria-disabled` en lugar de `disabled` para no perder el foco; «Reintentar» con `src/hooks/useRetryFocus.js`.
 - Indentación mayormente 2 espacios (hay archivos con 4: respetá el del archivo que tocás).
 - Referencia de componente: `components/shared/HostCardItem/HostCardItem.jsx` (simple) y `components/shared/CardContainer/CardContainer.jsx` (con datos de la API).
-- Referencias de tests: `components/shared/HostCardItem/HostCardItem.test.jsx` (RTL), `components/shared/CardContainer/CardContainer.test.jsx` (pantalla con datos de la API) y `services/apiRequests.test.js` (MSW). Setup y handlers en `src/test/`; importá las funciones desde `vitest`, sin globals. Ver [TESTING](../../docs/TESTING.md) §3/§5.
+- Referencias de tests: `components/shared/HostCardItem/HostCardItem.test.jsx` (RTL), `components/shared/CardContainer/CardContainer.test.jsx` (pantalla con datos de la API) y `services/apiRequests.test.js` (MSW). Setup y handlers en `src/test/`; para abrir una URL con el router real, `openPage` de `src/test/openPage.jsx`; importá las funciones desde `vitest`, sin globals. Ver [TESTING](../../docs/TESTING.md) §3/§5.
 
 ## Cuidado
 

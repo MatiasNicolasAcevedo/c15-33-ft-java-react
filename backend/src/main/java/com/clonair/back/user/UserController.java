@@ -1,10 +1,10 @@
 
 package com.clonair.back.user;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -31,20 +31,10 @@ public class UserController {
         return ResponseEntity.ok(userService.getAll(token));
     }
 
-    /*
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateUser(
-            @PathVariable String id,
-            @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token,
-            @RequestBody UserRequest userRequest) {
-        try {
-            userService.update(id, token, userRequest);
-            return ResponseEntity.ok("User updated successfully");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        }
+    public ResponseEntity<UserResponse> update(@PathVariable String id, @Valid @RequestBody UserRequest request) {
+        return ResponseEntity.ok(userService.update(id, request));
     }
-    */
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id, @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token) throws Exception {

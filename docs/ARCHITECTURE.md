@@ -101,7 +101,7 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `DELETE property/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
-| `PUT user/{id}` | — | ⚠️ comentado en el back (Backlog P2). `user/PersonalInfoForm` es de solo lectura |
+| `PUT user/{id}` | `user/PersonalInfoForm` | 200 con el perfil actualizado; solo el propio, tampoco ADMIN. Reglas en `UserRequest`: reemplaza los cinco campos, así que un opcional que no llega queda vacío. Ignora mail, contraseña y rol |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
@@ -132,6 +132,7 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 | `PUT img/{id}`, `DELETE img/{id}` | 401 | 403 | 403 | ✅ | 403 |
 | `GET user` | 401 | 403 | 403 | 403 | ✅ |
 | `GET user/{id}`, `GET user/username/{u}` | 401 | solo el propio | 403 | ✅ | ✅ |
+| `PUT user/{id}` | 401 | solo el propio | 403 | ✅ | solo el propio |
 | `DELETE user/{id}` | 401 | 403 | 403 | 403 | ✅ |
 
 **Pantallas.** `src/routes/ProtectedRoute.jsx` las aplica en `Routes.jsx` y las comprueba `Routes.test.jsx`. Es una ayuda de uso: la seguridad la da la API.
@@ -149,7 +150,7 @@ Mientras se restaura la sesión se muestra «Cargando…». Si la sesión vence 
 
 `GlobalExceptionHandler` extiende `ResponseEntityExceptionHandler` para conservar los códigos MVC (JSON inválido 400, método 405, media type 415) y mapear excepciones de dominio a 400/403/404/409. Seguridad usa `SecurityProblemHandler` tanto en `AuthenticationEntryPoint`/`AccessDeniedHandler` como en el filtro JWT. Credenciales malas y usuario desconocido devuelven el mismo 401 y challenge `WWW-Authenticate: Bearer`. Un Bearer inválido produce 401 también en rutas públicas; no se cambia su acceso anónimo.
 
-La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest` y `PropertyRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. Un JSON con un valor que no se puede convertir, como una fecha imposible, responde igual con el primer campo que falla. Las reglas que comprueba un servicio usan el mismo formato: `new BadRequestException(Map.of("guests", "admite hasta 3"))`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
+La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest`, `PropertyRequest` y `UserRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. Un JSON con un valor que no se puede convertir, como una fecha imposible, responde igual con el primer campo que falla. Las reglas que comprueba un servicio usan el mismo formato: `new BadRequestException(Map.of("guests", "admite hasta 3"))`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 

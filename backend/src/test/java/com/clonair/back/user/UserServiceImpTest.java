@@ -1,5 +1,6 @@
 package com.clonair.back.user;
 
+import com.clonair.back.common.error.ForbiddenException;
 import com.clonair.back.property.Property;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -60,5 +62,15 @@ class UserServiceImpTest {
         assertThat(response).isEqualTo(new UserResponse("user-id", "owner@example.test",
                 "Test", "Owner", "Argentina", Role.OWNER, List.of("property-id"),
                 "test-contact", "test-description"));
+    }
+
+    @Test
+    void update_whenAdminEditsAnotherProfile_throwsWithoutReadingIt() {
+        authenticate(User.builder().id("admin-id").role(Role.ADMIN).build());
+        UserRequest request = new UserRequest("Ana", "Prueba", "Argentina", null, null);
+
+        assertThatThrownBy(() -> userService.update("user-id", request)).isInstanceOf(ForbiddenException.class);
+
+        verifyNoInteractions(userRepository);
     }
 }

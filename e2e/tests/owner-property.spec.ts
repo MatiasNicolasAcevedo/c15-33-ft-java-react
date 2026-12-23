@@ -13,7 +13,7 @@ async function openMyProperties(page: Page) {
 }
 
 test('el propietario publica una propiedad con foto y la borra sin perder lo demás', async ({ page }, testInfo) => {
-  const title = `Cabaña ${testInfo.project.name} ${Date.now()}`
+  const title = `Cabaña ${testInfo.project.name} ${testInfo.repeatEachIndex} ${Date.now()}`
   await loginAsDemoOwner(page)
 
   await test.step('publicar', async () => {

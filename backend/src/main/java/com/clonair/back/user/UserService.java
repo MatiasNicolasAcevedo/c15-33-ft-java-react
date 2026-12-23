@@ -18,7 +18,7 @@ public interface UserService {
 
     public List<UserResponse> getAll(String token) throws Exception;
 
-    public void update(String id, String token, UserRequest request) throws Exception;
+    public UserResponse update(String id, UserRequest request);
 
     public void delete(String id, String token) throws Exception;
     

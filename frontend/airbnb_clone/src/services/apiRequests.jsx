@@ -1,6 +1,15 @@
 import { ApiError } from './apiErrors';
 import { API_URL } from './config';
 
+/** Campos que rechazó la API, si la respuesta los nombra. */
+async function readFieldErrors(response) {
+    try {
+        return (await response.json()).errors ?? {}
+    } catch {
+        return {}
+    }
+}
+
 /** fetch que lanza ApiError si la API rechaza el pedido o no hay conexión. */
 async function requestOrThrow(path, options) {
     let response
@@ -10,7 +19,7 @@ async function requestOrThrow(path, options) {
         throw new ApiError(0)
     }
     if (!response.ok) {
-        throw new ApiError(response.status)
+        throw new ApiError(response.status, response.status === 400 ? await readFieldErrors(response) : {})
     }
     return response
 }
@@ -40,7 +49,6 @@ export async function register(userData) {
 export function logout() {
     if (localStorage.getItem('token')) {
         localStorage.removeItem('token');
-        console.log('Sesión cerrada correctamente.')
     }
 }
 
@@ -141,6 +149,20 @@ export async function getSessionUser() {
     }
 }
 
+/** Guarda los datos del perfil propio y devuelve el perfil actualizado, o lanza ApiError. */
+export async function updateProfile(id, profile) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const response = await requestOrThrow(`/user/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(profile)
+    })
+    return await response.json()
+}
+
 /** Borra la cuenta con sus propiedades, o lanza ApiError. */
 export async function deleteUser (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
@@ -186,24 +208,12 @@ export async function getUser (username) {
         }
 }
 
+/** Catálogo público, o lanza ApiError; también si la respuesta no es una lista. */
 export async function getAllProperties () {
-    try {
-        const response = await fetch(`${API_URL}/property`, {
-            method: 'GET',
-            headers: {
-            }
-        })
-
-        if(response.ok){
-            const data = await response.json()
-            return data
-        } else {
-            console.error('error de respuesta');
-        }
-        
-    } catch (error) {
-        console.error('Error de red:', error);
-    }
+    const response = await requestOrThrow('/property')
+    const properties = await response.json()
+    if (!Array.isArray(properties)) throw new ApiError(response.status)
+    return properties
 }
 
 /** Propiedad por id, o lanza ApiError (404 si no existe o está inactiva y es ajena). */
@@ -263,7 +273,6 @@ export async function getImageUrlById (id) {
         if(response.ok){
             const blob = await response.blob();
             const imageUrl = URL.createObjectURL(blob);
-            console.log('URL de la imagen:', imageUrl);
             return imageUrl;
         } else {
             console.error('error de respuesta');

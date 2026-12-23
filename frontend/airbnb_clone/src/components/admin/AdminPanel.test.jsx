@@ -8,7 +8,7 @@ import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem } from '../../test/session'
 
-const beto = { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto', lastname: 'Gómez' }
+const beto = { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto', lastname: 'Gómez', country: 'Spain' }
 const caro = { ...ana, id: 'user-test-3', username: 'caro@example.test', firstname: 'Caro', role: 'USER', country: 'AR' }
 const admin = { ...ana, id: 'user-test-4', username: 'admin@example.test', firstname: 'Admin', role: 'ADMIN' }
 
@@ -19,7 +19,7 @@ const openPropertiesOf = async (user, { username }) =>
 
 describe('listado de usuarios', () => {
   it('muestra los datos en español, sin identificadores ni fallas graves de axe', async () => {
-    server.use(usersHandler(ana, caro, admin))
+    server.use(usersHandler(ana, beto, caro, { ...admin, country: null }))
     render(<AdminPanel />)
 
     const table = within(await screen.findByRole('table', { name: 'Usuarios' }))
@@ -29,7 +29,9 @@ describe('listado de usuarios', () => {
     expect(row.getByText('Huésped')).toBeVisible()
     expect(row.getByText('Argentina')).toBeVisible()
     expect(row.queryByRole('button', { name: /^Propiedades/ })).not.toBeInTheDocument()
-    expect(table.getByText('Propietario')).toBeVisible()
+    expect(within(table.getByRole('row', { name: /Beto Gómez/ })).getByText('España')).toBeVisible()
+    expect(within(table.getByRole('row', { name: /Admin Prueba/ })).getAllByText('Sin datos')).toHaveLength(2)
+    expect(table.getAllByText('Propietario')).toHaveLength(2)
     expect(table.getByText('Administrador')).toBeVisible()
     expect(screen.queryByText(caro.id)).not.toBeInTheDocument()
     expect(await seriousViolations()).toEqual([])

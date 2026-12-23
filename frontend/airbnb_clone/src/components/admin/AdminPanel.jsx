@@ -5,6 +5,7 @@ import { countries } from "countries-list";
 import { useEffect, useRef, useState } from "react";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { UserPropertiesDialog } from "./UserPropertiesDialog";
+import { countryLabel } from "../countries/countryNames";
 import { LoadError, LoadingState, SelectField } from "../shared";
 import { useLoad } from "../../hooks/useLoad";
 import { useRetryFocus } from "../../hooks/useRetryFocus";
@@ -33,7 +34,7 @@ const roleOptions = [
 const columns = ["Usuario", "Tipo", "Contacto", "País", "Acciones"];
 
 /** Algunas cuentas guardan el código del país («AR») en lugar del nombre. */
-const countryName = (country) => countries[country]?.name ?? country;
+const countryName = (country) => country ? countryLabel(countries[country]?.name ?? country) : "Sin datos";
 
 /** Celda de la tabla. En celular la fila es una tarjeta sin encabezado: cada dato lleva su etiqueta. */
 const Cell = ({ label, children }) => (
@@ -136,7 +137,7 @@ export const AdminPanel = () => {
                   </Cell>
                   <Cell label="Tipo">{roleNames[user.role]}</Cell>
                   <Cell label="Contacto"><span className="[overflow-wrap:anywhere]">{user.contact || "Sin datos"}</span></Cell>
-                  <Cell label="País">{countryName(user.country) || "Sin datos"}</Cell>
+                  <Cell label="País">{countryName(user.country)}</Cell>
                   <Cell>
                     <div className="flex items-center gap-2">
                       {user.role === "OWNER" && (

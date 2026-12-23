@@ -47,16 +47,12 @@ test('el huésped de demo inicia sesión', async ({ page }) => {
   await expect(page.getByText('Bienvenido: Huésped')).toBeVisible()
 })
 
-test('el detalle y la cuenta no ofrecen reservas ni ediciones que no existen', async ({ page }) => {
+test('la app todavía no ofrece reservas', async ({ page }) => {
   await loginAsDemoOwner(page)
 
   await propertyCard(page, demoTitles[0]).click()
   await expect(page.getByText('$ 180')).toBeVisible()
   await expect(page.getByRole('button', { name: /reservar/i })).toHaveCount(0)
-
-  await page.goto('/personal-info')
-  await expect(page.getByRole('textbox', { name: 'Primer nombre' })).toHaveValue('Demo')
-  await expect(page.getByRole('button', { name: /guardar|editar/i })).toHaveCount(0)
 
   await page.goto('/trips')
   await expect(page.getByText('No encontramos esta página')).toBeVisible()
