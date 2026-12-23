@@ -169,3 +169,17 @@ it('«Cuenta» no le ofrece a un ADMIN las propiedades, que son de OWNER', async
   expect(await screen.findByText('Administrador')).toBeInTheDocument()
   expect(screen.queryByText('Información de las propiedades')).not.toBeInTheDocument()
 })
+
+it('«Saltar al contenido» recibe el foco con el primer Tab y lleva a main', async () => {
+  const user = userEvent.setup()
+  openPage('/')
+  await screen.findByText('Casa de prueba')
+
+  await user.tab()
+  expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+
+  expect(screen.getByRole('main')).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('link', { name: /Casa de prueba/ })).toHaveFocus()
+})
