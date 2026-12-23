@@ -12,12 +12,14 @@ const FilteredFilters = () => {
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
 
-    const minValue = queryParams.get('minValue');
-    const maxValue = queryParams.get('maxValue');
-    const selectedTypes = queryParams.get('propType').split(',');
-    const selectedRooms = queryParams.get('selectedRooms');
-    const selectedBeds = queryParams.get('selectedBeds');
-    const selectedBaths = queryParams.get('selectedBaths');    
+    // Un filtro ausente o vacío no filtra.
+    const minValue = queryParams.get('minValue') || 0;
+    const maxValue = queryParams.get('maxValue') || Infinity;
+    // ''.split(',') da [''], que no coincide con ninguna categoría.
+    const selectedTypes = queryParams.get('propType')?.split(',').filter(Boolean) ?? [];
+    const selectedRooms = queryParams.get('selectedRooms') || 'cualquiera';
+    const selectedBeds = queryParams.get('selectedBeds') || 'cualquiera';
+    const selectedBaths = queryParams.get('selectedBaths') || 'cualquiera';
     const checkboxString = queryParams.get('services');
     const initialCheckboxes = checkboxString ? JSON.parse(checkboxString) : {};
 
@@ -30,7 +32,7 @@ const FilteredFilters = () => {
             try {           
                 const properties = await getAllProperties();                
                 const filteredProperties = properties.filter(property => {                
-                    const priceRange = property.value >= parseInt(minValue) && property.value <= parseInt(maxValue);                    
+                    const priceRange = property.value >= Number(minValue) && property.value <= Number(maxValue);                    
                     const propertyTypeSelected = selectedTypes.length === 0 || selectedTypes.includes(property.category);                    
                     const roomsMatch = selectedRooms === 'cualquiera' || property.bedroom == selectedRooms;
                     const bedsMatch = selectedBeds === 'cualquiera' || property.bed == selectedBeds;
