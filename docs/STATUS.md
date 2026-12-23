@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-028_
+_Actualizado: 2026-12-23 · planificación de la iteración 4_
 
 ## Próximo paso exacto
 
@@ -8,7 +8,8 @@ _Actualizado: 2026-12-23 · T-028_
 2. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 3. Publicar `v0.1.0` con la CI en verde en `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
 
-La cola terminó con T-028 ([PR #37](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/37), mergeado). Lo que sigue está sin refinar en el [Backlog](BACKLOG.md).
+4. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035, T-036, T-037 y T-038 se pueden hacer en paralelo. Orden y dependencias en el [Backlog](BACKLOG.md). No se mergean antes de fijar el commit de `v0.1.0`.
+5. 👤 Elegir dónde va la demo online ([T-044](tasks/T-044-online-demo.md)); la recomendación no tiene costo. No frena lo demás.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
 
@@ -35,7 +36,8 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 | El deploy viejo queda apagado; el dueño informó que ya lo está | T-015, cerrada |
 | Renombrar `development` a `main` | T-031, pendiente del dueño |
 | Los agentes mergean con revisión independiente aprobada y checks en verde | [CONTRIBUTING](../CONTRIBUTING.md) §5 |
-| Ocultar las reservas simuladas en `v0.1.0`; las reales quedan como mejora futura | T-028, hecha |
+| Ocultar las reservas simuladas en `v0.1.0`; las reales vuelven en la iteración 4 | T-028, hecha; T-038 y T-039 |
+| Iteración 4: que quede atractivo, funcional y documentado; acepta partes simuladas (2026-12-23) | T-035 a T-044; reservas con fechas reales y pago simulado |
 | Licencia MIT; el equipo la aceptó | T-028, hecha |
 | Un ADMIN se crea solo con un script local, nunca por la API | T-026: `scripts/create-admin.sh` |
 
@@ -44,5 +46,7 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 Cambiar el nombre de la rama principal ([T-031](tasks/T-031-rename-default-branch.md)); es el paso 1 de arriba.
 
 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks, incluido `e2e`. No frena la cola, pero sí `v0.1.0`.
+
+[T-044](tasks/T-044-online-demo.md): elegir dónde publicar la demo.
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

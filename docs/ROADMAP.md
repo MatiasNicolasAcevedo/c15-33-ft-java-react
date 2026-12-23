@@ -12,8 +12,12 @@ Las tareas y su orden están solo en [BACKLOG](BACKLOG.md). Acá, qué significa
 
 Cada iteración deja el proyecto en un estado en el que se puede frenar.
 
+## `v0.2.0` · Lista para portfolio
+
+La iteración 4 se termina cuando un visitante puede buscar, reservar (sin pago, y dicho a la vista), ver su viaje y editar su perfil a 375 y 1280 px, y el README lo muestra en la primera pantalla.
+
 ## Después, si se retoma
 
 - **Actualizar** ([ADR 0002](adr/0002-migration-path.md)): Spring Boot 3.5 o posterior, Java 21, React 19, Flyway.
-- **Completar:** reservas reales, edición de perfil, imágenes fuera de la base, paginación.
-- **Publicar:** demo online, con límite de intentos de login y token en cookie `HttpOnly`.
+- **Completar:** imágenes fuera de la base, paginación.
+- **Publicar:** demo online ([T-044](tasks/T-044-online-demo.md)); si incluye el back, con límite de intentos de login y token en cookie `HttpOnly`.
