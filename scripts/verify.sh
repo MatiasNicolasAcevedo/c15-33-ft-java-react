@@ -66,7 +66,12 @@ verify_client() {
   npm run build >"$LOGS/client-build.log" 2>&1; rc=$?
   if [ $rc -eq 0 ]; then s+=" ✅ build"; else s+=" ❌ build"; FAIL=1; tail -5 "$LOGS/client-build.log" | sed 's/^/    /'; fi
   npm test >"$LOGS/client-test.log" 2>&1; rc=$?
-  if [ $rc -eq 0 ]; then s+=" ✅ tests"; else s+=" ❌ tests"; FAIL=1; fi
+  if [ $rc -eq 0 ]; then s+=" ✅ tests"; else
+    s+=" ❌ tests"; FAIL=1
+    # Qué test falló y por qué: en la CI el log completo queda en un artefacto.
+    sed 's/\x1b\[[0-9;]*m//g' "$LOGS/client-test.log" | sed -n '/Failed Tests\|Failed Suites\|Unhandled/,$p' \
+      | grep -E '^ *FAIL |Unhandled|^[A-Za-z]*Error: |^ *❯ .*src/' | head -15 | cut -c1-240 | sed 's/^/    /'
+  fi
   SUMMARY+=("$s [Node $(node -v)]")
   cd "$ROOT" || return
 }
