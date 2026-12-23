@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectSession, loginAsDemoOwner, photo, seededProperty } from './support'
+import { expectSession, loginAsDemoOwner, photo, propertyCard, seededProperty } from './support'
 
 /** Elige una opción de la enésima lista: las de baños, camas y dormitorios no tienen nombre accesible. */
 async function choose(page: Page, index: number, option: string) {
@@ -42,7 +42,7 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await expect(page).toHaveURL('/')
   })
 
-  const card = page.getByRole('link', { name: title })
+  const card = propertyCard(page, title)
 
   await test.step('verla en «Propiedades»', async () => {
     await openMyProperties(page)
@@ -60,7 +60,7 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
   await test.step('el propietario y su otra propiedad siguen', async () => {
     await page.reload()
     await expectSession(page)
-    await expect(page.getByRole('link', { name: seededProperty().title })).toBeVisible()
+    await expect(propertyCard(page, seededProperty().title)).toBeVisible()
     await expect(card).toHaveCount(0)
 
     // Un token viejo no alcanza para probarlo: la cuenta tiene que poder iniciar sesión de nuevo.

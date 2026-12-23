@@ -17,5 +17,6 @@ public record PropertyResponse(
         Location location,
         int bathroom,
         int bed,
-        int bedroom
+        int bedroom,
+        List<ServiceType> services
         ){}

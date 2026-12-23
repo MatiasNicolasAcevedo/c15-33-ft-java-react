@@ -25,7 +25,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
 | [T-026](tasks/T-026-role-based-routes.md) | Pantallas según el rol y matriz de permisos | T-017, T-020 |
-| [T-030](tasks/T-030-owner-edit-property.md) | Editar una propiedad no guarda nada | T-012, T-018, T-021, T-022 |
 | [T-024](tasks/T-024-major-frontend-updates.md) | React Router y Vitest sin fallas conocidas | T-023, T-013 |
 | [T-027](tasks/T-027-accessibility-mobile.md) | Accesibilidad y celular | T-011, T-020, T-021 |
 | [T-028](tasks/T-028-release-v0-1-0.md) | README, datos de demo y versión publicada | todas |
@@ -56,7 +55,6 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 - La búsqueda, los filtros y las subcategorías dicen que no hay alojamientos cuando la API falla: mostrar el error y «Reintentar», como en la home.
 
 **De la revisión de T-012** (fallas anteriores a ese PR)
-- Filtrar por un servicio nunca da resultados: `FilteredFilters.jsx:41` lee `property.services` y la API no lo devuelve.
 - Al abrir un detalle desde una lista desplazada, la página conserva el desplazamiento.
 
 **De T-023**
@@ -68,6 +66,10 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
 - Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general.
+
+**De T-030**
+- Agregar o quitar una sola foto: hoy, elegir fotos nuevas reemplaza todas las que había.
+- El alta no pide la ciudad y guarda siempre «ciudad» (`PropertyRegister.jsx`); al editar sí se puede corregir.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
@@ -95,4 +97,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025 y T-029, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

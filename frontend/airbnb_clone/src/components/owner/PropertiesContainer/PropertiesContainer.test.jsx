@@ -56,8 +56,10 @@ describe('Propiedades del dueño', () => {
         : problem(401)))
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando…')
-    expect(await screen.findByRole('link', { name: /Casa/ })).toHaveAttribute('href', '/property-detail/1')
-    expect(screen.getByRole('link', { name: /Cabaña/ })).toHaveAttribute('href', '/property-detail/2')
+    expect(await screen.findByRole('link', { name: /Casa Argentina/ })).toHaveAttribute('href', '/property-detail/1')
+    expect(screen.getByRole('link', { name: /Cabaña Argentina/ })).toHaveAttribute('href', '/property-detail/2')
+    expect(screen.getByRole('link', { name: 'Editar Casa' })).toHaveAttribute('href', '/properties-form/1')
+    expect(screen.getByRole('link', { name: 'Editar Cabaña' })).toHaveAttribute('href', '/properties-form/2')
     expect(screen.getAllByText('Argentina')).toHaveLength(2)
     expect(screen.getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual([`${API_URL}/img/foto-1`])
   })
@@ -132,7 +134,7 @@ describe('Eliminar una propiedad', () => {
     expect(screen.getByText('Eliminaste «Casa».')).toBeVisible()
     expect(screen.getByText('Eliminaste «Casa».')).toHaveFocus()
     expect(screen.queryByRole('link', { name: /Casa/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Cabaña/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Cabaña Argentina/ })).toBeVisible()
     expect(localStorage.getItem('token')).toBe(token)
   })
 
@@ -159,7 +161,7 @@ describe('Eliminar una propiedad', () => {
     await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Casa Argentina/ })).toBeVisible()
     expect(deletedIds).toEqual([])
   })
 
@@ -179,7 +181,7 @@ describe('Eliminar una propiedad', () => {
     expect(await dialog.findByRole('alert')).toHaveTextContent(message)
     await user.click(dialog.getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Casa Argentina/ })).toBeVisible()
     expect(screen.queryByText('Eliminaste «Casa».')).not.toBeInTheDocument()
   })
 
@@ -200,7 +202,7 @@ describe('Eliminar una propiedad', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.queryByRole('link', { name: /Cabaña/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Casa/ })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Casa Argentina/ })).toBeVisible()
   })
 
   it('envía un solo pedido y no se cierra mientras espera la respuesta', async () => {
@@ -220,7 +222,7 @@ describe('Eliminar una propiedad', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.getByRole('dialog')).toBeVisible()
-    expect(screen.getByRole('link', { name: /Casa/, hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Casa Argentina/, hidden: true })).toBeInTheDocument()
     answer()
     await waitFor(() => expect(screen.queryByRole('link', { name: /Casa/, hidden: true })).not.toBeInTheDocument())
     expect(deletedIds).toEqual(['1'])

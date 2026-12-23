@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { seededProperty } from './support'
+import { propertyCard, seededProperty } from './support'
 
 test('la home muestra una propiedad con su foto y lleva al detalle', async ({ page }) => {
   const { id, title } = seededProperty()
   await page.goto('/')
 
-  const card = page.getByRole('link', { name: title })
+  const card = propertyCard(page, title)
   await expect(card).toBeVisible()
   await expect(card.getByRole('img')).toHaveJSProperty('naturalWidth', 1)
 

@@ -22,7 +22,7 @@ Quedar en el último parche de la línea actual con un Tomcat corregido, sin mig
 - La suite completa del back; arranque con `dev.sh` y login demo.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja → `verify.sh` ✅ (118 tests del back y 6 del front); la cobertura **sí baja en el número**, de 82,54 % a 80,92 %, por un cambio de medición (ver Notas). Queda sin marcar.
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja → `verify.sh` ✅ (118 tests del back y 6 del front); la cobertura no baja con la misma medición: 82,54 % antes y después. El número pasó a 80,92 % solo porque el código que genera Lombok dejó de contarse (ver Notas)
 - [x] `./mvnw dependency:list | grep tomcat-embed-core` muestra una 10.1.x ≥ 10.1.35 → `tomcat-embed-core:jar:10.1.63`
 - [x] README y AGENTS con la versión nueva
 

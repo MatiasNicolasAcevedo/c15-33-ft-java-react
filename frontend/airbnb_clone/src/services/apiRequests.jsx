@@ -44,10 +44,8 @@ export function logout() {
     }
 }
 
-/** Publica la propiedad, o lanza ApiError. */
-export async function submitProperty(formData) {
-    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-
+/** Arma el multipart que esperan el alta y la edición de una propiedad. */
+function toPropertyForm(formData) {
     const form = new FormData();
 
     for (const key in formData) {
@@ -79,13 +77,31 @@ export async function submitProperty(formData) {
         }
     }
 
+    return form
+}
+
+/** Publica la propiedad, o lanza ApiError. */
+export async function submitProperty(formData) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
     await requestOrThrow('/property', {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`
         },
-        body: form
+        body: toPropertyForm(formData)
     });
+}
+
+/** Guarda los cambios de la propiedad, o lanza ApiError. Sin fotos nuevas, la API conserva las que tiene. */
+export async function updateProperty(id, formData) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    await requestOrThrow(`/property/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+        body: toPropertyForm(formData)
+    })
 }
 
 /** Mail del usuario según el token, o null si no se puede leer. No valida la firma: eso lo hace la API. */

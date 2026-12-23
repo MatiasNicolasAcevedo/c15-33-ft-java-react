@@ -62,6 +62,8 @@ T-022 agrega [RequestValidationIntegrationTest](../backend/src/test/java/com/clo
 
 T-029 suma a `PropertiesContainer.test.jsx` el borrado: confirmar, cancelar, errores y pedido en curso. Mientras un diálogo de Material Tailwind está abierto o cerrándose, el resto de la página tiene `aria-hidden`: esperá a que desaparezca antes de consultar por rol. Cerrarse le lleva unos 500 ms, y más de 1 s con la CPU ocupada: por eso `src/test/setup.js` sube a 5 s la espera de Testing Library y `vite.config.js` a 20 s el límite por test.
 
+T-030 suma a `PropertyLifecycleIntegrationTest` la edición de fotos (reemplazar, repetir nombre, no elegir ninguna) y agrega `PropertiesUpdateForm.test.jsx`: datos cargados, campos que se mandan con `PUT`, errores y sesión vencida.
+
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 
 Mientras una referencia no exista, la tarea que la necesita está bloqueada por la tarea de infra.
@@ -78,7 +80,7 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 
 - Repetir tests sin reconstruir: `./scripts/e2e.sh --keep` y después `npx playwright test` desde `e2e/`. El script muestra el comando para apagar la app.
 - Contra `./scripts/dev.sh`: `E2E_BASE_URL=http://localhost:5173 npx playwright test`. Sirve en la nube con proxy, donde `docker build` falla (ver [SETUP](SETUP.md) → Docker en la nube). Ahí la propiedad sembrada se crea en la DB de desarrollo y se borra al terminar.
-- `global-setup.ts` publica una propiedad por API. Cada test que cree datos usa un título único y borra lo que creó.
+- `global-setup.ts` publica una propiedad por API. Cada test que cree datos usa un título único y borra lo que creó. Si falla antes de borrar, contra `dev.sh` esa propiedad queda en la DB de desarrollo.
 - Fallas: captura y trace en `e2e/test-results/`, y reporte en `e2e/playwright-report/` (`npm run report`). El job `e2e` los sube como `e2e-reports`. No hay reintentos: un test inestable se arregla.
 - `@playwright/test` está fijado en **1.63.0**, la versión que trae el entorno de la nube. Con `PLAYWRIGHT_BROWSERS_PATH` definido, el script usa ese navegador y no descarga otro; al subir la versión hay que comprobar que siga funcionando ahí.
 

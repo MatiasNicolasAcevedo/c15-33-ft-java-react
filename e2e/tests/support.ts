@@ -26,6 +26,10 @@ export const seededProperty = () => ({
   title: process.env.E2E_PROPERTY_TITLE!,
 })
 
+/** Tarjeta de una propiedad. El texto deja afuera a «Editar», cuyo nombre accesible también lleva el título. */
+export const propertyCard = (page: Page, title: string) =>
+  page.getByRole('link', { name: title }).filter({ hasText: title })
+
 /** Inicia sesión desde el formulario, como lo haría una persona. */
 export async function loginAsDemoOwner(page: Page) {
   await page.goto('/')

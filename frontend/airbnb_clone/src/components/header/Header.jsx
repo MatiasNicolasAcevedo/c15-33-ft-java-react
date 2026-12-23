@@ -9,12 +9,11 @@ export const Header = () => {
         '/property-register', 
         '/admin-panel', 
         '/personal-info', 
-        '/properties-form',
         '/properties'
     ];
    
 
-    const shouldHide = hideOnRoutes.includes(location.pathname);
+    const shouldHide = hideOnRoutes.includes(location.pathname) || location.pathname.startsWith('/properties-form/');
 
     if (shouldHide) {
       return (
