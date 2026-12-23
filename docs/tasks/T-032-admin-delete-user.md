@@ -38,4 +38,4 @@ ADMIN borra al usuario que eligió, sabe a quién está por borrar y ve el motiv
 - La API ya borraba solo a la cuenta pedida (`PropertyLifecycleIntegrationTest`): la falla era del front.
 
 ## Resultado
-- PR: pendiente · Qué cambió: «Borrar usuario» borra al elegido, lo nombra al confirmar y muestra los errores · Pendientes → avisar cuando falla la carga del panel (Backlog, De T-026)
+- PR: [PR #33](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/33) · Qué cambió: «Borrar usuario» borra al elegido, lo nombra al confirmar y muestra los errores · Pendientes → avisar cuando falla la carga del panel (Backlog, De T-026)
