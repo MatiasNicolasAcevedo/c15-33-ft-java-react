@@ -292,6 +292,15 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     
 
 
+    // Al abrir, el foco lo pone Dialog; con autoFocus no sabría a qué botón devolverlo al cerrar.
+    // Al cambiar de formulario, el botón usado desaparece y hay que pasarlo a mano.
+    const mailInput = useRef(null)
+    const hasSwitched = useRef(false)
+    useEffect(() => {
+        if (hasSwitched.current) mailInput.current?.focus()
+        hasSwitched.current = false
+    }, [openSignUp])
+
     // Mientras se espera la respuesta no se puede cerrar ni cambiar de diálogo.
     const closeDialog = () => {
         if (isSending) return
@@ -302,6 +311,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     // Es un solo diálogo: con dos, al cerrarse uno devolvía el foco a la página, detrás del otro.
     const switchDialog = () => {
         if (isSending) return
+        hasSwitched.current = true
         handleOpenLogin()
         handleOpenSignUp()
         resetData()
@@ -373,7 +383,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                 <Typography as="p" className="-mb-2" variant="h6">
                 Tu mail
                 </Typography>
-                <TextField id="login-username" name="username" label="Mail" autoComplete="username" autoFocus error={inputArray.username} onChange={handleInputChange}/>
+                <TextField id="login-username" name="username" label="Mail" autoComplete="username" inputRef={mailInput} error={inputArray.username} onChange={handleInputChange}/>
                 <Typography as="p" className="-mb-2" variant="h6">
                 Tu contraseña
                 </Typography>
@@ -417,7 +427,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                     </Typography>
                     {invalidEmail && <FieldError id="username-error">* Formato de mail inválido (ejemplo@ejemplo.com)</FieldError>}
                 </div>
-                <TextField id="signup-username" name="username" label="Mail" autoComplete="username" autoFocus error={inputArray.username} describedBy={invalidEmail ? "username-error" : undefined} onChange={handleInputChange}/>
+                <TextField id="signup-username" name="username" label="Mail" autoComplete="username" inputRef={mailInput} error={inputArray.username} describedBy={invalidEmail ? "username-error" : undefined} onChange={handleInputChange}/>
                 <div className='flex flex-wrap gap-x-2 items-baseline'>
                     <Typography as="p" className="-mb-2" variant="h6">
                     Tu contraseña

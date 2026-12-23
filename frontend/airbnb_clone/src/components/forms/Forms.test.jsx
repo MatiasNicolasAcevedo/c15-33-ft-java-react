@@ -209,6 +209,8 @@ describe('accesibilidad de los formularios', () => {
     screen.getByRole('button', { name: 'Iniciar Sesión' }).focus()
     await user.keyboard('{Enter}')
     await screen.findByRole('dialog', { name: 'Iniciar Sesión' })
+    // Dialog mueve el foco un cuadro después de abrirse: sin esperarlo, puede pisar el paso siguiente.
+    await waitFor(() => expect(field('Mail')).toHaveFocus())
     screen.getByRole('button', { name: 'Registrate' }).focus()
     await user.keyboard('{Enter}')
 

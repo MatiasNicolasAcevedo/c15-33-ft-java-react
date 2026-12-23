@@ -36,7 +36,8 @@ Las pantallas principales sin fallas críticas ni serias de axe y usables con te
 - El aviso «Existen campos incompletos» quedaba un cambio atrasado y podía impedir enviar el registro ya completo.
 - **Contraste:** `tailwind.config.js` oscurece los tonos que no llegaban a 4,5:1. Los botones de color dejan el degradado, que axe no mide y cuyo extremo claro no llegaba.
 - axe corre en los tests de componentes (`src/test/axe.js`) y, con contraste y anchos reales, en los E2E (`accessibility.spec.ts`), que entraron con T-013 durante la tarea.
-- El job `client` falló una vez en GitHub (commit 6571988) y no se pudo reproducir ni leer su reporte desde la nube; pasó en el commit siguiente. Los tests de foco ahora esperan el cambio de foco.
+- El job `client` falló una vez en GitHub (commit 6571988), sin reporte accesible desde la nube. Causa probable, no confirmada: el test de registro con teclado no esperaba el foco inicial del diálogo, que podía pisar el paso siguiente; esa carrera apareció después en local y el test ahora lo espera.
+- La revisión encontró que al cerrar login o registro con Escape se perdía el foco, por `autoFocus`: el diálogo ya no encontraba el botón que lo abrió. Ahora el foco se pasa a mano solo al cambiar de formulario.
 - Los E2E detectaron que la cabecera fija tapaba el menú de la cuenta abierto; `index.css` lo pone por encima.
 - En celular, «Registrarse» e «Iniciar Sesión» pasan a una segunda fila de la barra.
 - No se probó con un lector de pantalla real ni en un teléfono físico.
