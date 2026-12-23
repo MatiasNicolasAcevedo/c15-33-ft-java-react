@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-027](tasks/T-027-accessibility-mobile.md) · Accesibilidad y celular · PR #N
+- [T-027](tasks/T-027-accessibility-mobile.md) · Accesibilidad y celular · [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

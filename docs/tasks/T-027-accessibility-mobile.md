@@ -40,4 +40,4 @@ Las pantallas principales sin fallas críticas ni serias de axe y usables con te
 - No se probó con un lector de pantalla real ni en un teléfono físico.
 
 ## Resultado
-- PR #N · Qué cambió: pantallas principales sin fallas graves de axe, usables con teclado y en celular; página de error según el caso; imágenes propias · Pendientes → axe en los E2E (T-013)
+- [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32) · Qué cambió: pantallas principales sin fallas graves de axe, usables con teclado y en celular; página de error según el caso; imágenes propias · Pendientes → axe en los E2E (T-013)
