@@ -1,12 +1,11 @@
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
-import { DetailCardHead, DetailCardInfo, DetailCardPrice } from "../";
+import { DetailCardHead, DetailCardInfo, DetailCardPrice, DetailGallery } from "../";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { getProperty } from "../../../services/apiRequests";
-import { API_URL } from "../../../services/config";
 
 export const DetailContainerCard = () => {
 
@@ -41,7 +40,7 @@ export const DetailContainerCard = () => {
       );
     }
 
-    const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom } = property;
+    const { title, hostName, category, description, subCategory, value, active, imageIds, location, bedroom, bed, bathroom, services } = property;
 
     return (
       <Container>
@@ -49,14 +48,16 @@ export const DetailContainerCard = () => {
           className="
             max-w-screen-lg 
             mx-auto
+            pb-12
           "
         >
           <div className="flex flex-col gap-6">
             <DetailCardHead
               title={title}
+              city={location.city}
               country={location.country}
-              image={imageIds.length > 0 ? `${API_URL}/img/${imageIds[0]}` : undefined}
             />
+            <DetailGallery title={title} imageIds={imageIds} />
             <div 
               className="
                 grid 
@@ -76,6 +77,7 @@ export const DetailContainerCard = () => {
                 category={category}
                 subCategory={subCategory}
                 active={active}
+                services={services}
               />
               <div 
                 className="

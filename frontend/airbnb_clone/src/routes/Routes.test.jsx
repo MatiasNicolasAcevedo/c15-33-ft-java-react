@@ -1,5 +1,5 @@
 import { transferableAbortController } from 'node:util'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -158,6 +158,59 @@ describe('sesión en una pantalla protegida', () => {
     unmount()
     openPage('/properties')
     expect(await login()).toBeInTheDocument()
+  })
+})
+
+describe('desplazamiento', () => {
+  let resizePage
+
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback) { this.callback = callback }
+      observe(element) { if (element === document.body) resizePage = this.callback }
+      unobserve() {}
+      disconnect() { if (resizePage === this.callback) resizePage = undefined }
+    })
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    return () => {
+      vi.unstubAllGlobals()
+      vi.stubGlobal('AbortController', nodeController.constructor)
+      vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
+      window.scrollY = 0
+    }
+  })
+
+  /** Abre el detalle desde la home desplazada 600 px y vuelve atrás. */
+  const goToDetailAndBack = async () => {
+    openPage('/')
+    const card = await screen.findByText('Casa de prueba')
+    window.scrollY = 600
+    await userEvent.setup().click(card)
+    expect(await screen.findByText('Anfitrión: Ana')).toBeInTheDocument()
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
+    expect(resizePage).toBeUndefined()
+
+    act(() => window.history.back())
+    expect(await screen.findByRole('region', { name: 'Alojamientos' })).toBeInTheDocument()
+    await waitFor(() => expect(resizePage).toBeDefined())
+    window.scrollTo.mockClear()
+  }
+
+  it('el detalle empieza arriba y al volver se recupera la posición cuando llegan los datos', async () => {
+    await goToDetailAndBack()
+
+    resizePage()
+
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 600)
+  })
+
+  it('no mueve la página si la persona ya la está usando', async () => {
+    await goToDetailAndBack()
+
+    fireEvent.wheel(document.body)
+
+    expect(resizePage).toBeUndefined()
+    expect(window.scrollTo).not.toHaveBeenCalled()
   })
 })
 

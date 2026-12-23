@@ -70,6 +70,8 @@ T-030 suma a `PropertyLifecycleIntegrationTest` la edición de fotos (reemplazar
 
 T-033 agrega `FilteredFilters.test.jsx`: elige los filtros en el diálogo y comprueba qué propiedades quedan, por tipo, por servicio, combinados y sin elegir nada. T-034 suma volver a filtrar con otros servicios, «6+» y el tope de precio.
 
+T-036 agrega `DetailGallery.test.jsx`, `DetailServices.test.jsx` y `propertyOptions.test.js`, que lee los enums del back: un valor nuevo sin texto en español hace fallar el front. `Routes.test.jsx` y [detail.spec.ts](../e2e/tests/detail.spec.ts) comprueban el desplazamiento; `src/test/setup.js` simula `ResizeObserver` y `scrollTo`, que jsdom no tiene.
+
 La configuración de Spring en tests usa exclusivamente `application-test.properties` vía `spring.config.location`, sin cargar `application.properties` ni importar `env.properties`. No necesita `APP_PORT`, `JWT_SECRET` ni variables de DB externas. [TestcontainersConfiguration](../backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) declara la MySQL como bean con `@ServiceConnection`: Spring administra su ciclo de vida y comparte el contexto entre las clases de integración. El recurso `src/test/resources/mysql-test-conf/my.cnf` reemplaza la configuración antigua de Testcontainers 1.19.3 para ser compatible con MySQL 8.4 (sin `skip-host-cache`). La DB es efímera, sin el volumen ni los datos de compose. Cada caso crea su propio usuario con un nombre distinto; el orden no importa.
 
 Mientras una referencia no exista, la tarea que la necesita está bloqueada por la tarea de infra.

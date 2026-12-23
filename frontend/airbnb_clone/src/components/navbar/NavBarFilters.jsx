@@ -1,18 +1,19 @@
 import { Filters, SubcategoryButtons } from "../filters";
 import { faCampground, faCity, faHouseChimney, faHouseFloodWater, faMountainCity, faSun, faUmbrellaBeach, faWarehouse, faWaterLadder } from "@fortawesome/free-solid-svg-icons";
+import { SUBCATEGORY_NAMES } from "../property/propertyOptions";
 
 
 export const NavBarFilters = () => {
     const filtersData = [
-        { icon: faUmbrellaBeach, text: "Playa" },
-        { icon: faHouseFloodWater, text: "Lago" },
-        { icon: faMountainCity, text: "Montaña" },
-        { icon: faWarehouse, text: "Campo" },
-        { icon: faWaterLadder, text: "Pileta" },
-        { icon: faCity, text: "Urbana" },
-        { icon: faSun, text: "Tropical" },
-        { icon: faHouseChimney, text: "Cabaña" },
-        { icon: faCampground, text: "Camping" }
+        { icon: faUmbrellaBeach, text: SUBCATEGORY_NAMES.BEACH },
+        { icon: faHouseFloodWater, text: SUBCATEGORY_NAMES.LAKE },
+        { icon: faMountainCity, text: SUBCATEGORY_NAMES.MOUNTAIN },
+        { icon: faWarehouse, text: SUBCATEGORY_NAMES.COUNTRYSIDE },
+        { icon: faWaterLadder, text: SUBCATEGORY_NAMES.SWIMMING_POOL },
+        { icon: faCity, text: SUBCATEGORY_NAMES.URBAN },
+        { icon: faSun, text: SUBCATEGORY_NAMES.TROPICAL },
+        { icon: faHouseChimney, text: SUBCATEGORY_NAMES.CABIN },
+        { icon: faCampground, text: SUBCATEGORY_NAMES.CAMPING }
     ];
 
     return (

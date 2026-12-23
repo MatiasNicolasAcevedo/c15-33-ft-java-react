@@ -2,6 +2,18 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- El detalle muestra ciudad y país, los servicios con su ícono y una galería con todas las fotos, que se recorre con botones, teclado o deslizando.
+
+### Cambiado
+- Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.
+- El detalle solo avisa la disponibilidad cuando la propiedad está inactiva.
+
+### Corregido
+- Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
+
 ## [0.1.0] - 2026-12-23
 
 Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.
