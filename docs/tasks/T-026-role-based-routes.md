@@ -1,5 +1,5 @@
 # T-026 · Proteger las pantallas según el rol
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #31 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 3
 - Rama: `claude/project-thread-4v5zag` (asignada por la nube, en lugar de `feat/T-026-role-based-routes`) · Depende de: T-017, T-020
 - Revisa: 🧠 sesión nueva + 👤
@@ -28,7 +28,7 @@ Cada pantalla exige el rol que le corresponde y lleva al login o a un aviso si f
 ## Criterios de aceptación
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, con T-030 incorporada, 300 tests del back (92,33 % → 92,51 % de líneas) y 124 del front (72,87 % → 84,73 %)
 - [x] `/test` ya no existe. Evidencia: la URL muestra la página 404 (test y Chromium)
-- [ ] ADMIN local creado con el script, siguiendo solo la documentación. Evidencia: `./scripts/dev.sh` y `./scripts/create-admin.sh` (dos veces: es idempotente); el ADMIN entró al panel
+- [x] ADMIN local creado con el script, siguiendo solo la documentación. Evidencia: `./scripts/dev.sh` y `./scripts/create-admin.sh` (dos veces: es idempotente); el ADMIN entró al panel
 
 ## Notas de implementación
 - Antes del cambio fallaban 2 tests del back y 23 del front:
