@@ -1,10 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-032**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-033**.
 
 ## En revisión
 
 - [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
+- [T-032](tasks/T-032-admin-delete-user.md) · «Borrar usuario» del panel de ADMIN borra al elegido · apilada sobre T-026
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -36,8 +37,8 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
-**De T-026** (conviene antes de `v0.1.0`)
-- «Borrar usuario» del panel de ADMIN borra a otro: abre un diálogo por fila y confirma sobre el último usuario de la lista, con todas sus propiedades. Además, el panel no avisa los errores. Hasta corregirlo, no borrar usuarios desde el panel.
+**De T-026**
+- El panel de ADMIN no avisa cuando falla la carga de usuarios o de propiedades: la lista queda vacía.
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).

@@ -24,8 +24,8 @@ ADMIN borra al usuario que eligió, sabe a quién está por borrar y ve el motiv
 - Cancelar no llama a la API; 403, 404 o red caída → mensaje y el usuario sigue.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] En el navegador (375 y 1280), con la API real: ADMIN borra a un usuario del medio de la lista; se van solo esa cuenta y sus propiedades
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 300 tests del back (92,51 % de líneas, igual) y 130 del front (84,73 % → 85,62 %)
+- [x] En el navegador (375 y 1280), con la API real: ADMIN borra a un usuario del medio de la lista; se van solo esa cuenta y sus propiedades. Evidencia: Chromium con datos locales; un solo diálogo, los otros dos propietarios conservan su propiedad y sigue así al recargar. También cancelar y reintentar tras un corte de red simulado
 
 ## Notas de implementación
 - Antes del arreglo, al pedir borrar al segundo de tres usuarios:
@@ -36,3 +36,6 @@ ADMIN borra al usuario que eligió, sabe a quién está por borrar y ve el motiv
 - `ConfirmDeleteDialog` (en `components/shared`) reúne lo que era de `DeletePropertyDialog`; ahora lo usan ese diálogo y `DeleteUserDialog`. Los tests del borrado de propiedades no cambiaron.
 - `deleteUser` se tragaba el error; ahora lanza `ApiError`, como `deleteProperty`.
 - La API ya borraba solo a la cuenta pedida (`PropertyLifecycleIntegrationTest`): la falla era del front.
+
+## Resultado
+- PR: pendiente · Qué cambió: «Borrar usuario» borra al elegido, lo nombra al confirmar y muestra los errores · Pendientes → avisar cuando falla la carga del panel (Backlog, De T-026)
