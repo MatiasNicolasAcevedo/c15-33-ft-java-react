@@ -71,7 +71,7 @@ Cómo usarlo:
 3. Junie documenta la lectura de `AGENTS.md`. El puntero `.junie/guidelines.md` del repo usa el formato heredado; `.aiassistant/rules/agents.md` sirve para AI Assistant si también lo usás, no define la configuración de Air. Fuente: [instrucciones y orden de búsqueda de Junie](https://junie.jetbrains.com/docs/guidelines-and-memory.html).
 4. Habilitar las herramientas necesarias para editar y ejecutar comandos del proyecto (`verify.sh`, `mvnw`, `npm`, `git`). Comprobar qué herramientas ofrece la instalación; no asumir ausencia de terminal, `gh` o MCP por ser Lite.
 5. Frase de arranque: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». La tarea debe estar asignada a **🤖 Lite**; no saltear una tarea 🧠 anterior.
-6. **PR:** si dispone de `gh` o una integración de GitHub, usarla según el protocolo. Si no, crear la rama, commit y push; dejar al dueño el link `https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/compare/development...<rama>?expand=1`, título y cuerpo listos para abrir el PR en **draft**.
+6. **PR:** si dispone de `gh` o una integración de GitHub, usarla según el protocolo. Si no, crear la rama, commit y push; dejar al dueño el link `https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/compare/main...<rama>?expand=1`, título y cuerpo listos para abrir el PR en **draft**.
 
 **Opcional:** desde 2026-12-22 las tareas las ejecutan agentes en la nube. Esta sección queda por si querés volver a usar Junie.
 
@@ -79,7 +79,7 @@ Cómo usarlo:
 
 - Elegí, por ejemplo, **GPT-6.1 Sol** en Codex o **Claude Opus 5.5** en Claude Code / un agente compatible. La categoría la define el modelo elegido, no la aplicación. Son ejemplos aceptados para las tareas 🧠; no es obligatorio usar Claude Code.
 - Arranque común: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». Claude Code tiene además el puntero `CLAUDE.md` → `AGENTS.md` y permisos propios en `.claude/settings.json`; esos permisos no se trasladan automáticamente a otros agentes.
-- Comprobá si hay `gh` o integración de GitHub. El protocolo contempla el traspaso al dueño si no los hay; disponer de herramientas no autoriza un merge sin pedido explícito para ese PR (ver `CONTRIBUTING.md`).
+- Comprobá si hay `gh` o integración de GitHub. El protocolo contempla el traspaso al dueño si no los hay; para mergear hacen falta la revisión independiente aprobada y los checks en verde (ver `CONTRIBUTING.md` §5).
 - Sesión nueva para otra tarea o revisión. Durante **la misma tarea larga**, persistí las notas y compactá si la interfaz lo permite; después retomá el mismo ID, rama y PR. En **Codex CLI**, `/compact` resume el chat; comprobá su disponibilidad en otras interfaces. Fuente: [comandos oficiales de Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli). El procedimiento completo y el prompt de retoma están en `docs/agents/session.md` → Gestión de contexto.
 - Si corre en un contenedor con proxy (como la auditoría): Docker Hub puede devolver 429 (usar el mirror `mirror.gcr.io` en el daemon) y los `docker build` no confían en el CA del proxy (ver `docs/audits/2026-10-10-initial.md` → Verificación).
 
@@ -100,7 +100,7 @@ Probado el 2026-12-22 en la nube de Claude Code. Son ajustes del entorno: **no**
 
 ```text
 Leé AGENTS.md y seguí docs/agents/implementer.md con la primera tarea disponible de docs/BACKLOG.md.
-Al terminar, abrí el PR y pedí su revisión en una sesión nueva. No mergees.
+Al terminar, abrí el PR y pedí su revisión en una sesión nueva. Mergealo solo con esa revisión aprobada y los checks en verde.
 ```
 
 Si el entorno asigna una rama y rechaza el nombre de la tarea, usá la asignada y anotala en la tarea y en el PR.

@@ -6,12 +6,12 @@ Trabajá **por bloques**; si el contexto se alarga, al cerrar un bloque guardá 
 
 ## 0. Rama
 ```bash
-git switch development && git pull && git switch -c docs/audit-AAAA-MM-DD
+git switch main && git pull && git switch -c docs/audit-AAAA-MM-DD
 ```
 
 ## 1. Situación
 - Leé `docs/STATUS.md`, `docs/BACKLOG.md` y la última auditoría en `docs/audits/`.
-- Cambios desde la anterior: `git log --oneline audit/<fecha-anterior>..development` (la primera vez: desde el merge de T-000) y los PR mergeados con sus revisiones (`gh pr list --state merged --limit 20`).
+- Cambios desde la anterior: `git log --oneline audit/<fecha-anterior>..main` (la primera vez: desde el merge de T-000) y los PR mergeados con sus revisiones (`gh pr list --state merged --limit 20`).
 
 ## 2. Trabajo de los agentes
 - ¿Lo mergeado cumple de verdad los criterios? Elegí 2–3 PRs y re-verificá un criterio de cada uno.
@@ -35,13 +35,13 @@ git switch development && git pull && git switch -c docs/audit-AAAA-MM-DD
 
 ## 5. Cerrar
 - Escribí `docs/audits/AAAA-MM-DD-periodic.md`: resumen ejecutivo con semáforo, qué cambió, hallazgos (severidad, evidencia, recomendación, tarea), cobertura y umbral, preguntas abiertas.
-- Actualizá `docs/STATUS.md` (salud, última auditoría, foco y tarjeta **▶ Próxima acción**) y el aviso superior de `BACKLOG.md`: primero **Revisar/mergear la auditoría — 👤 dueño**; después del merge, la primera tarea de "Listas" con su ejecutor y prompt. Archivá lo viejo (`docs/archive/tasks/`, `docs/archive/log/`).
-- PR `docs: periodic audit AAAA-MM-DD` desde `docs/audit-AAAA-MM-DD`. Después del merge, el dueño (o vos si te lo pide) crea el tag:
+- Actualizá `docs/STATUS.md` (salud, última auditoría, foco y tarjeta **▶ Próxima acción**) y el aviso superior de `BACKLOG.md`: primero **revisar y mergear la auditoría**; después del merge, la primera tarea de "Listas" con su ejecutor y prompt. Archivá lo viejo (`docs/archive/tasks/`, `docs/archive/log/`).
+- PR `docs: periodic audit AAAA-MM-DD` desde `docs/audit-AAAA-MM-DD`. Se revisa y mergea como cualquier PR (`CONTRIBUTING.md` §5). Después, el dueño (o vos si te lo pide) crea el tag:
 ```bash
-git switch development && git pull && git tag audit/AAAA-MM-DD && git push origin audit/AAAA-MM-DD
+git switch main && git pull && git tag audit/AAAA-MM-DD && git push origin audit/AAAA-MM-DD
 ```
 
 ## 6. Respuesta final (máx. 8 líneas) + Traspaso
 Semáforo general, top 3 hallazgos, cambios en la cola. Sugerí **sesión nueva** y cerrá con:
-> **Próximo paso:** revisar PR de la auditoría · **ejecuta: 👤 dueño** · luego T-NNN · **ejecuta: <🤖 | 🧠>**
-> **Qué hacer:** GitHub → PR #N → revisar y mergear; después abrí <chat nuevo de Junie Lite en Air | sesión nueva con GPT-6.1 Sol / Claude Opus 5.5> y escribí: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». Indicá un solo ejecutor en el traspaso.
+> **Próximo paso:** revisar PR de la auditoría · **ejecuta: 🧠 sesión nueva** · luego T-NNN · **ejecuta: <🤖 | 🧠>**
+> **Qué hacer:** abrí una sesión nueva con `docs/agents/reviewer.md` para el PR #N; una vez mergeado, abrí <chat nuevo de Junie Lite en Air | sesión nueva con GPT-6.1 Sol / Claude Opus 5.5> y escribí: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` para T-NNN». Indicá un solo ejecutor en el traspaso.

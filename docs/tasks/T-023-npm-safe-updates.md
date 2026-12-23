@@ -1,7 +1,7 @@
 # T-023 · Actualizar las dependencias del front sin cambios mayores
 - Estado: Lista · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 2
-- Rama: `chore/T-023-npm-safe-updates` · Depende de: T-010
+- Rama: `chore/T-023-npm-safe-updates` · Depende de: T-010, T-031
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué

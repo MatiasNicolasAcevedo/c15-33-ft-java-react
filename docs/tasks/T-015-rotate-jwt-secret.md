@@ -1,5 +1,5 @@
 # T-015 · Rotar el secreto JWT en todo entorno que lo haya usado
-- Estado: Lista (no bloquea la cola) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 👤 dueño
+- Estado: Hecha (sitio viejo apagado, según informó el dueño el 2026-12-22) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 👤 dueño
 - Fase: P0 Estabilizar
 - Rama: — · Depende de: T-001 mergeada · Spec/ADR: [0003](../adr/0003-jwt-stateless-auth.md)
 - Revisa: —
@@ -22,8 +22,8 @@ openssl rand -base64 32
 5. No pegues el secreto en issues, PRs, docs ni chats.
 
 ## Criterios de aceptación
-- [ ] Deploy activo: un token firmado con el secreto viejo devuelve 401/403 en producción · o: nota «apagado» o «sin deploy activo» con fecha
-- [ ] `docs/STATUS.md` → "Pendiente del dueño" actualizado
+- [x] Deploy activo: un token firmado con el secreto viejo devuelve 401/403 en producción · o: nota «apagado» o «sin deploy activo» con fecha
+- [x] `docs/STATUS.md` → "Pendiente del dueño" actualizado
 
 ## Resultado
-- Fecha: … · Notas: …
+- Fecha: 2026-12-22 · Notas: «apagado». El dueño informó que el sitio viejo ya no está activo; no se comprobó contra el proveedor. El secreto viejo sigue en el historial público: **nunca reutilizarlo**. Si se vuelve a publicar, generar uno nuevo con los pasos 2 y 3.

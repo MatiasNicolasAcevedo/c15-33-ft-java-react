@@ -8,11 +8,11 @@ Una tarea = una rama = un PR. Respuestas cortas; no pegues logs largos.
 
 ## 2. Elegir
 1. PR tuyo con cambios pedidos → atendelo en su rama.
-2. PR que el dueño acaba de mergear → actualizá el PR que estaba apilado encima (paso 7).
+2. PR recién mergeado → actualizá el PR que estaba apilado encima (paso 7).
 3. Si no, la primera tarea de la cola que no tenga PR y cuyas dependencias estén mergeadas **o en un PR abierto** (en ese caso, apilada). Las 👤 no se toman ni frenan.
 
 ## 3. Rama y base
-- Independiente: desde `development` actualizado. Dependiente: desde la rama del PR del que depende, y ese PR como base.
+- Independiente: desde `main` actualizado. Dependiente: desde la rama del PR del que depende, y ese PR como base.
 - Línea de base: `./scripts/verify.sh`. Si falla por algo ajeno, avisá y resolvé eso primero.
 ```bash
 git fetch origin && git switch -c <tipo>/T-NNN-slug origin/<base>
@@ -37,8 +37,9 @@ La tarea y lo que dice "Leer antes". Nada de lockfiles, `target/`, `node_modules
 - PR con el template: resultado **real** de `verify.sh` (tests, cobertura, lo que falló), riesgos y, si está apilado, `Depende de #N` y el orden de merge.
 - Pedí la revisión en una sesión nueva con `reviewer.md`. No revises tu propio PR.
 
-## 7. Después de un merge del dueño
-- PR siguiente: cambiá su base a `development`, incorporá `development` con **merge** (nada de force push), resolvé conflictos y volvé a correr `verify.sh`.
+## 7. Merge y después
+- Mergeá tu PR (squash) solo cuando una revisión independiente, en una sesión nueva, lo aprobó sobre su último commit y los checks están en verde. Si cambiaste algo después de la aprobación, pedí otra pasada. El «+ 👤» de "Revisa" en las tareas no hace falta para mergear.
+- PR siguiente: cambiá su base a `main`, incorporá `main` con **merge** (nada de force push), resolvé conflictos y volvé a correr `verify.sh`.
 - El squash puede repetir cambios ya integrados: comprobá que el diff del PR muestre solo lo propio.
 - La tarea mergeada pasa a "Hecho" en el PR siguiente, junto con `STATUS.md`.
 

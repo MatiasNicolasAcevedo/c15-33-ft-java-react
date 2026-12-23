@@ -1,13 +1,11 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-22 · auditoría de cierre_
+_Actualizado: 2026-12-22 · T-031_
 
 ## Próximo paso exacto
 
-1. 👤 Mergear [PR #15](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/15) (T-010, CI).
-2. 🧠 Pasar [PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16) (auditoría de cierre) a `development`; 👤 mergearlo.
-3. 🧠 [T-031](tasks/T-031-rename-default-branch.md): renombrar la rama principal a `main`.
-4. 🧠 [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
+1. 🧠 [T-031](tasks/T-031-rename-default-branch.md): revisar y mergear el [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17), que deja la CI y los documentos en `main`.
+2. 🧠 [T-017](tasks/T-017-property-delete-cascade.md): borrar una propiedad hoy elimina la cuenta del dueño.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implementer.md` con la primera tarea disponible de `docs/BACKLOG.md`».
 
@@ -16,7 +14,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 | Qué | Estado | Detalle |
 |---|---|---|
 | `verify.sh` | ✅ | 2026-12-22, con Docker 29: 118 tests del back (82,54 % de líneas, umbral 40 %) y 6 del front (1,65 %, umbral 1 %), lint y build |
-| CI en GitHub | 🟡 en el PR #15 | se activa en la rama principal al mergearlo |
+| CI en GitHub | ✅ | corre en cada PR y al mergear en `main`; Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | 🔴 | la home se rompe con una propiedad publicada (T-012) |
 | Seguridad y datos | 🔴 | T-017 (pérdida de datos) y T-018 (imágenes ajenas y datos sensibles) |
 | Dependencias | 🟠 | npm: 31 avisos (4 críticos, 16 altos), 3 altos llegan al navegador; Spring Boot 3.2.0 |
@@ -30,17 +28,15 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 
 | Decisión | Dónde se hace |
 |---|---|
-| Apagar el deploy viejo, si sigue activo | T-015 |
-| Renombrar `development` a `main` | T-031, apenas estén mergeados #15 y #16 |
+| El deploy viejo queda apagado; el dueño informó que ya lo está | T-015, cerrada |
+| Renombrar `development` a `main` | T-031 |
+| Los agentes mergean con revisión independiente aprobada y checks en verde | [CONTRIBUTING](../CONTRIBUTING.md) §5 |
 | Ocultar las reservas simuladas en `v0.1.0`; las reales quedan como mejora futura | T-028 |
-| Licencia MIT, con el acuerdo de las otras cinco personas del equipo | T-028 |
+| Licencia MIT; el equipo la aceptó | T-028 |
 | Un ADMIN se crea solo con un script local, nunca por la API | T-026 |
 
 ## Pendiente del dueño
 
-| Qué falta | Frena |
-|---|---|
-| Confirmar si el deploy viejo sigue activo y apagarlo: la clave que firmaba las sesiones está en el historial público | T-015 y `v0.1.0` |
-| Confirmar que las otras cinco personas aceptan MIT; si no responden, queda sin licencia | solo la licencia de T-028 |
+[T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks. No frena la cola, pero sí `v0.1.0`.
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

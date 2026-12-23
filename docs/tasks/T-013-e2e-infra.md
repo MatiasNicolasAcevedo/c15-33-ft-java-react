@@ -1,7 +1,7 @@
 # T-013 · Montar la infraestructura E2E con Playwright
 - Estado: Lista · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
-- Rama: `test/T-013-e2e-infra` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-010, T-011, T-012, T-020, T-021, T-029 · Spec/ADR: —
+- Rama: `test/T-013-e2e-infra` (crearla desde `main` actualizado antes del primer commit) · Depende de: T-010, T-011, T-012, T-020, T-021, T-029 · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
 
 ## Por qué

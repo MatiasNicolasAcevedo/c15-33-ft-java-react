@@ -1,7 +1,7 @@
 # T-NNN · <Título en imperativo>
 - Estado: Lista · Prioridad: P0–P3 · Esfuerzo: S/M/L · Ejecuta: 🧠 modelo de frontera (nube) | 👤 dueño
 - Iteración: <1 | 2 | 3 | después de v0.1.0>
-- Rama: `<tipo>/T-NNN-slug` (crearla desde `development` actualizado antes del primer commit) · Depende de: T-NNN · Spec/ADR: <links o "—">
+- Rama: `<tipo>/T-NNN-slug` (crearla desde `main` actualizado antes del primer commit) · Depende de: T-NNN · Spec/ADR: <links o "—">
 - Revisa: 🧠 sesión nueva + 👤
 
 ## Por qué
