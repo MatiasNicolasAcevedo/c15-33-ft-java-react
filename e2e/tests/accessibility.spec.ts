@@ -1,21 +1,5 @@
-import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-import { loginAsDemoOwner, seededProperty } from './support'
-
-/** Sin fallas críticas ni serias de axe (WCAG 2 A y AA, con contraste) y sin desplazamiento horizontal. */
-async function expectAccessible(page: Page) {
-  // Durante las animaciones de entrada el contraste todavía no es el final.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))))
-  await expect(async () => {
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-    const serious = violations
-      .filter(({ impact }) => impact === 'critical' || impact === 'serious')
-      .map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(' ')).join(', ')}`)
-    expect(serious).toEqual([])
-  }).toPass({ timeout: 10_000 })
-
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-}
+import { expect, test } from '@playwright/test'
+import { expectAccessible, loginAsDemoOwner, seededProperty } from './support'
 
 test('home, detalle, login y registro son accesibles', async ({ page }) => {
   const { id, title } = seededProperty()

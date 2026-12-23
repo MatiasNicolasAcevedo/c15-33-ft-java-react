@@ -11,7 +11,7 @@ import {
     Checkbox,
   } from "@material-tailwind/react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { CATEGORY_NAMES, SERVICE_NAMES } from "../property/propertyOptions";
 
 const categoryIcons = {
@@ -121,6 +121,14 @@ export const Filters = () => {
     };
     
       
+    // En la home no hay filtros: al volver ahí («Quitar filtros», el logo) se olvida lo elegido.
+    const { pathname } = useLocation();
+    const [lastPathname, setLastPathname] = useState(pathname);
+    if (pathname !== lastPathname) {
+        setLastPathname(pathname);
+        if (pathname === '/') clearFilters();
+    }
+
     //Filters Submit Button
     const handleFilters = () => {            
         
@@ -141,7 +149,7 @@ export const Filters = () => {
 
     return (
         <>
-            <Button onClick={handleOpen} variant="outlined"  className="w-32 p-8 md:pl-6 h-14 text-sm flex flex-col md:flex-row items-center justify-center gap-2">
+            <Button onClick={handleOpen} variant="outlined"  className="shrink-0 px-4 md:w-32 h-16 text-xs sm:text-sm flex flex-col md:flex-row items-center justify-center gap-2">
                 <FontAwesomeIcon icon={faFilter}/>
                 Filtrar
             </Button>
