@@ -1,5 +1,5 @@
 # T-011 · Mostrar estados de carga, error y vacío en la home en vez de romperse
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #22 mergeado) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Fase: P0 Estabilizar
 - Rama: `claude/project-thread-ay3ech` (asignada por la nube, en lugar de `fix/T-011-home-error-state`) · Depende de: T-012 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva + 👤
@@ -41,8 +41,6 @@ La home muestra "Cargando…", un mensaje de error con botón "Reintentar", o el
   ```
 - `getAllProperties` no cambia: devuelve `undefined` si falla, y la home toma como error todo lo que no sea una lista.
 - El test de reintento simula `Element.prototype.animate`: jsdom no lo tiene y lo usa el efecto del `Button` de Material Tailwind.
-- Apilado sobre el PR #21 (T-012), que cambia el mismo componente y crea su test: se mergea después, con la base en `main`.
-- Pendiente: revisión independiente y merge.
 
 ## Resultado
 - PR: [PR #22](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/22) · Qué cambió: la home muestra carga, error con «Reintentar» o vacío, y no cae en la pantalla 404 · Tests agregados: seis casos en `CardContainer.test.jsx` · Pendientes → el mismo error en la búsqueda, los filtros y las subcategorías (Backlog)

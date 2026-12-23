@@ -1,21 +1,51 @@
-import { createContext, useState, useContext } from 'react';
-import { logout } from '../services/apiRequests';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { getSessionUser, logout } from '../services/apiRequests';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  
-    const logoutUser = () => {
+  const [isRestoring, setIsRestoring] = useState(true);
+  // Solo vale el último cambio de sesión: una respuesta tardía no pisa un login o logout posterior.
+  const lastChange = useRef(0);
+
+    const loadUser = useCallback(async () => {
+      const change = ++lastChange.current;
+      try {
+        const sessionUser = await getSessionUser();
+        if (change === lastChange.current) setUser(sessionUser);
+      } finally {
+        if (change === lastChange.current) setIsRestoring(false);
+      }
+    }, []);
+
+    const logoutUser = useCallback(() => {
+      lastChange.current++;
       logout()
       setUser(null);
-    };
+      setIsRestoring(false);
+    }, []);
+
+    /** Carga al usuario después de un login o registro. Si falla, no deja una sesión a medias. */
+    const startSession = useCallback(async () => {
+      try {
+        await loadUser();
+      } catch (error) {
+        logoutUser();
+        throw error;
+      }
+    }, [loadUser, logoutUser]);
+
+    // Al abrir la app, recupera la sesión del token guardado. Si no se puede, se sigue sin sesión.
+    useEffect(() => {
+      loadUser().catch(() => {});
+    }, [loadUser]);
 
     const isAdmin = user && user.role === 'ADMIN';
     const isOwner = user && user.role === 'OWNER';
 
   return (
-    <AuthContext.Provider value={{ user, setUser, logoutUser, isAdmin, isOwner }}>
+    <AuthContext.Provider value={{ user, isRestoring, startSession, logoutUser, isAdmin, isOwner }}>
       {children}
     </AuthContext.Provider>
   );

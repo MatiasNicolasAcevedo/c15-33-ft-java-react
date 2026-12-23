@@ -50,7 +50,16 @@ const ownerSections = [
 ];
 
 export const AccountSettings = () => {
-  const { user } = useAuth();
+  const { user, isRestoring } = useAuth();
+
+  if (!user) {
+    return (
+      <p role="status" className="mt-8 px-4 text-center">
+        {isRestoring ? 'Cargando tu cuenta…' : 'Iniciá sesión para ver tu cuenta.'}
+      </p>
+    )
+  }
+
   const { id, username , firstname, lastname, country, role, propertyIds, contact, description } = user;
 
   return (  

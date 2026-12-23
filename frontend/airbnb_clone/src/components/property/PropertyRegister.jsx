@@ -3,7 +3,16 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { CountriesSelect } from '../countries/CountryList'
 import { submitProperty } from "../../services/apiRequests.jsx";
+import { getErrorMessage } from "../../services/apiErrors";
+import { useAuth } from "../../context/authContext";
 import { Link } from "react-router-dom";
+
+const SUBMIT_ERRORS = {
+    400: "Falta completar algún dato o hay uno inválido. Revisá título, descripción, fotos, precio, país, categoría, subcategoría, baños, camas y dormitorios.",
+    401: "Tu sesión venció. Iniciá sesión de nuevo y volvé a enviar el formulario.",
+    403: "Para publicar una propiedad necesitás una cuenta de propietario.",
+    413: "Las fotos pesan demasiado. Probá con menos fotos o con archivos más livianos.",
+};
 
 const categories = [
     {
@@ -160,11 +169,22 @@ export const PropertyRegister = () => {
     
 
 
-    const sendPropertyInfo = () => {
+    const { logoutUser } = useAuth();
+    const [isSending, setIsSending] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
 
-        submitProperty(propertyData)
-        handleOpenDialog()
-
+    const sendPropertyInfo = async () => {
+        setIsSending(true)
+        setErrorMessage('')
+        try {
+            await submitProperty(propertyData)
+            setOpenDialog(true)
+        } catch (error) {
+            if (error.status === 401) logoutUser()
+            setErrorMessage(getErrorMessage(error, SUBMIT_ERRORS))
+        } finally {
+            setIsSending(false)
+        }
     }
 
 
@@ -314,8 +334,12 @@ export const PropertyRegister = () => {
                 </div>
                    
     
+                {errorMessage && <Typography role="alert" variant="small" color="red" className="text-center">
+                    {errorMessage}
+                </Typography>}
+
                 <div className="flex justify-center">
-                    <Button className="mt-4" onClick={sendPropertyInfo}>Enviar Formulario</Button>
+                    <Button className="mt-4" onClick={sendPropertyInfo} disabled={isSending}>Enviar Formulario</Button>
                     <Dialog open={openDialog} handler={handleOpenDialog}>
                             <DialogHeader>¡Propiedad Registrada!</DialogHeader>
                             <DialogBody>                              
