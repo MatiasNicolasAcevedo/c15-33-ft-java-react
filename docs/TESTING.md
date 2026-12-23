@@ -96,6 +96,8 @@ T-035 suma a `Routes.test.jsx` el logo, el pie, el título de cada pantalla y «
 
 T-042 reescribe `PropertyRegister.test.jsx` para el formulario compartido y suma a `AdminPanel.test.jsx` la búsqueda, el error de carga y axe. Para elegir archivos en un campo obligatorio usá `src/test/upload.js`: jsdom no ve los que carga `user-event`. En `accessibility.spec.ts` el panel se prueba con un ADMIN simulado en el navegador.
 
+T-043 agrega `src/test/dialog.js`: abrí los diálogos con `findFocusedDialog(nombre)` si después comprobás el foco. El diálogo toma el foco un cuadro después de abrirse, y un test que confirma antes lo pierde; pasaba en la CI, que es más rápida. Para reproducir una carrera así, demorá `requestAnimationFrame` unos 60 ms en `setup.js`, sin commitearlo.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

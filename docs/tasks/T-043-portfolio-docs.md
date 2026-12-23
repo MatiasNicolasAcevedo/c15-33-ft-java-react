@@ -41,6 +41,8 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - La instalación no cambió, salvo la cantidad de tests esperada (409), que había quedado vieja.
 - El enlace a la demo depende de T-044: este PR se mergea después, con la demo ya publicada.
 - En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
+- **`client` en rojo, también en `main`** desde T-042: fallaba `AdminPanel.test.jsx:210` (`toHaveFocus`), a veces. El test confirmaba el borrado antes de que el diálogo tomara su foco inicial, que llega con `requestAnimationFrame`; el diálogo le sacaba el foco al aviso y, al cerrarse, se perdía. Con ese cuadro demorado 60 ms fallan siempre cuatro tests (panel, propiedades y viajes); con `findFocusedDialog` pasan. La app no cambia: una persona no llega a confirmar en un cuadro.
+- `verify.sh` ahora nombra los tests del front que fallan: el log de la CI no lo decía.
 
 ## Resultado  _(al cerrar)_
 - PR: [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50)
