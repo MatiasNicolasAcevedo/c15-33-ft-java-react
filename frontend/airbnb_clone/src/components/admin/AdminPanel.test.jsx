@@ -1,39 +1,126 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { AdminPanel } from './AdminPanel'
 import { API_URL } from '../../services/config'
+import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem } from '../../test/session'
 
-it('no deja a la vista las propiedades de otro usuario cuando falla la carga', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {})
-  const user = userEvent.setup({ pointerEventsCheck: 0 })
-  let secondLoadFailed = false
-  server.use(
-    http.get(`${API_URL}/user`, () => HttpResponse.json([
-      ana,
-      { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto' },
-    ])),
-    http.get(`${API_URL}/property/user/${ana.id}`, () =>
-      HttpResponse.json([{ id: '1', title: 'Casa de Ana', hostName: 'Ana', active: true }])),
-    http.get(`${API_URL}/property/user/user-test-2`, () => {
-      secondLoadFailed = true
-      return problem(500)
-    }),
-  )
-  render(<AdminPanel />)
+const beto = { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto', lastname: 'Gómez' }
+const caro = { ...ana, id: 'user-test-3', username: 'caro@example.test', firstname: 'Caro', role: 'USER', country: 'AR' }
+const admin = { ...ana, id: 'user-test-4', username: 'admin@example.test', firstname: 'Admin', role: 'ADMIN' }
 
-  const [openAna, openBeto] = await screen.findAllByRole('button', { name: 'Propiedades' })
-  await user.click(openAna)
-  expect((await screen.findAllByText('Casa de Ana')).length).toBeGreaterThan(0)
-  await user.click(openAna) // el mismo botón cierra el listado
-  await user.click(openBeto)
+const usersHandler = (...users) => http.get(`${API_URL}/user`, () => HttpResponse.json(users))
 
-  await waitFor(() => expect(secondLoadFailed).toBe(true))
-  await waitFor(() => expect(screen.getAllByText('No hay propiedades registradas').length).toBeGreaterThan(0))
-  expect(screen.queryByText('Casa de Ana')).not.toBeInTheDocument()
+const openPropertiesOf = async (user, { username }) =>
+  user.click(await screen.findByRole('button', { name: `Propiedades de ${username}` }))
+
+describe('listado de usuarios', () => {
+  it('muestra los datos en español, sin identificadores ni fallas graves de axe', async () => {
+    server.use(usersHandler(ana, caro, admin))
+    render(<AdminPanel />)
+
+    const table = within(await screen.findByRole('table', { name: 'Usuarios' }))
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent))
+      .toEqual(['Usuario', 'Tipo', 'Contacto', 'País', 'Acciones'])
+    const row = within(table.getByRole('row', { name: /Caro Prueba/ }))
+    expect(row.getByText('Huésped')).toBeVisible()
+    expect(row.getByText('Argentina')).toBeVisible()
+    expect(row.queryByRole('button', { name: /^Propiedades/ })).not.toBeInTheDocument()
+    expect(table.getByText('Propietario')).toBeVisible()
+    expect(table.getByText('Administrador')).toBeVisible()
+    expect(screen.queryByText(caro.id)).not.toBeInTheDocument()
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it.each([
+    ['nombre', 'beto', [beto]],
+    ['apellido', 'GÓMEZ', [beto]],
+    ['nombre y apellido', ' caro prueba ', [caro]],
+    ['mail', 'ana.ñandú', [ana]],
+  ])('busca por %s en el campo con etiqueta', async (_field, text, expected) => {
+    const user = userEvent.setup()
+    server.use(usersHandler(ana, beto, caro))
+    render(<AdminPanel />)
+
+    await user.type(await screen.findByLabelText('Buscar por nombre o mail'), text)
+
+    expect(screen.getAllByText(/@example\.test$/).map((mail) => mail.textContent))
+      .toEqual(expected.map(({ username }) => username))
+    expect(screen.getByText('Usuarios: 1 de 3')).toBeVisible()
+  })
+
+  it('filtra por tipo de usuario y avisa cuando nadie coincide', async () => {
+    const user = userEvent.setup()
+    server.use(usersHandler(ana, caro))
+    render(<AdminPanel />)
+
+    await user.selectOptions(await screen.findByLabelText('Tipo de usuario'), 'Huésped')
+    expect(screen.getByText(caro.username)).toBeVisible()
+    expect(screen.queryByText(ana.username)).not.toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Tipo de usuario'), 'Administrador')
+    expect(screen.getByText('Ningún usuario coincide con la búsqueda.')).toBeVisible()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('muestra un error si falla la carga y permite reintentar', async () => {
+    const user = userEvent.setup()
+    server.use(http.get(`${API_URL}/user`, () => problem(500), { once: true }), usersHandler(ana))
+    render(<AdminPanel />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar los usuarios')
+    expect(await seriousViolations()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText(ana.username)).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Panel de administración' })).toHaveFocus()
+  })
+})
+
+describe('propiedades de un usuario', () => {
+  it('si falla la carga muestra el error, no las de otro usuario, y permite reintentar', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    server.use(
+      usersHandler(ana, beto),
+      http.get(`${API_URL}/property/user/${ana.id}`, () =>
+        HttpResponse.json([{ id: '1', title: 'Casa de Ana', hostName: 'Ana', active: true }])),
+      http.get(`${API_URL}/property/user/${beto.id}`, () => problem(500), { once: true }),
+      http.get(`${API_URL}/property/user/${beto.id}`, () => HttpResponse.json([])),
+    )
+    render(<AdminPanel />)
+
+    await openPropertiesOf(user, ana)
+    expect(await screen.findByText('Casa de Ana')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await openPropertiesOf(user, beto)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar las propiedades')
+    expect(screen.queryByText('Casa de Ana')).not.toBeInTheDocument()
+    expect(screen.queryByText('No hay propiedades registradas')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByText('No hay propiedades registradas')).toBeInTheDocument()
+  })
+
+  it('distingue las inactivas, no muestra identificadores y tiene un solo botón para cerrar', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    server.use(usersHandler(ana), http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json([
+      { id: 'id-casa', title: 'Casa', active: true }, { id: 'id-depto', title: 'Depto', active: false },
+    ])))
+    render(<AdminPanel />)
+
+    await openPropertiesOf(user, ana)
+
+    const dialog = await screen.findByRole('dialog', { name: 'Propiedades de Ana Prueba' })
+    const items = await within(dialog).findAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual(['CasaActiva', 'DeptoInactiva'])
+    expect(within(dialog).getAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent))
+      .toEqual(['Borrar propiedad Casa', 'Borrar propiedad Depto', 'Cerrar'])
+    expect(await seriousViolations(dialog)).toEqual([])
+  })
 })
 
 describe('borrado de una propiedad por ADMIN', () => {
@@ -52,7 +139,7 @@ describe('borrado de una propiedad por ADMIN', () => {
     )
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     render(<AdminPanel />)
-    await user.click(await screen.findByRole('button', { name: 'Propiedades' }))
+    await openPropertiesOf(user, ana)
     await user.click(await screen.findByRole('button', { name: 'Borrar propiedad Casa' }))
     await screen.findByRole('dialog', { name: '¿Eliminar «Casa»?' })
     return { user, deleted }
@@ -90,10 +177,6 @@ describe('borrado de una propiedad por ADMIN', () => {
 })
 
 describe('borrado de un usuario por ADMIN', () => {
-  const beto = { ...ana, id: 'user-test-2', username: 'beto@example.test', firstname: 'Beto' }
-  const caro = { ...ana, id: 'user-test-3', username: 'caro@example.test', firstname: 'Caro', role: 'USER' }
-  const admin = { ...ana, id: 'user-test-4', username: 'admin@example.test', firstname: 'Admin', role: 'ADMIN' }
-
   const noContent = () => new HttpResponse(null, { status: 204 })
 
   /** Abre el panel con cuatro usuarios y pide borrar a Beto, que no es ni el primero ni el último. */
@@ -117,7 +200,7 @@ describe('borrado de un usuario por ADMIN', () => {
     const { user, deleted, dialog } = await askToDeleteBeto(noContent)
 
     expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(1)
-    expect(dialog.getByText(/la cuenta de Beto Prueba, con todas sus propiedades/)).toBeInTheDocument()
+    expect(dialog.getByText(/la cuenta de Beto Gómez, con todas sus propiedades/)).toBeInTheDocument()
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

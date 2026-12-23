@@ -18,21 +18,21 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
 
   await test.step('publicar', async () => {
     await openFromMenu(page, 'Registrar una Propiedad')
-    await page.locator('input[name="title"]').fill(title)
-    await page.locator('textarea[name="description"]').fill('Con vista al lago.')
-    await page.locator('input[name="images"]').setInputFiles(photo)
-    await page.locator('input[name="value"]').fill('150')
-    await page.getByRole('combobox', { name: 'País', exact: true }).selectOption('Argentina')
-    await page.getByRole('combobox', { name: 'Categoría', exact: true }).selectOption('Casa')
-    await page.getByRole('combobox', { name: 'Subcategoría', exact: true }).selectOption('Lago')
-    await page.getByRole('combobox', { name: 'Baños', exact: true }).selectOption('1')
-    await page.getByRole('combobox', { name: 'Camas', exact: true }).selectOption('2')
-    await page.getByRole('combobox', { name: 'Dormitorios', exact: true }).selectOption('1')
-    await page.getByRole('button', { name: 'Enviar Formulario' }).click()
+    await page.getByLabel('Título').fill(title)
+    await page.getByLabel('Descripción').fill('Con vista al lago.')
+    await page.getByLabel('Fotos').setInputFiles(photo)
+    await page.getByLabel('Precio por noche (USD)').fill('150')
+    await page.getByLabel('País', { exact: true }).selectOption('Argentina')
+    await page.getByLabel('Ciudad').fill('Villa La Angostura')
+    await page.getByLabel('Categoría', { exact: true }).selectOption('Casa')
+    await page.getByLabel('Subcategoría', { exact: true }).selectOption('Lago')
+    await page.getByLabel('Baños').fill('1')
+    await page.getByLabel('Camas').fill('2')
+    await page.getByLabel('Dormitorios').fill('1')
+    await page.getByRole('button', { name: 'Publicar', exact: true }).click()
 
-    await expect(page.getByText('¡Propiedad Registrada!')).toBeVisible()
-    await page.getByRole('link', { name: 'Volver a Inicio' }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/properties')
+    await expect(page.getByText(`Publicaste «${title}».`)).toBeVisible()
   })
 
   const card = propertyCard(page, title)
@@ -41,6 +41,13 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await openMyProperties(page)
     await expect(card).toBeVisible()
     await expect(card.getByRole('img')).toHaveJSProperty('naturalWidth', 1)
+    await expect(page.getByText(/^Publicaste/)).toHaveCount(0)
+  })
+
+  await test.step('el detalle muestra la ciudad escrita', async () => {
+    await card.click()
+    await expect(page.getByText('Villa La Angostura, Argentina')).toBeVisible()
+    await page.goBack()
   })
 
   await test.step('borrarla', async () => {

@@ -152,26 +152,15 @@ export async function deleteUser (id) {
     })
 }
 
+/** Todos los usuarios, solo con el token de un ADMIN, o lanza ApiError. */
 export async function getAllUsers () {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-    try {
-        const response = await fetch(`${API_URL}/user`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        })
-
-        if(response.ok){
-            const data = await response.json()
-            return data
-        } else {
-            console.error('error de respuesta');
+    const response = await requestOrThrow('/user', {
+        headers: {
+            'Authorization': `Bearer ${token}`
         }
-        
-    } catch (error) {
-        console.error('Error de red:', error);
-    }
+    })
+    return await response.json()
 }
 
 export async function getUser (username) {

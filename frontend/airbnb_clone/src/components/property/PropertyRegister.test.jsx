@@ -1,140 +1,187 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
 import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../test/session'
+import { uploadRequired } from '../../test/upload'
 import { NavBar } from '../navbar/NavBar'
+import { PropertiesContainer } from '../owner'
 import { PropertyRegister } from './PropertyRegister'
 
-const submitForm = async (respond) => {
+const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
+
+const created = () => new HttpResponse(null, { status: 201 })
+
+/** Abre el alta con sesión. Devuelve los FormData enviados con POST. */
+const openForm = (respond = created) => {
+  vi.spyOn(console, 'log').mockImplementation(() => {})
   const token = tokenFor(ana.username)
   localStorage.setItem('token', token)
-  server.use(profileHandler(ana, token), http.post(`${API_URL}/property`, respond))
-  render(<MemoryRouter><AuthProvider><NavBar hideSearch /><PropertyRegister /></AuthProvider></MemoryRouter>)
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+  server.use(
+    profileHandler(ana, token),
+    http.post(`${API_URL}/property`, respond),
+    http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json([])),
+  )
+  // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
+  const fetch = vi.spyOn(globalThis, 'fetch')
+  render(
+    <MemoryRouter initialEntries={['/property-register']}>
+      <AuthProvider>
+        <NavBar hideSearch />
+        <Routes>
+          <Route path="/property-register" element={<PropertyRegister />} />
+          <Route path="/properties" element={<PropertiesContainer />} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>
+  )
+  return () => fetch.mock.calls.filter(([, options]) => options?.method === 'POST').map(([, { body }]) => body)
 }
 
-describe('alta de propiedad', () => {
-  it('muestra qué falta y no informa éxito cuando la API responde 400', async () => {
-    await submitForm(() => problem(400))
+const fillForm = async (user) => {
+  await user.type(screen.getByLabelText('Título'), 'Cabaña')
+  await user.type(screen.getByLabelText('Descripción'), 'Con vista al lago.')
+  await uploadRequired(user, screen.getByLabelText('Fotos'), photo('frente.jpg'))
+  await user.type(screen.getByLabelText('Precio por noche (USD)'), '95.5')
+  await user.selectOptions(screen.getByLabelText('País'), 'Argentina')
+  await user.type(screen.getByLabelText('Ciudad'), 'Bariloche')
+  await user.selectOptions(screen.getByLabelText('Categoría'), 'Departamento')
+  await user.selectOptions(screen.getByLabelText('Subcategoría'), 'Montaña')
+  await user.type(screen.getByLabelText('Baños'), '1')
+  await user.type(screen.getByLabelText('Camas'), '6')
+  await user.type(screen.getByLabelText('Dormitorios'), '2')
+}
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Falta completar algún dato')
-    expect(screen.queryByText('¡Propiedad Registrada!')).not.toBeInTheDocument()
+const publish = (user) => user.click(screen.getByRole('button', { name: 'Publicar' }))
+
+describe('alta de propiedad', () => {
+  it('envía todo lo escrito, con la ciudad, y lleva a «Propiedades» con un aviso', async () => {
+    const user = userEvent.setup()
+    const sent = openForm()
+
+    await fillForm(user)
+    await user.click(screen.getByLabelText('Cocina'))
+    await user.click(screen.getByLabelText('Parrilla'))
+    await publish(user)
+
+    expect(await screen.findByText('Publicaste «Cabaña».')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Publicar' })).not.toBeInTheDocument()
+    expect(sent()).toHaveLength(1)
+    const { images, ...fields } = Object.fromEntries(sent()[0])
+    expect(images.name).toBe('frente.jpg')
+    expect(fields).toEqual({
+      title: 'Cabaña',
+      description: 'Con vista al lago.',
+      value: '95.5',
+      country: 'Argentina',
+      city: 'Bariloche',
+      category: 'apartment',
+      subCategory: 'mountain',
+      bathroom: '1',
+      bed: '6',
+      bedroom: '2',
+      services: 'kitchen,grill',
+      active: 'true',
+    })
   })
 
-  it('avisa que la sesión venció y la cierra cuando la API responde 401', async () => {
-    await submitForm(() => problem(401))
+  it('si se guarda sin publicar, el aviso dice que quedó inactiva', async () => {
+    const user = userEvent.setup()
+    const sent = openForm()
+
+    await fillForm(user)
+    await user.click(screen.getByLabelText(/^Publicada/))
+    await publish(user)
+
+    expect(await screen.findByText('Guardamos «Cabaña» como inactiva: solo la ves vos.')).toBeVisible()
+    expect(sent()[0].get('active')).toBe('false')
+  })
+
+  it.each([
+    ['400', () => problem(400), 'Hay algún dato inválido'],
+    ['403', () => problem(403), 'cuenta de propietario'],
+    ['413', () => problem(413), 'Las fotos pesan demasiado'],
+    ['500', () => problem(500), 'Algo salió mal de nuestro lado.'],
+    ['red caída', () => HttpResponse.error(), 'No pudimos conectarnos con el servidor'],
+  ])('muestra el motivo, conserva lo escrito y no informa éxito si falla (%s)', async (_case, respond, message) => {
+    const user = userEvent.setup()
+    openForm(respond)
+
+    await fillForm(user)
+    await publish(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.queryByText(/^Publicaste/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Ciudad')).toHaveValue('Bariloche')
+    expect(screen.getByRole('button', { name: 'Publicar' })).toBeVisible()
+  })
+
+  it('avisa que la sesión venció y la cierra sin perder lo escrito', async () => {
+    const user = userEvent.setup()
+    openForm(() => problem(401))
+
+    await fillForm(user)
+    await publish(user)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión venció')
     expect(screen.getByRole('button', { name: 'Iniciar Sesión' })).toBeInTheDocument()
     expect(localStorage.getItem('token')).toBeNull()
+    expect(screen.getByLabelText('Título')).toHaveValue('Cabaña')
   })
 
-  it('explica que hace falta una cuenta de propietario cuando la API responde 403', async () => {
-    await submitForm(() => problem(403))
+  it.each(['Título', 'Descripción', 'Fotos', 'Precio por noche (USD)', 'País', 'Ciudad', 'Categoría', 'Subcategoría',
+    'Baños', 'Camas', 'Dormitorios'])('«%s» es obligatorio: sin completar nada no llama a la API', async (label) => {
+    const user = userEvent.setup()
+    const sent = openForm()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('cuenta de propietario')
+    await publish(user)
+
+    expect(screen.getByLabelText(label)).toBeInvalid()
+    expect(sent()).toEqual([])
   })
 
-  it('avisa que no hay conexión cuando falla la red', async () => {
-    await submitForm(() => HttpResponse.error())
+  it('envía un solo pedido mientras espera la respuesta', async () => {
+    const user = userEvent.setup()
+    let answer
+    const pending = new Promise((resolve) => { answer = resolve })
+    const sent = openForm(async () => {
+      await pending
+      return created()
+    })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos conectarnos con el servidor')
-    expect(screen.queryByText('¡Propiedad Registrada!')).not.toBeInTheDocument()
-  })
+    await fillForm(user)
+    await publish(user)
+    await user.click(await screen.findByRole('button', { name: 'Publicando…' }))
+    answer()
 
-  it('informa éxito cuando la API creó la propiedad', async () => {
-    await submitForm(() => new HttpResponse(null, { status: 201 }))
-
-    expect(await screen.findByText('¡Propiedad Registrada!')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('avisa los límites de la API antes de enviar', () => {
-    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
-
-    expect(screen.getByText(/de 1 a 10 fotos .* hasta 10 MB cada una/)).toBeInTheDocument()
-    expect(document.querySelector('textarea[name="description"]')).toHaveAttribute('maxlength', '255')
+    await screen.findByText('Publicaste «Cabaña».')
+    await waitFor(() => expect(sent()).toHaveLength(1))
   })
 
   it('envía solo la última selección de fotos', async () => {
-    // jsdom no implementa createObjectURL.
-    URL.createObjectURL = vi.fn()
-    // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
-    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
     const user = userEvent.setup()
-    const input = document.querySelector('input[name="images"]')
-    const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
+    const sent = openForm()
 
-    await user.upload(input, [photo('a.jpg'), photo('b.jpg')])
-    await user.upload(input, [photo('c.jpg')])
-    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+    await fillForm(user)
+    await uploadRequired(user, screen.getByLabelText('Fotos'), [photo('a.jpg'), photo('b.jpg')])
+    await uploadRequired(user, screen.getByLabelText('Fotos'), [photo('c.jpg')])
+    await publish(user)
 
-    await screen.findByText('¡Propiedad Registrada!')
-    const sent = fetch.mock.calls.at(-1)[1].body.getAll('images')
-    expect(sent.map((file) => file.name)).toEqual(['c.jpg'])
+    await screen.findByText('Publicaste «Cabaña».')
+    expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['c.jpg'])
   })
 
-  it('todos los campos tienen nombre, sin fallas graves de axe', async () => {
-    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+  it('avisa los límites de la API antes de enviar, sin fallas graves de axe', async () => {
+    openForm()
 
-    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveAccessibleDescription(/título llamativo/)
-    expect(screen.getByRole('textbox', { name: 'Descripción' })).toBeVisible()
-    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/de 1 a 10 fotos/)
-    expect(screen.getByRole('spinbutton', { name: 'Precio' })).toHaveAccessibleDescription(/Por noche en USD/)
-    expect(screen.getAllByRole('combobox').map((list) => list.labels[0].textContent))
-      .toEqual(['País', 'Categoría', 'Subcategoría', 'Baños', 'Camas', 'Dormitorios'])
+    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/de 1 a 10 fotos .* hasta 10 MB cada una/)
+    expect(screen.getByLabelText('Descripción')).toHaveAttribute('maxlength', '255')
+    expect(screen.getByLabelText('Precio por noche (USD)')).toHaveAttribute('max', '1000000')
     expect(await seriousViolations()).toEqual([])
-  })
-
-  it('envía lo elegido en las listas', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
-    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
-    const user = userEvent.setup()
-    const choose = (name, option) => user.selectOptions(screen.getByRole('combobox', { name }), option)
-
-    await choose('País', 'Argentina')
-    await choose('Categoría', 'Departamento')
-    await choose('Subcategoría', 'Montaña')
-    await choose('Baños', '1')
-    await choose('Camas', '6+')
-    await choose('Dormitorios', '2')
-    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
-
-    await screen.findByText('¡Propiedad Registrada!')
-    const sent = Object.fromEntries(fetch.mock.calls.at(-1)[1].body)
-    expect(sent).toMatchObject({
-      country: 'Argentina', category: 'apartment', subCategory: 'mountain', bathroom: '1', bed: '6', bedroom: '2',
-    })
-  })
-
-  it('envía la ciudad escrita', async () => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
-    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
-    const user = userEvent.setup()
-
-    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
-
-    await screen.findByText('¡Propiedad Registrada!')
-    expect(fetch.mock.calls.at(-1)[1].body.get('city')).not.toBe('ciudad')
-    await user.type(screen.getByLabelText('Ciudad'), 'Bariloche')
-  })
-
-  it('al cerrar el aviso de éxito el foco vuelve al botón de enviar', async () => {
-    await submitForm(() => new HttpResponse(null, { status: 201 }))
-    const dialog = await screen.findByRole('dialog', { name: '¡Propiedad Registrada!' })
-    expect(await seriousViolations(dialog)).toEqual([])
-    expect(screen.getByRole('link', { name: 'Volver a Inicio' })).toHaveAttribute('href', '/')
-
-    await userEvent.setup().keyboard('{Escape}')
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar Formulario' })).toHaveFocus())
   })
 })

@@ -1,373 +1,197 @@
-import { faChevronDown, faMagnifyingGlass, faTrashCan } from "@fortawesome/free-solid-svg-icons";
+import { faMagnifyingGlass, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  Card,
-  CardHeader,
-  Input,
-  Typography,
-  Button,
-  CardBody,
-  Chip,  
-  Tabs,
-  TabsHeader,
-  Tab,  
-  IconButton,
-  Tooltip,
-  Dialog,
-  DialogHeader,
-  DialogBody,
-  DialogFooter,  
-} from "@material-tailwind/react";
+import { Button, IconButton, Input } from "@material-tailwind/react";
+import { countries } from "countries-list";
 import { useEffect, useRef, useState } from "react";
 import { DeleteUserDialog } from "./DeleteUserDialog";
-import { DeletePropertyDialog } from "../owner";
+import { UserPropertiesDialog } from "./UserPropertiesDialog";
+import { LoadError, LoadingState, SelectField } from "../shared";
+import { useLoad } from "../../hooks/useLoad";
+import { useRetryFocus } from "../../hooks/useRetryFocus";
 import { useTitle } from "../../hooks/useTitle";
-import { getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
- 
-const TABS = [
-  {
-    label: "Todos",
-    value: "all",
-  },
-  {
-    label: "User",
-    value: "USER",
-  },
-  {
-    label: "Owner",
-    value: "OWNER",
-  },
-];
- 
-const TABLE_HEAD = ["Username", "Tipo Usuario", "UserId", "Contacto", "Country", "Opciones"];
+import { getErrorMessage } from "../../services/apiErrors";
+import { getAllUsers } from "../../services/apiRequests";
 
-const TABLE_PROPS_HEAD = ["Título", "PropertyID", "Owner", "Status", ""];
+const errorMessages = {
+  401: "Tu sesión venció. Iniciá sesión de nuevo.",
+  403: "No tenés permiso para ver los usuarios.",
+};
+
+const roleNames = {
+  USER: "Huésped",
+  OWNER: "Propietario",
+  ADMIN: "Administrador",
+};
+
+const ALL_ROLES = "all";
+
+const roleOptions = [
+  { name: "Todos", value: ALL_ROLES },
+  ...Object.entries(roleNames).map(([value, name]) => ({ name, value })),
+];
+
+const columns = ["Usuario", "Tipo", "Contacto", "País", "Acciones"];
+
+/** Algunas cuentas guardan el código del país («AR») en lugar del nombre. */
+const countryName = (country) => countries[country]?.name ?? country;
+
+/** Celda de la tabla. En celular la fila es una tarjeta sin encabezado: cada dato lleva su etiqueta. */
+const Cell = ({ label, children }) => (
+  <td role="cell" className="flex gap-2 py-1 align-middle md:table-cell md:p-4">
+    {label && <span className="w-20 shrink-0 text-gray-700 md:hidden">{label}</span>}
+    {children}
+  </td>
+);
 
 export const AdminPanel = () => {
   useTitle("Panel de administración");
-  const [searchText, setSearchText] = useState('');
-  const [activeTab, setActiveTab] = useState('all');
-  const [openPropList, setOpenPropList] = useState(false);
-  const [usersData, setUsersData] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
+  const { loading, error, data, reload } = useLoad(getAllUsers);
+  const [region, retry] = useRetryFocus(reload);
+  const [searchText, setSearchText] = useState("");
+  const [role, setRole] = useState(ALL_ROLES);
   const [userToDelete, setUserToDelete] = useState(null);
-  const [deletedUser, setDeletedUser] = useState(null);
+  const [deleted, setDeleted] = useState([]);
   const userNotice = useRef(null);
-  const [userProperties, setUserProperties] = useState([]);
-  const [propertyToDelete, setPropertyToDelete] = useState(null);
-  const [deletedTitle, setDeletedTitle] = useState(null);
- 
+  // `visit` cambia en cada apertura para que el listado se cargue de nuevo.
+  const [propertyList, setPropertyList] = useState({ user: null, visit: 0, open: false });
+
   // El botón que abrió el diálogo ya no existe: sin esto el foco vuelve al principio de la página.
   useEffect(() => {
-    if (deletedUser) userNotice.current?.focus();
-  }, [deletedUser]);
+    if (deleted.length > 0) userNotice.current?.focus();
+  }, [deleted]);
 
-  const handleOpenPropList = (userId) => {
-    setOpenPropList(!openPropList);    
-    if (!openPropList) {      
-      fetchUserProperties(userId);
-    }
-  };
-
-  const handleUserDeleted = (deleted) => {
-    setUsersData((users) => users.filter((user) => user.id !== deleted.id));
-    setDeletedUser(deleted);
+  const handleUserDeleted = (user) => {
+    setDeleted([...deleted, user]);
     setUserToDelete(null);
   };
 
-  const handlePropertyDeleted = ({ id, title }) => {
-    setUserProperties((properties) => properties.filter((property) => property.id !== id));
-    setDeletedTitle(title);
-    setPropertyToDelete(null);
+  const openPropertyList = (user) => setPropertyList(({ visit }) => ({ user, visit: visit + 1, open: true }));
+  const closePropertyList = () => setPropertyList((previous) => ({ ...previous, open: false }));
+
+  const renderUsers = () => {
+    if (loading) return <LoadingState />;
+
+    if (error) {
+      return (
+        <LoadError
+          title={"No pudimos cargar los usuarios"}
+          message={getErrorMessage(error, errorMessages)}
+          onRetry={retry}
+        />
+      );
+    }
+
+    const users = data.filter(({ id }) => !deleted.some((user) => user.id === id));
+    const search = searchText.trim().toLowerCase();
+    const matches = users.filter((user) => (role === ALL_ROLES || user.role === role)
+      && `${user.firstname} ${user.lastname} ${user.username}`.toLowerCase().includes(search));
+
+    return (
+      <>
+        <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
+          <div className="sm:w-72">
+            <Input
+              id="admin-search"
+              label="Buscar por nombre o mail"
+              labelProps={{ htmlFor: "admin-search" }}
+              icon={<FontAwesomeIcon icon={faMagnifyingGlass} />}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+          </div>
+          <div className="sm:w-56">
+            <SelectField id="admin-role" label="Tipo de usuario" options={roleOptions} value={role} onChange={setRole} />
+          </div>
+        </div>
+        <p ref={userNotice} role="status" tabIndex={-1} className="mt-4 outline-none [overflow-wrap:anywhere]">
+          {deleted.length > 0 && `Eliminaste a «${deleted.at(-1).username}».`}
+        </p>
+        <p role="status" className="mb-4 text-sm text-gray-700">
+          {matches.length > 0
+            ? `Usuarios: ${matches.length} de ${users.length}`
+            : "Ningún usuario coincide con la búsqueda."}
+        </p>
+        {matches.length > 0 && (
+          // Con display distinto al de una tabla los navegadores dejan de anunciarla: por eso los roles van a mano.
+          <table role="table" aria-label="Usuarios" className="block w-full text-left md:table">
+            <thead role="rowgroup" className="hidden md:table-header-group">
+              <tr role="row" className="border-b border-gray-300">
+                {columns.map((name) => (
+                  <th key={name} role="columnheader" scope="col" className="p-4 font-semibold">{name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody role="rowgroup" className="flex flex-col gap-4 md:table-row-group">
+              {matches.map((user) => (
+                <tr
+                  key={user.id}
+                  role="row"
+                  className="block rounded-lg border border-gray-300 p-4 md:table-row md:rounded-none md:border-0 md:border-b md:p-0"
+                >
+                  <Cell>
+                    <div className="[overflow-wrap:anywhere]">
+                      <p className="font-semibold">{user.firstname} {user.lastname}</p>
+                      <p className="text-sm text-gray-700">{user.username}</p>
+                    </div>
+                  </Cell>
+                  <Cell label="Tipo">{roleNames[user.role]}</Cell>
+                  <Cell label="Contacto"><span className="[overflow-wrap:anywhere]">{user.contact || "Sin datos"}</span></Cell>
+                  <Cell label="País">{countryName(user.country) || "Sin datos"}</Cell>
+                  <Cell>
+                    <div className="flex items-center gap-2">
+                      {user.role === "OWNER" && (
+                        <Button
+                          size="sm"
+                          variant="outlined"
+                          aria-label={`Propiedades de ${user.username}`}
+                          onClick={() => openPropertyList(user)}
+                        >
+                          Propiedades
+                        </Button>
+                      )}
+                      {user.role !== "ADMIN" && (
+                        <IconButton
+                          variant="text"
+                          aria-label={`Borrar usuario ${user.username}`}
+                          onClick={() => setUserToDelete(user)}
+                        >
+                          <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4" />
+                        </IconButton>
+                      )}
+                    </div>
+                  </Cell>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </>
+    );
   };
 
-  const fetchUserProperties = async (userId) => {
-    // Si la carga falla, no quedan a la vista las propiedades del usuario anterior.
-    setUserProperties([]);
-    setDeletedTitle(null);
-    try {
-      const properties = await getPropertiesByUserId(userId);      
-      setUserProperties(properties);
-    } catch (error) {
-      console.error('Error al obtener propiedades:', error);
-    }
-  };  
- 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await getAllUsers();
-        if (data) {          
-          setUsersData(data);
-        } else {
-          console.error('No se recibieron datos de usuarios.');
-        }
-      } catch (error) {
-        console.error('Error al obtener usuarios:', error);
-      }
-    };
-
-    fetchData();
-  }, []);  
-
-  useEffect(() => {    
-    const filtered = usersData.filter((row) => {
-      const isMatchingSearch = (row.firstname.toLowerCase()|| row.lastname.toLowerCase()).includes(searchText.toLowerCase());
-      
-      if (activeTab === 'all') {
-        return isMatchingSearch;
-      } else if (activeTab === 'USER' && row.role === 'USER') {
-        return isMatchingSearch;
-      } else if (activeTab === 'OWNER' && row.role === 'OWNER') {
-        return isMatchingSearch;
-      }
-  
-      return false;
-    });
-
-    setFilteredUsers(filtered);
-  }, [usersData, searchText, activeTab]);
-
   return (
-    <Card className="h-full w-full">
-      <CardHeader floated={false} shadow={false} className="rounded-none flex flex-col gap-2 px-2">        
-        <div className="p-1 flex justify-center">          
-          <Typography variant="h5" color="blue-gray">
-            Panel de Administración de Usuarios
-          </Typography>                           
-        </div>
-        <section className="flex flex-col sm:flex-row justify-between gap-2">
-          <div className="w-1/2 md:w-72">
-              <Input
-                label="Buscar"
-                icon={<FontAwesomeIcon icon={faMagnifyingGlass} className="h-5 w-5" />}
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-              />
-            </div>        
-          <div className="w-1/2 md:w-72 min-w-fit">
-            <Tabs value={activeTab} onChange={(value) => setActiveTab(value)}>  
-              <TabsHeader>            
-                {TABS.map(({ label, value }) => (
-                  <Tab 
-                    key={value} 
-                    value={value} 
-                    onClick={() => setActiveTab(value)}>
-                    &nbsp;&nbsp;{label}&nbsp;&nbsp;
-                  </Tab>
-                ))}
-                </TabsHeader>
-            </Tabs>          
-          </div>
-        </section>
-      </CardHeader>
-      <CardBody className="overflow-auto px-2">
-        <p ref={userNotice} role="status" tabIndex={-1} className="outline-none [overflow-wrap:anywhere]">
-          {deletedUser && `Eliminaste a «${deletedUser.username}».`}
-        </p>
-        <table className="w-full min-w-max table-auto text-left">
-          <thead>
-            <tr>
-              {TABLE_HEAD.map((head, index) => (
-                <th
-                  key={head}
-                  className="border-y border-blue-gray-100 bg-blue-gray-50/50 p-4 transition-colors hover:bg-blue-gray-50">
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="flex items-center justify-between gap-2 font-normal leading-none opacity-70">
-                    {head}{" "}
-                    {index !== TABLE_HEAD.length - 1 && (
-                      <FontAwesomeIcon icon={faChevronDown} className="h-4 w-4"/>
-                    )}
-                  </Typography>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filteredUsers?.map(
-              ({ firstname, lastname, role, username, id, contact, country }, index) => {
-                const isLast = index === TABLE_HEAD.length - 1;
-                const classes = isLast
-                  ? "p-4"
-                  : "p-4 border-b border-blue-gray-50"; 
-                return (
-                  <tr key={username}>
-                    <td className={classes}>
-                      <div className="flex items-center gap-3">                        
-                        <div className="flex flex-col">
-                          <Typography
-                            variant="small"
-                            color="blue-gray"
-                            className="font-normal"
-                          >
-                            {firstname+" "+lastname}
-                          </Typography>
-                          <Typography
-                            variant="small"
-                            color="blue-gray"
-                            className="font-normal opacity-70"
-                          >
-                            {username}
-                          </Typography>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={classes}>
-                      <div className="flex flex-col">
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal"
-                        >
-                          {role}
-                        </Typography>                        
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal opacity-70">
-                            {role==="USER" ? "-" : 
-                            <Button variant="text" className="p-1" onClick={()=>handleOpenPropList(id)}>
-                              Propiedades
-                            </Button>}                            
-                        </Typography>                        
-                      </div>
-                    </td>
-                    <td className={classes}>
-                      <div className="w-max">
-                      <Typography
-                        variant="small"
-                        color="blue-gray"
-                        className="font-normal"
-                      >
-                        {id}
-                      </Typography>
-                      </div>
-                    </td>
-                    <td className={classes}>
-                      <Typography
-                        variant="small"
-                        color="blue-gray"
-                        className="font-normal"
-                      >
-                        {contact?contact:"-"}
-                      </Typography>
-                    </td>
-                    <td className={classes}>
-                      <Typography
-                        variant="small"
-                        color="blue-gray"
-                        className="font-normal"
-                      >
-                        {country}                                             
-                      </Typography>
-                    </td>
-                    <td className={classes}> 
-                    { role === "ADMIN" ? " " :
-                        <Tooltip content="Borrar Usuario">
-                          <IconButton
-                            variant="text"
-                            aria-label={`Borrar usuario ${username}`}
-                            onClick={() => setUserToDelete({ id, username, firstname, lastname })}>
-                            <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4"/>
-                          </IconButton>
-                        </Tooltip>
-                    }                    
-                    </td>
-                  </tr>
-                );
-              },
-            )}
-          </tbody>
-        </table>
-      </CardBody>
+    <section
+      ref={region}
+      tabIndex={-1}
+      aria-label="Panel de administración"
+      className="mx-auto max-w-6xl px-4 py-8 outline-none"
+    >
+      <h1 className="mb-6 text-2xl font-bold">Panel de administración</h1>
+      {renderUsers()}
       {/* Diálogos únicos, fuera de las filas: con uno por fila se abrían todos y se confirmaba sobre la última. */}
-      <Dialog open={openPropList && !propertyToDelete} aria-label="Listado de Propiedades">
-        <DialogHeader>Listado de Propiedades</DialogHeader>
-        <DialogBody>
-          <p role="status" className="mb-2 [overflow-wrap:anywhere]">{deletedTitle && `Eliminaste «${deletedTitle}».`}</p>
-          <Card className="h-full w-full overflow-auto">
-            <table className="w-full min-w-max table-auto text-left">
-              <thead>
-                <tr>
-                  {TABLE_PROPS_HEAD.map((head) => (
-                    <th key={head} className="border-b border-blue-gray-100 bg-blue-gray-50 p-4">
-                      <Typography
-                        variant="small"
-                        color="blue-gray"
-                        className="font-normal leading-none opacity-70"
-                      >
-                        {head}
-                      </Typography>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {userProperties==""? <Typography>No hay propiedades registradas</Typography> :userProperties.map(({ title, id, hostName, active }) => (
-                  <tr key={id} className="even:bg-blue-gray-50/50">
-                    <td className="p-4">
-                      <Typography variant="small" color="blue-gray" className="font-normal">
-                        {title}
-                      </Typography>
-                    </td>
-                    <td className="p-4">
-                      <Typography variant="small" color="blue-gray" className="font-normal">
-                        {id}
-                      </Typography>
-                    </td>
-                    <td className="p-4">
-                      <Typography variant="small" color="blue-gray" className="font-normal">
-                        {hostName}
-                      </Typography>
-                    </td>
-                    <td className="p-4">                                            
-                      <Chip
-                        variant="ghost"
-                        size="sm"
-                        value={active ? "activa" : "inactiva"}
-                        color={active ? "green" : "blue-gray"}
-                      />
-                    </td>
-                    <td className="p-4"> 
-                      <Tooltip content="Borrar Propiedad">
-                        <IconButton variant="text" aria-label={`Borrar propiedad ${title}`} onClick={() => setPropertyToDelete({ id, title })}>
-                          <FontAwesomeIcon icon={faTrashCan} className="h-4 w-4"/>
-                        </IconButton>
-                      </Tooltip>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="text"
-            color="red"
-            onClick={handleOpenPropList}
-            className="mr-1"
-          >
-            <span>Cancelar</span>
-          </Button>
-          <Button variant="gradient" color="green" onClick={handleOpenPropList}>
-            <span>Confirmar</span>
-          </Button>
-        </DialogFooter>
-      </Dialog>
+      {propertyList.user && (
+        <UserPropertiesDialog
+          key={propertyList.visit}
+          user={propertyList.user}
+          open={propertyList.open}
+          onClose={closePropertyList}
+        />
+      )}
       <DeleteUserDialog
         user={userToDelete}
         onClose={() => setUserToDelete(null)}
         onDeleted={handleUserDeleted}
       />
-      <DeletePropertyDialog
-        property={propertyToDelete}
-        onClose={() => setPropertyToDelete(null)}
-        onDeleted={handlePropertyDeleted}
-      />
-    </Card>
+    </section>
   );
 };
-

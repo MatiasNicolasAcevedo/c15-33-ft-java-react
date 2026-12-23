@@ -8,6 +8,7 @@ import { seriousViolations } from '../test/axe'
 import { DEFAULT_TITLE } from '../hooks/useTitle'
 import { server } from '../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../test/session'
+import { uploadRequired } from '../test/upload'
 import { Router } from './Routes'
 
 // El router navega con un Request de Node, que desde Node 24 rechaza el AbortSignal de jsdom: se usan los de Node.
@@ -16,10 +17,10 @@ vi.stubGlobal('AbortController', nodeController.constructor)
 vi.stubGlobal('AbortSignal', nodeController.signal.constructor)
 
 const screens = {
-  '/property-register': () => screen.findByText('Información de la propiedad'),
+  '/property-register': () => screen.findByRole('heading', { name: 'Publicar una propiedad' }),
   '/properties': () => screen.findByText('No tenés ninguna propiedad publicada... ¡por ahora!'),
   '/properties-form/casa-1': () => screen.findByText('No encontramos esta propiedad entre las tuyas'),
-  '/admin-panel': () => screen.findByText('Panel de Administración de Usuarios'),
+  '/admin-panel': () => screen.findByRole('heading', { name: 'Panel de administración' }),
   '/account-settings': () => screen.findByText(`Ana, ${ana.username}`),
   '/personal-info': () => screen.findByDisplayValue('Prueba'),
 }
@@ -138,13 +139,23 @@ describe('sesión en una pantalla protegida', () => {
     const user = userEvent.setup()
     openPage('/property-register')
     await screens['/property-register']()
-    await user.type(document.querySelector('input[name="title"]'), 'Casa')
+    const photo = new File(['x'], 'casa.jpg', { type: 'image/jpeg' })
+    await user.type(screen.getByLabelText('Título'), 'Casa')
+    await user.type(screen.getByLabelText('Descripción'), 'Frente al mar')
+    await uploadRequired(user, screen.getByLabelText('Fotos'), photo)
+    await user.selectOptions(screen.getByLabelText('País'), 'Argentina')
+    await user.type(screen.getByLabelText('Ciudad'), 'Mar del Plata')
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'Casa')
+    await user.selectOptions(screen.getByLabelText('Subcategoría'), 'Playa')
+    for (const label of ['Precio por noche (USD)', 'Baños', 'Camas', 'Dormitorios']) {
+      await user.type(screen.getByLabelText(label), '1')
+    }
 
-    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión venció')
     expect(screen.getByRole('button', { name: 'Iniciar Sesión' })).toBeInTheDocument()
-    expect(document.querySelector('input[name="title"]')).toHaveValue('Casa')
+    expect(screen.getByLabelText('Título')).toHaveValue('Casa')
   })
 
   it('al cerrar sesión vuelve a la home y la pantalla pide login de nuevo', async () => {
