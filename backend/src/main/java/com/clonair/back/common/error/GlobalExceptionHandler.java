@@ -1,14 +1,22 @@
 package com.clonair.back.common.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.ServletWebRequest;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @Slf4j
@@ -38,6 +46,51 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ProblemDetail> invalidArgument(IllegalArgumentException exception, HttpServletRequest request) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request value", request);
+    }
+
+    /** Cuerpo JSON o formulario inválido (@Valid). */
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (FieldError error : exception.getFieldErrors()) {
+            // Un elemento de una lista ("services[1]") se informa con el nombre del campo.
+            String field = error.getField().replaceFirst("\\[.*", "");
+            // El mensaje de un error de conversión nombra clases internas.
+            addError(errors, field, error.isBindingFailure() ? "no tiene un formato válido" : error.getDefaultMessage());
+        }
+        return invalidFields(errors, headers, request);
+    }
+
+    /** Parámetro suelto inválido, como el archivo que reemplaza una imagen. */
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        exception.getAllValidationResults().forEach(result -> result.getResolvableErrors().forEach(
+                error -> addError(errors, result.getMethodParameter().getParameterName(), error.getDefaultMessage())));
+        return invalidFields(errors, headers, request);
+    }
+
+    // Un mensaje por campo; si hay varios queda siempre el mismo, porque el validador no garantiza el orden.
+    private void addError(Map<String, String> errors, String field, String message) {
+        errors.merge(field, message, (current, other) -> current.compareTo(other) <= 0 ? current : other);
+    }
+
+    private ResponseEntity<Object> invalidFields(Map<String, String> errors, HttpHeaders headers, WebRequest request) {
+        ProblemDetail problem = ApiProblems.create(HttpStatus.BAD_REQUEST, "Hay datos inválidos",
+                ((ServletWebRequest) request).getRequest().getRequestURI());
+        problem.setProperty("errors", errors);
+        return ResponseEntity.badRequest().headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
+
+    /**
+     * Subida mal formada o con más partes de las que admite Tomcat, que corta antes de la validación.
+     * Si lo que se pasa es el peso, MaxUploadSizeExceededException conserva su 413.
+     */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ProblemDetail> invalidMultipart(MultipartException exception, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "No se pudo leer la subida: está mal formada o tiene demasiados archivos", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)

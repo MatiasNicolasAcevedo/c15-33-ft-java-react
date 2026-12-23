@@ -1,5 +1,5 @@
 # T-029 · Permitir que el dueño borre una propiedad desde la app
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #28 mergeado) · Prioridad: P0 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 1
 - Rama: `claude/project-thread-ylgyn6` (asignada por la nube, en lugar de `fix/T-029-owner-delete-property`) · Depende de: T-017, T-021
 - Revisa: 🧠 sesión nueva + 👤
@@ -25,7 +25,7 @@ El dueño borra una propiedad desde «Propiedades», con confirmación, y la lis
 
 ## Criterios de aceptación
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-22, 158 tests del back y 66 del front en verde; el front sube de 66,77 % a 67,91 % y el back no cambió
-- [ ] En el navegador (375 y 1280): el usuario demo borra una de dos propiedades, conserva la otra y su sesión. Evidencia: Chromium con la API real en ambos anchos, también al recargar; además, cancelar con Escape y reintentar tras un corte de conexión simulado
+- [x] En el navegador (375 y 1280): el usuario demo borra una de dos propiedades, conserva la otra y su sesión. Evidencia: Chromium con la API real en ambos anchos, también al recargar; además, cancelar con Escape y reintentar tras un corte de conexión simulado
 
 ## Notas de implementación
 - Sin el arreglo fallan los 10 tests nuevos:
@@ -36,7 +36,6 @@ El dueño borra una propiedad desde «Propiedades», con confirmación, y la lis
 - `deleteProperty` ahora lanza `ApiError`; `AdminPanel` ya lo captura (sus avisos quedan para T-026).
 - El `Dialog` de Material Tailwind necesita `aria-label`: su `aria-labelledby` apunta a un id que no existe.
 - La CI falló una vez en `Forms.test.jsx` (T-020): el diálogo tardó más de 1 s en cerrarse. Con ocho corridas simultáneas fallaban 4 de 16; con las esperas nuevas, ninguna. Las comprobaciones no cambiaron.
-- Pendiente: revisión independiente y merge, después de #26.
 
 ## Resultado
 - PR: [PR #28](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/28) · Qué cambió: el dueño borra sus propiedades desde «Propiedades», con confirmación y errores visibles · Pendientes → editar (T-030), borrado por ADMIN (T-026)
