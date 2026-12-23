@@ -8,7 +8,7 @@ _Actualizado: 2026-12-23 · T-028_
 2. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 3. Publicar `v0.1.0` con la CI en verde en `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
 
-La cola termina con T-028 ([PR #37](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/37)). Lo que sigue está sin refinar en el [Backlog](BACKLOG.md).
+La cola terminó con T-028 ([PR #37](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/37), mergeado). Lo que sigue está sin refinar en el [Backlog](BACKLOG.md).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
 
