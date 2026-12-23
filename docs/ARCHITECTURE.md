@@ -76,7 +76,7 @@ erDiagram
   USER { string id PK "uuid2" string username UK string password "BCrypt" string firstname string lastname string country string role string contact text description }
   PROPERTY { string id PK string title string category string subCategory string description double value boolean active int bathroom int bed int bedroom }
   LOCATION { string id PK string country string city }
-  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "sin uso" }
+  IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "sin uso" int position "orden de subida; nulo en las viejas" }
 ```
 
 Sin migraciones: Hibernate crea/actualiza el esquema. No existe entidad de reservas.
@@ -141,7 +141,7 @@ La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginReques
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`: cada imagen se pide en `GET /v1/api/img/{id}`.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`, en el orden en que se subieron (la primera es la portada): cada imagen se pide en `GET /v1/api/img/{id}`.
 
 ## Arquitectura objetivo
 

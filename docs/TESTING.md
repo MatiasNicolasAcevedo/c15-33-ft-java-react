@@ -80,7 +80,7 @@ Mientras una referencia no exista, la tarea que la necesita está bloqueada por 
 - Front (desde `frontend/airbnb_clone/`): `npx vitest run src/components/shared/HostCardItem/HostCardItem.test.jsx` · por nombre: `npx vitest run -t "texto del it"`.
 - E2E (desde `e2e/`, con la app levantada): `npx playwright test tests/home.spec.ts` · un solo ancho: `--project=mobile`.
 
-T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las cuatro propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, y la app no ofrece reservas ni edición de perfil. Si cambiás esos datos, cambiá también el test.
+T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las 12 propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, cada ambiente de la barra muestra las suyas, el huésped de demo inicia sesión, y la app no ofrece reservas ni edición de perfil. Si cambiás esos datos, cambiá también el test.
 
 **Infra E2E (T-013)**
 

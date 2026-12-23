@@ -2,6 +2,17 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- Catálogo de demo con 12 propiedades en los nueve ambientes, 18 ilustraciones propias nuevas y un huésped de prueba.
+
+### Cambiado
+- Las tarjetas del catálogo muestran la ciudad además del país.
+
+### Corregido
+- Las fotos se muestran en el orden en que se subieron: la primera es la portada.
+
 ## [0.1.0] - 2026-12-23
 
 Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.
