@@ -31,6 +31,7 @@ Aplicar todo lo que se corrige sin cambios mayores.
 - Versiones directas: Vite 5.0.2 → 5.4.21, `react-router-dom` 6.20.1 → 6.30.6, PostCSS 8.4.31 → 8.5.35, `@vitejs/plugin-react-swc` 3.5.0 → 3.11.0. React, Tailwind, Vitest, jsdom y ESLint no cambian.
 - Manual: Chromium a 375 y 1280 px, con `npm run dev` y con el build, contra la API real: login, alta con foto (201), home con las fotos, detalle (solo a 1280) y recarga con la sesión abierta, sin errores de página. Se probó en una copia local que suma los PR #17 a #23, porque sin #21 la home se rompe con una propiedad (T-012). En esa copia también pasan lint, build y los 40 tests del front.
 - React Router 6.30 agrega avisos en consola sobre cambios de la versión 7 (`v7_startTransition`, `v7_relativeSplatPath`): son informativos y corresponden a T-024.
+- Al incorporar los PR #18 a #23, `Forms.test.jsx` (T-020) fallaba por tiempos con la CPU ocupada. Se adelantaron de T-029 las esperas más largas de `src/test/setup.js` y `vite.config.js`; las comprobaciones no cambian.
 - Críticas que quedan: `vite`, `vitest` y `tinypool`, todas de desarrollo. La de Vite no está en el alcance de T-024: quedó en Backlog.
 - Pendiente: revisión independiente y merge después de #23, repitiendo los tests.
 
