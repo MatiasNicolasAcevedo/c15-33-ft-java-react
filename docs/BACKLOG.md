@@ -4,11 +4,7 @@
 
 ## En revisión
 
-- [T-031](tasks/T-031-rename-default-branch.md) · La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17).
-- [T-017](tasks/T-017-property-delete-cascade.md) · Borrar una propiedad elimina la cuenta del dueño · [PR #18](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/18), apilado sobre #17: **se mergea después de #17**.
-- [T-018](tasks/T-018-image-ownership.md) · Cualquier usuario pisa o borra imágenes ajenas · [PR #19](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/19), apilado sobre #18: **se mergea después de #18**.
-- [T-019](tasks/T-019-public-data-exposure.md) · Mails y perfiles expuestos; propiedades inactivas visibles · [PR #20](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/20), apilado sobre #19: **se mergea después de #19**.
-- [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21), apilado sobre #20: **se mergea después de #20**.
+- [T-012](tasks/T-012-image-contract.md) · La home se rompe con una propiedad; las fotos no se ven · [PR #21](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/21).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -47,7 +43,7 @@
 
 ## Bloqueadas
 
-Ninguna.
+- [T-031](tasks/T-031-rename-default-branch.md) · 👤 La rama principal pasa a llamarse `main` · [PR #17](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/17) mergeado; falta que el dueño cambie el nombre en GitHub.
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
@@ -91,4 +87,4 @@ Ninguna.
 
 ## Hecho
 
-T-000 a T-010, T-015 y T-016, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-015, T-016, T-017, T-018 y T-019, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
