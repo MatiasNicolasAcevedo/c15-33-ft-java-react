@@ -22,5 +22,6 @@ Solo lo específico del back. Lo general está en el [AGENTS.md raíz](../AGENTS
 
 - Errores: usá `common/error/{NotFoundException,ForbiddenException,ConflictException,BadRequestException}`; el advice devuelve ProblemDetail. Autenticación → 401; permisos → 403. No agregues try/catch que cambien el status o el formato en controllers.
 - `security/**`, `SecurityConfig`, `JwtService`, `CorsConfig` → solo tareas 🧠.
+- Endpoint nuevo: agregá su fila en `PermissionMatrixIntegrationTest` y en la matriz de `docs/ARCHITECTURE.md`; sin ella el test falla.
 - `@Data` en entidades con relaciones bidireccionales (`User` ↔ `Property` ↔ `Image`): no uses `equals/hashCode/toString` de entidades en tests ni logs (recursión).
 - Archivos largos: `PropertyServiceImp.java` (276 líneas), `ImageServiceImp.java` (219): leé por rangos.

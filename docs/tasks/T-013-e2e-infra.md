@@ -1,5 +1,5 @@
 # T-013 · Montar la infraestructura E2E con Playwright
-- Estado: En revisión · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
+- Estado: Hecha (PR #29 mergeado) · Prioridad: P0 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera
 - Fase: P0 Estabilizar
 - Rama: `claude/project-thread-gx5uex` (asignada por la nube, en lugar de `test/T-013-e2e-infra`) · Depende de: T-010, T-011, T-012, T-020, T-021, T-029 · Spec/ADR: —
 - Revisa: 🧠 modelo de frontera (sesión nueva) + 👤
