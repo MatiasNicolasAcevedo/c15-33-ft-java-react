@@ -157,6 +157,10 @@ Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `ins
 
 Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`, en el orden en que se subieron (la primera es la portada): cada imagen se pide en `GET /v1/api/img/{id}`.
 
+## Demo online
+
+https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/ es solo el front, en GitHub Pages: no hay back ni base. `src/demo/demoApi.js` responde a los pedidos en el navegador con las mismas reglas visibles que la API y guarda los datos en `localStorage`, así que cada visita tiene los suyos. Un aviso arriba de las pantallas lo aclara. La publica `.github/workflows/demo.yml` desde `main`, después de probarla. No entra en el build normal. **Si cambia el contrato o una regla de la API, hay que cambiar también `demoApi.js`.** Decisiones en [T-044](tasks/T-044-online-demo.md).
+
 ## Arquitectura objetivo
 
 - Tests con la misma DB que producción vía Testcontainers → [ADR 0001](adr/0001-testcontainers-mysql.md).

@@ -1,11 +1,13 @@
 # T-044 · Publicar una demo online
-- Estado: Bloqueada (decisión del dueño) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #49 mergeado; falta activar GitHub Pages) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
-- Rama: `feat/T-044-online-demo` (desde `main` actualizado) · Depende de: T-037, T-039 y la decisión del dueño · Spec/ADR: —
+- Rama: `feat/T-044-online-demo` (desde `main` actualizado) · Depende de: T-037, T-039 y T-042 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
-Una demo que se abre con un clic vale más que un README: casi nadie clona un repositorio para evaluarlo. Falta que el dueño elija dónde y con qué costo.
+Una demo que se abre con un clic vale más que un README: casi nadie clona un repositorio para evaluarlo.
+
+**Decisión del dueño (2026-12-23):** opción A, GitHub Pages con la API simulada en el navegador.
 
 **Opciones** (precios consultados el 2026-12-23)
 
@@ -41,12 +43,18 @@ Un enlace público muestra los recorridos principales y deja claro qué es simul
 - Recorrido de punta a punta sobre el build de demo, sin back: buscar, reservar, ver el viaje, publicar.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] El enlace público abre y se puede recargar en un detalle
-- [ ] Ningún dato escrito en la demo sale del navegador
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia (2026-12-23): 409 tests del back (95,15 % de líneas) y 364 del front (94,12 %; en `main`, 94,19 %: la diferencia es el arranque en `main.jsx`, que no se mide con tests unitarios y se recorre en `online-demo.spec.ts`)
+- [ ] El enlace público abre y se puede recargar en un detalle. Se comprueba al publicar, después del merge
+- [x] Ningún dato escrito en la demo sale del navegador. Evidencia: `online-demo.spec.ts` falla si la página hace un pedido fuera del sitio o que no sea GET, a 1280 y 375 px
 
-## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+## Notas de implementación
+- **Cómo funciona:** `npm run build:demo` (`vite --mode demo`, `demo.vite.js`) deja el sitio en `dist-demo/`. `src/demo/demoApi.js` reemplaza `fetch` solo para las rutas de la API y guarda los datos en `localStorage`. Sin service worker: funciona también en ventanas privadas y al recargar sin caché.
+- **Las fotos** de las propiedades de demo se publican en la misma ruta que usa la API. Las que sube un visitante se achican y quedan en su navegador; por eso los componentes piden la URL a `getImageUrl`.
+- **El build normal no cambia:** `IS_DEMO` es falso y Vite quita ese código. `grep -rlE "clonair-demo|demo-guest|Entrar como" dist` no encuentra nada.
+- **Fidelidad:** comparé 71 pedidos (sesión, perfil, propiedades, reservas y borrados, con sus errores) contra la API real: mismos códigos, campos y motivos de error. La única diferencia es el orden de los usuarios. `seed.test.js` falla si las propiedades dejan de coincidir con `seed-demo.sh`; las reglas del back no se comparan solas, así que un cambio en ellas también hay que hacerlo en `demoApi.js`.
+- **Rutas:** se publica un archivo por pantalla fija y por propiedad de demo, así recargarlas da 200. El resto sale por `404.html`: se ve bien, con código 404.
+- De una cuenta creada en la demo no se guarda la contraseña: para volver a entrar se acepta cualquiera.
+- **Primera publicación:** el dueño tiene que elegir «GitHub Actions» en Settings → Pages. Hasta entonces, el job `publish` falla en `main`.
 
-## Resultado  _(al cerrar)_
-- Pendiente.
+## Resultado
+- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online en https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/ · Pendientes → el README la muestra en T-043

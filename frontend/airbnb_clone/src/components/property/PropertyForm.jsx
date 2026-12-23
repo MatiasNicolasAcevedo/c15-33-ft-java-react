@@ -4,7 +4,7 @@ import { countries } from "countries-list";
 import { categories, services, subcategories } from "./propertyOptions";
 import { useAuth } from "../../context/authContext";
 import { getErrorMessage } from "../../services/apiErrors";
-import { API_URL } from "../../services/config";
+import { getImageUrl } from "../../services/config";
 
 const PHOTO_LIMITS = "en JPEG, PNG o WebP, de hasta 10 MB cada una";
 
@@ -90,7 +90,7 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
           <ul aria-label="Fotos actuales" className="flex flex-wrap gap-2">
             {currentImageIds.map((id, index) => (
               <li key={id}>
-                <img src={`${API_URL}/img/${id}`} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
+                <img src={getImageUrl(id)} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
               </li>
             ))}
           </ul>

@@ -1,8 +1,13 @@
-import { useRef } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { AuthProvider } from '../../context/authContext.jsx';
 import { Footer } from '../footer';
 import { Header } from '../header/Header';
+import { IS_DEMO } from '../../services/config';
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+
+const DemoBanner = IS_DEMO
+  ? lazy(() => import('../../demo/DemoBanner').then((module) => ({ default: module.DemoBanner })))
+  : null;
 
 const Root = () => {
   const main = useRef(null);
@@ -24,6 +29,7 @@ const Root = () => {
         >
           Saltar al contenido
         </a>
+        {DemoBanner && <Suspense fallback={null}><DemoBanner/></Suspense>}
         <Header/>
         <main ref={main} id="contenido" tabIndex={-1} className="flex-1 outline-none"><Outlet/></main>
         <Footer/>

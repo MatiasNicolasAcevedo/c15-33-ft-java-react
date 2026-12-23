@@ -27,7 +27,7 @@
 - **Visitante:** buscar por país y huéspedes, filtrar por tipo, ambiente, precio y servicios, y compartir el enlace de cada alojamiento.
 - **Huésped:** reservar fechas libres, ver sus viajes y cancelarlos, y editar su perfil.
 - **Propietario:** publicar, editar y borrar propiedades con fotos.
-- **Administrador:** borrar usuarios y propiedades. Se crea solo en local, con `./scripts/create-admin.sh`.
+- **Administrador:** borrar usuarios y propiedades. Nadie se puede registrar con este rol: en local se crea con `./scripts/create-admin.sh`.
 
 ## Qué demuestra
 
@@ -44,9 +44,9 @@ Las decisiones de arquitectura, con sus alternativas, están en [`docs/adr/`](do
 
 ## Qué está simulado
 
-- **La API de la [demo online](https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/).** La demo es solo la app React: los datos y las respuestas de la API se simulan en tu navegador y no salen de ahí. Para usar el back real hay que [levantar el proyecto en local](#levantar-el-proyecto-en-local).
+- **La API de la [demo online](https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/).** La demo es solo la app React: los datos y las respuestas de la API se simulan en tu navegador y no salen de ahí. Se entra en un clic como huésped, anfitrión o administrador. Para usar el back real hay que [levantar el proyecto en local](#levantar-el-proyecto-en-local).
 - **El pago.** Las fechas, la disponibilidad, los permisos y las cancelaciones los controla la API, pero no se cobra nada ni se piden datos de pago. La app lo avisa antes de confirmar.
-- **El catálogo.** Las 12 propiedades, sus precios y los dos usuarios de demo son de prueba, y las imágenes son ilustraciones hechas para este proyecto.
+- **El catálogo.** Las 12 propiedades, sus precios y los usuarios de demo son de prueba, y las imágenes son ilustraciones hechas para este proyecto.
 
 Lo que falta está en el [backlog](docs/BACKLOG.md).
 
@@ -63,7 +63,7 @@ Lo que falta está en el [backlog](docs/BACKLOG.md).
 | Francisco Ziegler | Backend | [perfil](https://www.linkedin.com/in/franciscoziegler/) |
 | Matias Nicolas Acevedo | Backend | [perfil](https://www.linkedin.com/in/matias-nicolas-acevedo/) |
 
-**2026 · La retoma.** Matias Nicolas Acevedo retomó el proyecto con agentes de IA, sobre todo Claude. Matias fijó el objetivo y tomó las decisiones de producto; los agentes escribieron casi todo el código, los tests y la documentación de esta etapa. Los cambios entraron por [PR](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pulls?q=is%3Apr+is%3Aclosed) y, en la etapa final, otro agente revisó cada uno en una sesión nueva. La retoma corrigió [las fallas encontradas en la auditoría](docs/audits/2026-12-22-closeout.md) y agregó las reservas, los permisos por pantalla, los tests, la CI y los contenedores.
+**2026 · La retoma.** Matias Nicolas Acevedo retomó el proyecto con agentes de IA, sobre todo Claude. Matias fijó el objetivo y tomó las decisiones de producto; los agentes escribieron casi todo el código, los tests y la documentación de esta etapa. Los cambios entraron por [PR](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pulls?q=is%3Apr+is%3Aclosed) y, en la etapa final, otro agente revisó cada uno en una sesión nueva. La retoma corrigió [las fallas graves que encontró la auditoría](docs/audits/2026-12-22-closeout.md) y agregó las reservas, los permisos por pantalla, los tests, la CI y los contenedores.
 
 ## Capturas
 

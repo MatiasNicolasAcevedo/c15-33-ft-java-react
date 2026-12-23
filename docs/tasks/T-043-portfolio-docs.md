@@ -43,4 +43,5 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
 
 ## Resultado  _(al cerrar)_
-- `verify.sh` en verde: 409 tests del back; lint, build y tests del front.
+- PR: [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50)
+- `verify.sh` en verde, con T-044 incorporada: 409 tests del back y 364 del front, lint y build.

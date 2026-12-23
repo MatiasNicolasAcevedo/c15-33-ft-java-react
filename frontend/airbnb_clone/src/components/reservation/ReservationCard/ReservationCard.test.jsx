@@ -244,7 +244,8 @@ describe('quién puede reservar', () => {
 
     const user = await reserveAndLogin('USER')
 
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Reserva' })).toHaveFocus())
+    // La tarjeta tiene el foco solo mientras se cierra el diálogo: después vuelve al botón que lo abrió.
+    await waitFor(() => expect(reserve()).toHaveFocus())
     expect(checkIn()).toHaveValue(day(10))
     expect(checkOut()).toHaveValue(day(13))
     expect(requests).toEqual([])

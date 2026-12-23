@@ -7,7 +7,7 @@ module.exports = {
     'plugin:react/jsx-runtime',
     'plugin:react-hooks/recommended',
   ],
-  ignorePatterns: ['dist', 'coverage', '.eslintrc.cjs'],
+  ignorePatterns: ['dist', 'dist-demo', 'coverage', '.eslintrc.cjs'],
   parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
   settings: { react: { version: '18.2' } },
   plugins: ['react-refresh'],
@@ -20,7 +20,7 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['tailwind.config.js', 'postcss.config.js'],
+      files: ['tailwind.config.js', 'postcss.config.js', 'demo.vite.js'],
       env: { node: true },
     },
   ],
