@@ -9,12 +9,13 @@ Encontradas al probar T-033:
 - Al volver a filtrar desde los resultados se siguen aplicando los primeros servicios: `FilteredFilters` los guarda en un `useState`.
 - «6+» en dormitorios, camas o baños nunca da resultados: compara el número con el texto `6+`.
 - La barra de precios llega a 1000 y ese tope se aplica siempre: las propiedades más caras no aparecen nunca, aunque no se toque el precio. La API acepta hasta 1.000.000.
+- Un `services` mal formado en la URL (`/filtered-filters?services=x`) rompe la pantalla. Lo encontró la revisión de T-033.
 
 ## Objetivo
 Los resultados respetan lo último que se eligió en el diálogo, sin ocultar propiedades que cumplen.
 
 ## Alcance
-- Incluye: las tres fallas y sus tests.
+- Incluye: las cuatro fallas y sus tests.
 - **No incluye:** rediseñar el diálogo ni cambiar el rango de la barra de precios.
 
 ## Leer antes
@@ -22,15 +23,15 @@ Los resultados respetan lo último que se eligió en el diálogo, sin ocultar pr
 - `frontend/airbnb_clone/src/components/filters/Filters.jsx`
 
 ## Tests
-- **Primero los tests que fallan** (RTL + MSW, desde el diálogo): cambiar los servicios al volver a filtrar, «6+» en los tres grupos y una propiedad de más de 1000 sin tocar el precio.
+- **Primero los tests que fallan** (RTL + MSW, desde el diálogo): cambiar los servicios al volver a filtrar, «6+» en los tres grupos y una propiedad de más de 1000 sin tocar el precio y un `services` inválido.
 - Un precio máximo menor se respeta; al volver la barra al tope, deja de limitar.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 139 tests del front (85,71 % → 86,11 %) y 300 del back, corridos en T-033 sobre el mismo `backend/`
-- [x] En el navegador (375 y 1280), con la API real: las tres fallas corregidas. Evidencia: Chromium con cuatro propiedades locales; de «Wifi» a «Cocina» cambia la lista, «6+» muestra la de 6 dormitorios y la de 1500 aparece sin tocar el precio y no con un máximo de 999
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 147 tests del front (86,59 % → 87,01 %) y 300 del back, corridos en T-033 sobre el mismo `backend/`
+- [x] En el navegador (375 y 1280), con la API real: servicios, «6+» y precio corregidos (`services` inválido se comprueba en los tests). Evidencia: Chromium con cuatro propiedades locales; de «Wifi» a «Cocina» cambia la lista, «6+» muestra la de 6 dormitorios y la de 1500 aparece sin tocar el precio y no con un máximo de 999
 
 ## Notas de implementación
-- Antes del arreglo fallaban 6 de los 7 casos nuevos de `FilteredFilters.test.jsx` (`Unable to find an element with the text`). El séptimo, un máximo menor que 1000, ya andaba y evita que el arreglo quite el límite.
+- Antes del arreglo fallaban 8 de los 9 casos nuevos de `FilteredFilters.test.jsx`: siete con `Unable to find an element with the text` y `services=x` con `SyntaxError: Unexpected token 'x'`. El otro, un máximo menor que 1000, ya andaba y evita que el arreglo quite el límite.
 - En el tope de la barra no se manda `maxValue`, y la etiqueta dice «Valor Máximo (1000 o más)». Escribir un máximo mayor en el campo de texto limita a ese valor.
 - «1» a «5» siguen pidiendo la cantidad exacta.
 
