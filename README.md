@@ -199,7 +199,7 @@ docker compose down -v
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |
 
-@@VERIF@@
+_Verificado el 2026-12-23 en Ubuntu desde un clon limpio, con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios. Opción A: en la nube hizo falta agregar el certificado y el proxy del entorno a una copia de los Dockerfiles; sin proxy no hace falta._
 
 ## Tests y calidad
 

@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-028](tasks/T-028-release-v0-1-0.md) · Preparar la versión `v0.1.0` · PR @@PR@@
+- [T-028](tasks/T-028-release-v0-1-0.md) · Preparar la versión `v0.1.0` · [PR #37](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/37)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
