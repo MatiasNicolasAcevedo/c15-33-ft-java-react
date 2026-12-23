@@ -32,4 +32,4 @@ Un filtro que no se elige no descarta propiedades.
 - Al probarlo aparecieron otras tres fallas del filtro, anteriores a esta tarea; están en el Backlog (De T-033).
 
 ## Resultado
-- PR: pendiente · Qué cambió: los filtros funcionan sin elegir un tipo de propiedad · Pendientes → fallas del filtro anotadas en el Backlog (De T-033)
+- PR: [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35) · Qué cambió: los filtros funcionan sin elegir un tipo de propiedad · Pendientes → fallas del filtro anotadas en el Backlog (De T-033)
