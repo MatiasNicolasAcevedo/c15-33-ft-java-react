@@ -38,6 +38,7 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 **De T-026**
 - El panel de ADMIN no avisa cuando falla la carga de usuarios o de propiedades: la lista queda vacía.
+- En el listado de propiedades del panel, «Cancelar» y «Confirmar» solo cierran: alcanza con un «Cerrar».
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
