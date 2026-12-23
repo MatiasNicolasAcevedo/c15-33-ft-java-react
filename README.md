@@ -28,7 +28,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 - Publicar, editar y borrar propiedades con fotos (OWNER).
 - Administrar usuarios y propiedades (ADMIN). Para probarlo en local: `./scripts/create-admin.sh`.
 
-**Qué falta:** las pantallas de reservas y «mis viajes», que la API ya tiene. Están en el [backlog](docs/BACKLOG.md).
+**Qué es simulado:** el pago. Las fechas, la disponibilidad y los permisos de las reservas son reales, pero no se cobra nada ni se piden datos de pago. Lo que falta está en el [backlog](docs/BACKLOG.md).
 
 🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
 
@@ -100,13 +100,13 @@ docker compose --profile app up -d --build --wait
 
 **Resultado esperado:** `Container clonair-db-1 Healthy`, `Container clonair-server-1 Healthy`, `Container clonair-client-1 Healthy`.
 
-4. Crear los dos usuarios (dueño y huésped) y las 12 propiedades de demo, y comprobar el login (se puede repetir: no duplica nada):
+4. Crear los dos usuarios (dueño y huésped), las 12 propiedades de demo y un viaje reservado, y comprobar el login (se puede repetir: no duplica nada):
 
 ```bash
 ./scripts/seed-demo.sh
 ```
 
-**Resultado esperado:** `propiedades demo: 12 creadas, 0 ya existían` y `✅ login demo OK · dueño: demo-owner@clonair.local · huésped: demo-guest@clonair.local · contraseña: Demo1234!`
+**Resultado esperado:** `propiedades demo: 12 creadas, 0 ya existían`, `viaje demo reservado en «Casa del lago»` y `✅ login demo OK · dueño: demo-owner@clonair.local · huésped: demo-guest@clonair.local · contraseña: Demo1234!`
 
 5. Abrir: front http://localhost:8081 · API http://localhost:8080 · Swagger http://localhost:8080/swagger-ui
 6. Apagar y borrar los datos:
@@ -217,7 +217,7 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `20 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `36 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
 
 ## Cómo se trabaja
 

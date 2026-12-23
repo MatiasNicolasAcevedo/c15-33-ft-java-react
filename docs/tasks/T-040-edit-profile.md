@@ -1,5 +1,5 @@
 # T-040 · Editar el perfil propio
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #45 mergeado) · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-64p996` (la que asignó el entorno, en lugar de `feat/T-040-edit-profile`) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

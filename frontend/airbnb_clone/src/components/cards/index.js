@@ -3,7 +3,6 @@ export * from "./DetailCardHead";
 export * from "./Heading";
 export * from "./DetailCardInfo";
 export * from "./DetailCardCategory";
-export * from "./DetailCardPrice";
 export * from "./DetailGallery";
 export * from "./DetailServices";
 export * from "./UserCardDashboard";

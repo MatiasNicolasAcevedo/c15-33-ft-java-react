@@ -21,12 +21,15 @@ const screens = {
   '/properties-form/casa-1': () => screen.findByText('No encontramos esta propiedad entre las tuyas'),
   '/admin-panel': () => screen.findByText('Panel de Administración de Usuarios'),
   '/account-settings': () => screen.findByText(`Ana, ${ana.username}`),
+  '/trips': () => screen.findByText('Todavía no reservaste ningún alojamiento.'),
   '/personal-info': () => screen.findByDisplayValue('Prueba'),
 }
 
 const login = () => screen.findByText('Iniciá sesión para ver esta página.')
 const onlyOwners = () => screen.findByText('Esta página es solo para propietarios.')
 const onlyAdmins = () => screen.findByText('Esta página es solo para administradores.')
+
+const notForAdmins = () => screen.findByText('Las cuentas de administrador no tienen esta página.')
 
 const signInAs = (role) => {
   const user = { ...ana, role }
@@ -46,6 +49,7 @@ beforeEach(() => {
   server.use(
     http.get(`${API_URL}/user`, () => HttpResponse.json([])),
     http.get(`${API_URL}/property/user/:id`, () => HttpResponse.json([])),
+    http.get(`${API_URL}/reservation/mine`, () => HttpResponse.json([])),
   )
 })
 
@@ -59,6 +63,7 @@ describe('acceso a cada pantalla según el rol', () => {
     ['/admin-panel', login, onlyAdmins, onlyAdmins, allowed],
     ['/account-settings', login, allowed, allowed, allowed],
     ['/personal-info', login, allowed, allowed, allowed],
+    ['/trips', login, allowed, allowed, notForAdmins],
   ].flatMap(([path, ...expected]) => ['sin sesión', 'USER', 'OWNER', 'ADMIN']
     .map((role, index) => ({ path, role, expected: expected[index] }))
   ))('$path · $role', async ({ path, role, expected }) => {
@@ -68,7 +73,7 @@ describe('acceso a cada pantalla según el rol', () => {
 
     if (expected === allowed) {
       expect(await screens[path]()).toBeInTheDocument()
-      expect(screen.queryByText(/^Esta página es solo para|^Iniciá sesión para/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/^Esta página es solo para|^Las cuentas de administrador|^Iniciá sesión para/)).not.toBeInTheDocument()
     } else {
       expect(await expected()).toBeInTheDocument()
     }
@@ -82,10 +87,9 @@ describe('acceso a cada pantalla según el rol', () => {
     expect(await screen.findByText('Casa de prueba')).toBeInTheDocument()
   })
 
-  // /trips mostraba viajes inventados: las reservas todavía no existen en la API (T-028).
-  it.each(['/test', '/trips'])('%s no existe', async (path) => {
+  it('/test no existe', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    openPage(path)
+    openPage('/test')
 
     expect(await screen.findByText('No encontramos esta página')).toBeInTheDocument()
   })
@@ -216,13 +220,14 @@ describe('desplazamiento', () => {
   })
 })
 
-it('«Cuenta» no le ofrece a un ADMIN las propiedades, que son de OWNER', async () => {
+it('«Cuenta» no le ofrece a un ADMIN propiedades ni viajes', async () => {
   signInAs('ADMIN')
 
   openPage('/account-settings')
 
   expect(await screen.findByText('Administrador')).toBeInTheDocument()
   expect(screen.queryByText('Información de las propiedades')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Mis viajes/ })).not.toBeInTheDocument()
 })
 
 it('«Saltar al contenido» recibe el foco con el primer Tab y lleva a main', async () => {
@@ -285,6 +290,7 @@ describe('marca', () => {
     ['/properties-form/casa-1', 'OWNER', 'Editar propiedad'],
     ['/account-settings', 'OWNER', 'Cuenta'],
     ['/personal-info', 'OWNER', 'Información personal'],
+    ['/trips', 'OWNER', 'Mis viajes'],
   ])('título de %s (%s)', async (path, role, title) => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     if (role) signInAs(role)

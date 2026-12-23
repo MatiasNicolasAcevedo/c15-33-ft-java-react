@@ -127,6 +127,7 @@ describe('Eliminar una propiedad', () => {
     openAsOwner(twoProperties, deleteHandler(deletedIds, noContent))
 
     const dialog = await openDialogFor(user, 'Casa')
+    expect(dialog.getByText(/también sus fotos y sus reservas/)).toBeVisible()
     expect(deletedIds).toEqual([])
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }))
 

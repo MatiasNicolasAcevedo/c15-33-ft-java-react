@@ -37,6 +37,13 @@ export const seededProperty = () => ({
 export const propertyCard = (page: Page, title: string) =>
   page.getByRole('link', { name: title }).filter({ hasText: title })
 
+/** Fecha local AAAA-MM-DD, `days` días después de hoy. */
+export function dayFromToday(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+}
+
 /** Inicia sesión desde el formulario, como lo haría una persona. */
 export async function login(page: Page, user: typeof demoOwner) {
   await page.goto('/')

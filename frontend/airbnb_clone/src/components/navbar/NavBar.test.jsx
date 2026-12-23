@@ -73,10 +73,12 @@ describe('barra de navegación', () => {
     const menu = await screen.findByRole('menu')
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent))
-      .toEqual(['Registrar una Propiedad', 'Cuenta', 'Cerrar Sesión'])
+      .toEqual(['Registrar una Propiedad', 'Mis viajes', 'Cuenta', 'Cerrar Sesión'])
     expect(await seriousViolations(menu)).toEqual([])
 
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Registrar una Propiedad' })).toHaveFocus())
+    await user.keyboard('{ArrowDown}')
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Mis viajes' })).toHaveFocus())
     await user.keyboard('{ArrowDown}')
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Cuenta' })).toHaveFocus())
     await user.keyboard('{Enter}')

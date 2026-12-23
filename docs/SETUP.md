@@ -44,7 +44,7 @@ Con un MySQL 8 propio: crear usuario y base con los valores de `env.properties` 
 
 ## Datos y seed
 
-- No hay seed en la base: `./scripts/seed-demo.sh` crea por API, solo para local, el dueño `demo-owner@clonair.local` (OWNER), el huésped `demo-guest@clonair.local` (USER), los dos con contraseña `Demo1234!`, y 12 propiedades con las imágenes de `scripts/demo-images/`. Es idempotente: reconoce cada propiedad por su título y solo crea las que faltan.
+- No hay seed en la base: `./scripts/seed-demo.sh` crea por API, solo para local, el dueño `demo-owner@clonair.local` (OWNER), el huésped `demo-guest@clonair.local` (USER), los dos con contraseña `Demo1234!`, 12 propiedades con las imágenes de `scripts/demo-images/` y un viaje del huésped a «Casa del lago», 30 días después. Es idempotente: reconoce cada propiedad por su título y solo crea las que faltan, y no agrega otro viaje si el huésped ya tiene uno por delante.
 - **ADMIN local:** con la DB de compose y el back levantados, `./scripts/create-admin.sh` crea `demo-admin@clonair.local` / `Demo1234!`. La API no permite registrar un ADMIN: el script lo registra como USER y cambia su rol en la base de compose. Es idempotente y solo habla con `localhost`; no usarlo en un entorno publicado. Después, iniciar sesión en el front y abrir Menu → Panel Admin.
 - El esquema lo crea Hibernate (`ddl-auto=update`). **Resetear todo:** `docker compose down -v` (borra el volumen `clonair_db-data`) y volver a levantar.
 - Entrar a la base: `docker compose exec db mysql -uclonair -pclonair_local_only clonair`.
