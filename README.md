@@ -27,7 +27,7 @@ Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación labor
 - Publicar, editar y borrar propiedades con fotos (OWNER).
 - Administrar usuarios y propiedades (ADMIN). Para probarlo en local: `./scripts/create-admin.sh`.
 
-**Qué falta:** reservas, «mis viajes» y edición del perfil. No están en la app porque la API todavía no los tiene; están en el [backlog](docs/BACKLOG.md).
+**Qué falta:** las pantallas de reservas y «mis viajes», que la API ya tiene, y la edición del perfil. Están en el [backlog](docs/BACKLOG.md).
 
 🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
 

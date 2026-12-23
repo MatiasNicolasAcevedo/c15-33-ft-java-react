@@ -2,6 +2,14 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+- Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas. Todavía sin pantallas y sin pagos.
+
+### Cambiado
+- Un dato con formato inválido en un JSON indica qué campo es.
+
 ## [0.1.0] - 2026-12-23
 
 Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.
