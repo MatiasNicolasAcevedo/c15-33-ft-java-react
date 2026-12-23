@@ -59,7 +59,7 @@ class PermissionMatrixIntegrationTest {
     /** SELF es el OWNER dueño del recurso pedido, o el huésped de la reserva; OWNER es otro. */
     private enum Caller { ANONYMOUS, USER, OWNER, SELF, ADMIN }
 
-    private enum Body { NONE, EMPTY_JSON, PROPERTY_FORM, IMAGE_FORM, RESERVATION_JSON }
+    private enum Body { NONE, EMPTY_JSON, PROPERTY_FORM, IMAGE_FORM, RESERVATION_JSON, PROFILE_JSON }
 
     /** Un código esperado por cada Caller, en orden. */
     private record Rule(Body body, int... statuses) { }
@@ -85,6 +85,7 @@ class PermissionMatrixIntegrationTest {
             Map.entry("GET /v1/api/user", new Rule(Body.NONE, 401, 403, 403, 403, 200)),
             Map.entry("GET /v1/api/user/{id}", new Rule(Body.NONE, 401, 403, 403, 200, 200)),
             Map.entry("GET /v1/api/user/username/{username}", new Rule(Body.NONE, 401, 403, 403, 200, 200)),
+            Map.entry("PUT /v1/api/user/{id}", new Rule(Body.PROFILE_JSON, 401, 403, 403, 200, 403)),
             Map.entry("DELETE /v1/api/user/{id}", new Rule(Body.NONE, 401, 403, 403, 403, 204)));
 
     /** Despacho de errores del contenedor, no un recurso: lo cubre ProblemErrorControllerTest. */
@@ -191,6 +192,9 @@ class PermissionMatrixIntegrationTest {
             LocalDate checkIn = LocalDate.now().plusDays(10);
             return new HttpEntity<>(Map.of("propertyId", property.getId(), "checkIn", checkIn,
                     "checkOut", checkIn.plusDays(2), "guests", 1), headers);
+        }
+        if (body == Body.PROFILE_JSON) {
+            return new HttpEntity<>(Map.of("firstname", "Ana", "lastname", "Prueba", "country", "Argentina"), headers);
         }
         if (body == Body.NONE) {
             return new HttpEntity<>(headers);
