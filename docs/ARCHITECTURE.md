@@ -70,6 +70,8 @@ sequenceDiagram
 ```mermaid
 erDiagram
   USER ||--o{ PROPERTY : "publica (OneToMany, cascade ALL)"
+  USER ||--o{ RESERVATION : "reserva como huésped"
+  PROPERTY ||--o{ RESERVATION : "se reserva"
   PROPERTY ||--|| LOCATION : "OneToOne"
   PROPERTY ||--o{ IMAGE : "OneToMany mappedBy property"
   PROPERTY ||--o{ PROPERTY_SERVICE_TYPES : "ElementCollection (enum)"
@@ -77,9 +79,12 @@ erDiagram
   PROPERTY { string id PK string title string category string subCategory string description double value boolean active int bathroom int bed int bedroom }
   LOCATION { string id PK string country string city }
   IMAGE { string id PK string mime string name blob content "LONGBLOB" string url "sin uso" int position "orden de subida; nulo en las viejas" }
+  RESERVATION { string id PK date checkIn date checkOut int guests decimal nightlyPrice decimal total string status "CONFIRMED | CANCELLED" datetime createdAt }
 ```
 
-Sin migraciones: Hibernate crea/actualiza el esquema. No existe entidad de reservas.
+Sin migraciones: Hibernate crea/actualiza el esquema.
+
+**Reservas** ([spec](specs/reservations.md)). `ReservationServiceImp` bloquea la fila de la propiedad (`findByIdForUpdate`) y recién entonces busca choques: el bloqueo tiene que ser la primera lectura de la transacción. «Hoy» sale de un `Clock` inyectado y se calcula en UTC−12. Borrar un usuario o una propiedad borra sus reservas en la base, con `ON DELETE CASCADE`: no hay código de borrado que mantener. No hay pagos.
 
 ## Endpoints principales
 
@@ -100,19 +105,26 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
-| — (reservas) | — | No existe (Backlog P2). El front las simulaba hasta T-028 |
+| `POST reservation` | — (T-039) | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva: 404 |
+| `GET reservation/mine` | — (T-039) | 200, por fecha de llegada; con `propertyActive`, `cancellable` y la primera foto (`imageId`) |
+| `DELETE reservation/{id}` | — (T-039) | 204 y pasa a `CANCELLED`, también si se repite; solo su huésped. Viaje ya empezado: 409 |
+| `GET property/{id}/reserved-dates` | — (T-039) | Público (sin token). Solo `checkIn` y `checkOut` de las confirmadas que no terminaron. Inactiva: 404, como el detalle |
 
 Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
 
 ## Matriz de permisos
 
-**API.** «Dueño» es el OWNER del recurso pedido. La comprueba `PermissionMatrixIntegrationTest`, que falla si aparece un endpoint sin fila.
+**API.** «Dueño» es el OWNER del recurso pedido; en una reserva, su huésped. La comprueba `PermissionMatrixIntegrationTest`, que falla si aparece un endpoint sin fila.
 
 | Endpoint | Sin sesión | USER | OWNER (ajeno) | Dueño | ADMIN |
 |---|---|---|---|---|---|
 | `POST auth/register`, `POST auth/login` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `GET property`, `GET property/{id}`, `GET property/user/{id}` (activas) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Las mismas, propiedades inactivas (T-019) | no se ven | no se ven | no se ven | ✅ | ✅ |
+| `GET property/{id}/reserved-dates` (activas) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `POST reservation` | 401 | ✅ | ✅ | 403 (propiedad propia) | 403 |
+| `GET reservation/mine` | 401 | ✅ | ✅ | ✅ | 403 |
+| `DELETE reservation/{id}` | 401 | solo la propia | 403 | ✅ | 403 |
 | `POST property` | 401 | 403 | ✅ | ✅ | 403 |
 | `PUT property/{id}` | 401 | 403 | 403 | ✅ | 403 |
 | `DELETE property/{id}` | 401 | 403 | 403 | ✅ | ✅ |
@@ -137,7 +149,7 @@ Mientras se restaura la sesión se muestra «Cargando…». Si la sesión vence 
 
 `GlobalExceptionHandler` extiende `ResponseEntityExceptionHandler` para conservar los códigos MVC (JSON inválido 400, método 405, media type 415) y mapear excepciones de dominio a 400/403/404/409. Seguridad usa `SecurityProblemHandler` tanto en `AuthenticationEntryPoint`/`AccessDeniedHandler` como en el filtro JWT. Credenciales malas y usuario desconocido devuelven el mismo 401 y challenge `WWW-Authenticate: Bearer`. Un Bearer inválido produce 401 también en rutas públicas; no se cambia su acceso anónimo.
 
-La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest` y `PropertyRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
+La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest` y `PropertyRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. Un JSON con un valor que no se puede convertir, como una fecha imposible, responde igual con el primer campo que falla. Las reglas que comprueba un servicio usan el mismo formato: `new BadRequestException(Map.of("guests", "admite hasta 3"))`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 

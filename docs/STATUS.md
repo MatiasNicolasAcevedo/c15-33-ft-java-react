@@ -6,7 +6,7 @@ _Actualizado: 2026-12-23 · planificación de la iteración 4_
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-037 en revisión; T-036 y T-038 se pueden hacer en paralelo. Orden y dependencias en el [Backlog](BACKLOG.md).
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-037 en revisión; después de T-036 sigue T-039. Orden y dependencias en el [Backlog](BACKLOG.md).
 4. 👤 Elegir dónde va la demo online ([T-044](tasks/T-044-online-demo.md)); la recomendación no tiene costo. No frena lo demás.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
@@ -17,7 +17,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 |---|---|---|
 | `verify.sh` | ✅ | 2026-12-23, con Docker 29: 303 tests del back (92,52 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 188 del front (90,63 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; no hay reservas ni edición de perfil (T-028 quitó las simuladas); ADMIN puede borrar propiedades y usuarios desde el panel |
+| Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; las reservas están en la API pero todavía sin pantallas (T-039); no hay edición de perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 0 avisos, también en desarrollo (T-024). Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |

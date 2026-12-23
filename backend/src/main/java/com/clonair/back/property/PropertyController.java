@@ -1,6 +1,8 @@
 
 package com.clonair.back.property;
 
+import com.clonair.back.reservation.ReservationService;
+import com.clonair.back.reservation.ReservedDatesResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class PropertyController {
 
     private final PropertyService propertyService;
+    private final ReservationService reservationService;
 
     /** Los datos entran solo por el constructor del record: sin esto, un nombre como "services[0]" da 500. */
     @InitBinder
@@ -28,6 +31,11 @@ public class PropertyController {
     @GetMapping("{id}")
     public ResponseEntity<PropertyResponse> getOne(@PathVariable String id) throws Exception{
         return ResponseEntity.ok(propertyService.getOne(id));
+    }
+
+    @GetMapping("{id}/reserved-dates")
+    public ResponseEntity<List<ReservedDatesResponse>> getReservedDates(@PathVariable String id) {
+        return ResponseEntity.ok(reservationService.getReservedDates(id));
     }
 
     @GetMapping("user/{id}")

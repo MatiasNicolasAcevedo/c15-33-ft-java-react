@@ -9,8 +9,10 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - Pie de página con el aviso de proyecto de portfolio, el código y el equipo.
 - Enlace «Saltar al contenido» para quien navega con teclado.
 - Catálogo de demo con 12 propiedades en los nueve ambientes, 18 ilustraciones propias nuevas y un huésped de prueba.
+- Reservas en la API: reservar fechas libres, ver los viajes propios, cancelarlos y consultar qué fechas están ocupadas. Dos personas no pueden reservar las mismas fechas. Todavía sin pantallas y sin pagos.
 
 ### Cambiado
+- Un dato con formato inválido en un JSON indica qué campo es.
 - Las tarjetas del catálogo muestran la ciudad además del país.
 
 ### Corregido

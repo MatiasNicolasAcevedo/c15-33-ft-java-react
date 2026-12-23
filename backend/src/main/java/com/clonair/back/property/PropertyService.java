@@ -7,6 +7,9 @@ public interface PropertyService {
     
     public PropertyResponse getOne(String id) throws Exception;
 
+    /** La propiedad si quien la pide puede verla; si no, NotFoundException. */
+    Property findVisible(String id);
+
     public List<PropertyResponse> getAll() throws Exception;
 
     public List<PropertyResponse> getByUser(String id) throws Exception;

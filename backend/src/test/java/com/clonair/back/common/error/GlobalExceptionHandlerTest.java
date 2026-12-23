@@ -1,5 +1,6 @@
 package com.clonair.back.common.error;
 
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,6 +79,29 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
         mvc.perform(get("/parameter"))
                 .andExpect(status().isBadRequest()).andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void badRequest_whenServiceRejectsFields_returnsErrorsLikeValidation() throws Exception {
+        controller.failure = new BadRequestException(Map.of("guests", "admite hasta 3"));
+
+        mvc.perform(get("/failure"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Hay datos inválidos"))
+                .andExpect(jsonPath("$.errors.guests").value("admite hasta 3"));
+    }
+
+    @Test
+    void jsonBody_whenAValueHasTheWrongType_namesTheFieldWithoutInternalDetails() throws Exception {
+        mvc.perform(post("/number").contentType(MediaType.APPLICATION_JSON).content("{\"value\":\"dos\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Hay datos inválidos"))
+                .andExpect(jsonPath("$.errors.value").value("no tiene un formato válido"));
+        // Sin un campo al que atribuirlo, queda el error general.
+        mvc.perform(post("/number").contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors").doesNotExist());
     }
 
     @RestController
