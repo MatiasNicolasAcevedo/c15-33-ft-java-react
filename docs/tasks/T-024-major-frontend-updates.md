@@ -30,7 +30,7 @@ Evidencia: [auditoría 2026-12-22](../audits/2026-12-22-closeout.md), D-1. Lo qu
 - Versiones: `react-router-dom` 6.30.6 → 7.18.8, Vite 5.4.21 → 6.4.6, Vitest y coverage 3.2.7 → 5.1.2, jsdom 26.1.0 → 31.2.0. Un commit cada una; no hizo falta cambiar código, tests ni configuración.
 - Vite entra en esta tarea porque Vitest 5 pide 6.4 o posterior, y resuelve el aviso crítico que T-023 había dejado en Backlog. Vite 8 sigue en Backlog.
 - React Router 7 y no 8: la 8 quita `react-router-dom` y pide React 19.
-- Cobertura: desde Vitest 4, v8 cuenta sentencias y no líneas de texto. El código previo (0e555bd) da 84,73 % con Vitest 3 y 73,43 % con Vitest 3 y `--coverage.experimentalAstAwareRemapping`, el método que ahora es el único.
+- Cobertura: desde Vitest 4, v8 cuenta sentencias y no líneas de texto. El código previo (0e555bd) da 84,73 % con Vitest 3 y 73,43 % con Vitest 3 y `--coverage.experimentalAstAwareRemapping`, el método que ahora es el único. La diferencia con el 74,56 % actual viene de que Vitest 5 cuenta las reexportaciones de los `index.js`: ni mejora ni baja real.
 - jsdom 31.3.0 rompe con Vitest 5.1.2 el envío de archivos en `FormData` y falla un test de `PropertiesUpdateForm`; de 30.1.1 a 31.2.0 pasa.
 - Los 124 tests pasan con Node 22.24 y 24.24. E2E contra `dev.sh`: 10 de 10.
 
