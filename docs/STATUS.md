@@ -19,7 +19,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y seguí `docs/agents/implem
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de una demo pública) |
 | Dependencias | 🟠 | npm: 13 avisos (3 críticos, 3 altos) que piden versiones mayores (T-024); 1 alto llega al navegador, por React Router 6. Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
-| Pruebas de punta a punta | no hay | T-013 |
+| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 5 recorridos y axe en 6 pantallas, en 1280 y 375 px, también en cada PR (T-013) |
 | Opción A del README | 🟡 | los tres contenedores levantan y el login demo funciona, agregando el certificado del proxy de la nube en una copia; sin ese agregado, la nube no puede construir las imágenes |
 | Opción B (`dev.sh`) | ✅ | probada desde una copia limpia el 2026-12-22 |
 
@@ -40,6 +40,6 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 
 Cambiar el nombre de la rama principal ([T-031](tasks/T-031-rename-default-branch.md)); es el paso 1 de arriba.
 
-[T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks. No frena la cola, pero sí `v0.1.0`.
+[T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks, incluido `e2e` cuando se mergee T-013. No frena la cola, pero sí `v0.1.0`.
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

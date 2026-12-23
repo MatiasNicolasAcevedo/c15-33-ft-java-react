@@ -35,9 +35,11 @@ Las pantallas principales sin fallas críticas ni serias de axe y usables con te
 - **Login y registro** son un solo diálogo: con dos, al pasar de uno a otro el foco quedaba en la página, detrás del diálogo.
 - El aviso «Existen campos incompletos» quedaba un cambio atrasado y podía impedir enviar el registro ya completo.
 - **Contraste:** `tailwind.config.js` oscurece los tonos que no llegaban a 4,5:1. Los botones de color dejan el degradado, que axe no mide y cuyo extremo claro no llegaba.
-- axe en tests de componentes (`src/test/axe.js`), porque T-013 no estaba mergeada. jsdom no calcula contraste ni anchos: eso se miró en Chromium.
+- axe corre en los tests de componentes (`src/test/axe.js`) y, con contraste y anchos reales, en los E2E (`accessibility.spec.ts`), que entraron con T-013 durante la tarea.
+- El job `client` falló una vez en GitHub (commit 6571988) y no se pudo reproducir ni leer su reporte desde la nube; pasó en el commit siguiente. Los tests de foco ahora esperan el cambio de foco.
+- Los E2E detectaron que la cabecera fija tapaba el menú de la cuenta abierto; `index.css` lo pone por encima.
 - En celular, «Registrarse» e «Iniciar Sesión» pasan a una segunda fila de la barra.
 - No se probó con un lector de pantalla real ni en un teléfono físico.
 
 ## Resultado
-- [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32) · Qué cambió: pantallas principales sin fallas graves de axe, usables con teclado y en celular; página de error según el caso; imágenes propias · Pendientes → axe en los E2E (T-013)
+- [PR #32](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/32) · Qué cambió: pantallas principales sin fallas graves de axe, usables con teclado y en celular; página de error según el caso; imágenes propias · Pendientes → Backlog, «De T-027»

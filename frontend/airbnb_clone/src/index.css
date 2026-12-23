@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Menús y diálogos se dibujan al final del body: sin esto, la cabecera fija (z-50) tapa el menú de la cuenta. */
+[data-floating-ui-portal] {
+  position: relative;
+  z-index: 60;
+}

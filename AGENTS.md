@@ -9,7 +9,8 @@ Clon de Airbnb (No Country, 2023) para práctica y portfolio, no comercial: API 
 ```
 backend/                 API ("server")    → backend/AGENTS.md
 frontend/airbnb_clone/   SPA ("client")    → frontend/airbnb_clone/AGENTS.md
-scripts/                 verify.sh (control de calidad) · dev.sh · seed-demo.sh
+e2e/                     pruebas de punta a punta (Playwright)
+scripts/                 verify.sh (control de calidad) · e2e.sh · dev.sh · seed-demo.sh
 docker-compose.yml       db (siempre) · server y client (profile app)
 docs/                    STATUS · BACKLOG · tasks/ · agents/ · audits/ · adr/
 ```
@@ -23,14 +24,16 @@ Java 17 (compila también con 21) · Spring Boot 3.2.12 con Tomcat 10.1.63 · Sp
 | Qué | Comando (desde la raíz) |
 |---|---|
 | Control de calidad (build + lint + tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
+| Punta a punta (celular y escritorio) | `./scripts/e2e.sh` · `--keep` deja la app levantada; reporte en `e2e/playwright-report/` |
 | Umbral de cobertura del front | `cd frontend/airbnb_clone && npm run test:coverage` |
 | Desarrollo (DB + back + front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la DB) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Usuario demo | `./scripts/seed-demo.sh` → `demo-owner@clonair.local` / `Demo1234!` |
 | Un test del back | `cd backend && ./mvnw -q test -Dtest='Clase#metodo'` |
 | Un test del front | `cd frontend/airbnb_clone && npx vitest run <archivo>` |
+| Un test de punta a punta (con la app levantada) | `cd e2e && npx playwright test tests/home.spec.ts` |
 
-Los tests del back necesitan Docker corriendo (MySQL efímera). E2E: todavía no hay (T-013).
+Los tests del back necesitan Docker corriendo (MySQL efímera). Los E2E también, y construyen las imágenes: en la nube con proxy, ver [TESTING](docs/TESTING.md) §3.
 
 ## 4. Cómo se trabaja
 
