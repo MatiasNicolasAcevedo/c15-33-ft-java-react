@@ -6,7 +6,7 @@
 
 - [T-034](tasks/T-034-filter-services-counts-price.md) · Servicios, «6+» y precio máximo del filtro · [PR #36](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/36)
 - [T-033](tasks/T-033-filters-without-type.md) · Filtros sin resultados al no elegir un tipo · [PR #35](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/35)
-- [T-026](tasks/T-026-role-based-routes.md) · Pantallas según el rol y matriz de permisos · [PR #31](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/31)
+- [T-032](tasks/T-032-admin-delete-user.md) · «Borrar usuario» del panel de ADMIN borra al elegido · [PR #33](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/33)
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -38,8 +38,9 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Backlog (sin refinar, después de `v0.1.0` salvo decisión del dueño)
 
-**De T-026** (conviene antes de `v0.1.0`)
-- «Borrar usuario» del panel de ADMIN borra a otro: abre un diálogo por fila y confirma sobre el último usuario de la lista, con todas sus propiedades. Además, el panel no avisa los errores. Hasta corregirlo, no borrar usuarios desde el panel.
+**De T-026**
+- El panel de ADMIN no avisa cuando falla la carga de usuarios o de propiedades: la lista queda vacía.
+- En el listado de propiedades del panel, «Cancelar» y «Confirmar» solo cierran: alcanza con un «Cerrar».
 
 **De la auditoría de cierre**
 - Las fotos de una propiedad inactiva siguen siendo públicas para quien conozca su id (T-019).
@@ -103,4 +104,4 @@ Completa. Solo falta el cambio de nombre de la rama (T-031, abajo).
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-025, T-026, T-029 y T-030, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
