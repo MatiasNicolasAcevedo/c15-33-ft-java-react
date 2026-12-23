@@ -95,10 +95,10 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token; login 200 + token/role. Registro público solo USER/OWNER; ADMIN solo con `scripts/create-admin.sh`, en local. |
 | `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
-| `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/AdminPanel` | Público (sin token), con la misma regla para las inactivas |
+| `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 sin cuerpo; OWNER. Reglas en `PropertyRequest` |
 | `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | 200 sin cuerpo; solo dueño. Mismas reglas que el alta, pero las fotos son opcionales: sin fotos nuevas conserva las que tiene; con fotos nuevas, reemplazan a todas |
-| `DELETE property/{id}` | `owner/PropertiesUser`, `admin/AdminPanel` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
+| `DELETE property/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | — | ⚠️ comentado en el back (Backlog P2). `user/PersonalInfoForm` es de solo lectura |

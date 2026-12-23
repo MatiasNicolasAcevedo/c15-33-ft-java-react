@@ -4,6 +4,7 @@
 
 ## En revisión
 
+- [T-042](tasks/T-042-owner-admin-polish.md) · Alta con ciudad, propiedades propias y panel de ADMIN.
 - [T-036](tasks/T-036-property-detail.md) · Detalle en español, con ciudad, servicios y galería · [PR #42](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/42).
 
 ## Iteración 1 · Usable en local y sin fallas graves
@@ -36,7 +37,6 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 | [T-039](tasks/T-039-reservations-ui.md) | Reservar y «Mis viajes», con pago simulado | T-036, T-037, T-038 |
 | [T-041](tasks/T-041-search-results.md) | Resultados que dicen qué se buscó y errores claros | T-035, T-036 |
 | [T-040](tasks/T-040-edit-profile.md) | Editar el perfil propio | — |
-| [T-042](tasks/T-042-owner-admin-polish.md) | Alta con ciudad, propiedades propias y panel de ADMIN | T-036 |
 | [T-043](tasks/T-043-portfolio-docs.md) | README para quien evalúa, capturas y notas de `v0.2.0` | T-035 a T-042 |
 
 **En paralelo:** primero T-035, T-036, T-037 y T-038; después T-039, T-040, T-041 y T-042; al final T-043. T-038 y T-040 tocan la matriz de permisos; T-037, T-039 y T-040, `demo.spec.ts`: el segundo en mergear incorpora la rama principal.
@@ -60,6 +60,10 @@ Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado
 - Default `8080` para `APP_PORT` (X-2).
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
+
+**De T-042**
+- `POST property` no devuelve la propiedad creada: con su id, el alta podría llevar al detalle.
+- El menú dice «Registrar una Propiedad» y la pantalla, «Publicar una propiedad»; en «Cuenta», «Huesped» va con tilde.
 
 **De T-034**
 - Para escribir en el filtro un precio mínimo mayor que 1000 hay que subir antes el máximo.

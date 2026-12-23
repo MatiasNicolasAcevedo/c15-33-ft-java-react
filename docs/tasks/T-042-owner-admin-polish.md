@@ -1,5 +1,5 @@
 # T-042 · Pulir la publicación y el panel de administración
-- Estado: Lista · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `fix/T-042-owner-admin-polish` (desde `main` actualizado) · Depende de: T-036 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -29,12 +29,22 @@ Publicar, administrar las propias propiedades y usar el panel se ve terminado y 
 - Punta a punta: el recorrido de publicar sigue pasando con el campo nuevo.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
-- [ ] El panel no se desplaza de costado a 375 px
-- [ ] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
+- [x] El panel no se desplaza de costado a 375 px
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
 
 ## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+- Rama real: `claude/project-thread-9qrfr6`, la que asigna el entorno.
+- Test que reproduce la falla, contra el código anterior: `AssertionError: expected 'ciudad' not to be 'ciudad'`.
+- `property/PropertyForm.jsx` es el formulario de la edición (T-030), ahora compartido. El alta también permite guardar sin publicar.
+- El alta termina en «Propiedades» y no en el detalle: `POST property` responde sin cuerpo y la tarea no cambia la API. El aviso viaja en el estado de la navegación y se borra al mostrarlo, para que no vuelva al recargar.
+- «Parrilla» ya estaba corregido por T-036; ahora lo comprueba el test del alta.
+- El panel es una sola tabla que en celular se muestra como tarjetas. Lleva los roles de ARIA a mano porque, con otro `display`, los navegadores dejan de anunciarla como tabla.
+- Las pestañas del filtro por rol, que no se podían usar con el teclado, pasan a ser una lista. La búsqueda solo miraba el nombre: ahora también apellido y mail.
+- Los campos obligatorios los controla el navegador, como en la edición. jsdom no ve los archivos que carga `user-event`, así que los tests usan `src/test/upload.js`; el recorrido de punta a punta lo prueba de verdad.
+- Los tests del alta se reescribieron porque cambió la pantalla: cubren los mismos casos (400, 401, 403, red, éxito, fotos, límites, axe) y suman 413, 500, campos obligatorios y pedido único.
 
 ## Resultado  _(al cerrar)_
-- Pendiente.
+- `verify.sh` en verde: 378 tests del back y 234 del front. Cobertura del front: 92,70 % de líneas (antes 91,34 %).
+- Punta a punta contra `dev.sh`: las 26 pruebas pasan, en 1280 y 375 px. Axe en el navegador suma «Propiedades», el panel y su listado, sin fallas graves ni desplazamiento de costado. El ADMIN se simula en el navegador.
+- Capturas a 375 y 1280 px en el hilo del PR (`etapa4/T-042/` de los archivos del proyecto).
