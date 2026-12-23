@@ -222,7 +222,7 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 
 Flujo de ramas, commits y PR en [`CONTRIBUTING.md`](CONTRIBUTING.md). El repo está preparado para agentes: empiezan por [`AGENTS.md`](AGENTS.md), toman la primera tarea de [`docs/BACKLOG.md`](docs/BACKLOG.md), otro agente revisa cada PR en una sesión nueva y se mergea con esa aprobación y los checks en verde.
 
-La rama principal es `main`. Hasta que se complete [T-031](docs/tasks/T-031-rename-default-branch.md), en GitHub todavía se llama `development`: los pasos de arriba funcionan igual, porque `git clone` baja la rama principal con cualquiera de los dos nombres. La insignia de CI muestra un resultado recién después de ese cambio.
+La rama principal es `main`.
 
 ## Estado y roadmap
 
