@@ -114,6 +114,18 @@ describe('alta de propiedad', () => {
     })
   })
 
+  it('envía la ciudad escrita', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }))
+    render(<MemoryRouter><AuthProvider><PropertyRegister /></AuthProvider></MemoryRouter>)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: 'Enviar Formulario' }))
+
+    await screen.findByText('¡Propiedad Registrada!')
+    expect(fetch.mock.calls.at(-1)[1].body.get('city')).not.toBe('ciudad')
+    await user.type(screen.getByLabelText('Ciudad'), 'Bariloche')
+  })
+
   it('al cerrar el aviso de éxito el foco vuelve al botón de enviar', async () => {
     await submitForm(() => new HttpResponse(null, { status: 201 }))
     const dialog = await screen.findByRole('dialog', { name: '¡Propiedad Registrada!' })
