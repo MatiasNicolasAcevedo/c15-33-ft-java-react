@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-044](tasks/T-044-online-demo.md) · Demo online en GitHub Pages, con la API simulada en el navegador · [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49).
+- [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -30,11 +30,7 @@ Completa. Solo falta publicar la versión, con T-014 hecha: 👤 el dueño, o un
 
 Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado a la vista. Ordenada por impacto para quien la prueba.
 
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-043](tasks/T-043-portfolio-docs.md) | README para quien evalúa, capturas y notas de `v0.2.0` | T-035 a T-042, T-044 |
-
-**En paralelo:** nada; T-043 espera a T-044 (en revisión), para enlazar la demo.
+Queda T-043: su PR #50 trae todo menos el enlace a la demo, que se agrega al README cuando esté publicada (falta activar GitHub Pages, T-044).
 
 `v0.1.0` se publica sobre el commit que indican [sus notas](releases/v0.1.0.md), anterior a esta iteración: estas tareas no esperan al tag, y sus cambios van en una sección nueva de `CHANGELOG.md`, no en la de `0.1.0`.
 
@@ -55,6 +51,12 @@ Nada por ahora.
 - Default `8080` para `APP_PORT` (X-2).
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
+
+**De T-044** (opcionales de su revisión)
+- Comprobar en `demo.yml` que el build normal no contiene la demo: hoy es un `grep` a mano.
+- Versión en la `STORAGE_KEY` de `demoApi.js`: si cambia la forma de los datos, quien vuelve ve un error hasta tocar «Reiniciar datos».
+- La banda de la demo se carga aparte y puede mover la página al aparecer.
+- Al abrir por URL otra pantalla en la misma pestaña, el detalle puede aparecer desplazado (`ScrollRestoration`); sin confirmar en `main`.
 
 **De T-042**
 - `POST property` no devuelve la propiedad creada: con su id, el alta podría llevar al detalle.
@@ -119,4 +121,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041 y T-042, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042 y T-044, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

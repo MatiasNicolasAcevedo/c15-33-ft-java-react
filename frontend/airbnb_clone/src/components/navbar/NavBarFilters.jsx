@@ -36,6 +36,8 @@ export const NavBarFilters = () => {
     const [hidden, setHidden] = useState({ left: false, right: false });
 
     const updateHidden = () => {
+        // Al cambiar de pantalla, el aviso de tamaño puede llegar cuando la barra ya no está.
+        if (!bar.current) return;
         const { scrollLeft, clientWidth, scrollWidth } = bar.current;
         setHidden({ left: scrollLeft > 1, right: scrollLeft + clientWidth < scrollWidth - 1 });
     };

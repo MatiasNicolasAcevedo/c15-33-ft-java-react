@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesContainer } from './PropertiesContainer'
 import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
+import { findFocusedDialog } from '../../../test/dialog'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
@@ -146,7 +147,7 @@ describe('Eliminar una propiedad', () => {
 
   const openDialogFor = async (user, title) => {
     await user.click(await screen.findByRole('button', { name: `Eliminar ${title}` }))
-    return within(await screen.findByRole('dialog', { name: `¿Eliminar «${title}»?` }))
+    return within(await findFocusedDialog(`¿Eliminar «${title}»?`))
   }
 
   it('borra la propiedad elegida al confirmar y conserva la otra', async () => {

@@ -1,5 +1,5 @@
 # T-043 · Presentar el proyecto en el README
-- Estado: Lista · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `docs/T-043-portfolio-docs` (desde `main` actualizado) · Depende de: T-035 a T-042 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -29,13 +29,22 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - No hay tests nuevos; se comprueban los enlaces y los pasos.
 
 ## Criterios de aceptación
-- [ ] Los pasos de la opción B funcionan desde un clon limpio
-- [ ] Todos los enlaces relativos del README existen
-- [ ] Cada afirmación de «Qué demuestra» enlaza a su evidencia
-- [ ] `./scripts/verify.sh` pasa
+- [x] Los pasos de la opción B funcionan desde un clon limpio. Evidencia: clon de `main` (b7e505a) en la nube, los ocho pasos; `verify.sh` con 409 tests del back
+- [x] Todos los enlaces relativos del README existen. Evidencia: comprobados con un script, incluidas las anclas a títulos
+- [x] Cada afirmación de «Qué demuestra» enlaza a su evidencia
+- [x] `./scripts/verify.sh` pasa
 
 ## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+- Rama real: `claude/project-thread-je1bn0`, la que asigna el entorno.
+- El recorrido es un GIF de cinco pantallas (0,34 MB) y no un WebP animado: GitHub deja pausar los GIF. Las capturas salen de la app actual, a 1280 y 375 px, con los datos de `seed-demo.sh`.
+- Se quitó la insignia «versión 0.1.0»: todavía no hay tag.
+- La instalación no cambió, salvo la cantidad de tests esperada (409), que había quedado vieja.
+- El README todavía no enlaza la demo, porque falta activar GitHub Pages (T-044). El enlace va en un PR chico cuando abra; hasta entonces la tarea queda abierta.
+- En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
+- **`client` en rojo, también en `main`** desde T-042: fallaba `AdminPanel.test.jsx:210` (`toHaveFocus`), a veces. El test confirmaba el borrado antes de que el diálogo tomara su foco inicial, que llega con `requestAnimationFrame`; el diálogo le sacaba el foco al aviso y, al cerrarse, se perdía. Con ese cuadro demorado 60 ms fallan siempre cuatro tests (panel, propiedades y viajes); con `findFocusedDialog` pasan. La app no cambia: una persona no llega a confirmar en un cuadro.
+- **`demo` en rojo:** una falla del código, no del test (T-041). Al pasar de una pantalla con la barra de ambientes a otra sin ella, el aviso de tamaño podía llegar con la barra ya quitada: `Cannot destructure property 'scrollLeft' of 'bar.current' as it is null`. No se veía en pantalla. Test que la reproduce en `NavBar.test.jsx`; el recorrido de la demo que fallaba 2 de 24 veces pasa 60 de 60.
+- `verify.sh` ahora nombra los tests del front que fallan: el log de la CI no lo decía.
 
 ## Resultado  _(al cerrar)_
-- Pendiente.
+- PR: [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50)
+- `verify.sh` en verde, con T-044 incorporada: 409 tests del back y 365 del front, lint y build.

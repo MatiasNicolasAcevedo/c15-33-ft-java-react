@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { AdminPanel } from './AdminPanel'
 import { API_URL } from '../../services/config'
+import { findFocusedDialog } from '../../test/dialog'
 import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
 import { ana, problem } from '../../test/session'
@@ -194,7 +195,7 @@ describe('borrado de un usuario por ADMIN', () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     render(<AdminPanel />)
     await user.click(await screen.findByRole('button', { name: `Borrar usuario ${beto.username}` }))
-    const dialog = within(await screen.findByRole('dialog', { name: `¿Eliminar a «${beto.username}»?` }))
+    const dialog = within(await findFocusedDialog(`¿Eliminar a «${beto.username}»?`))
     return { user, deleted, dialog }
   }
 

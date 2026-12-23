@@ -4,8 +4,10 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 
 ## [Sin publicar]
 
+Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
+
 ### Agregado
-- Demo online en GitHub Pages, con la API simulada en el navegador, un aviso a la vista y entrada en un clic.
+- Demo online para GitHub Pages (próximamente), con la API simulada en el navegador, un aviso a la vista y entrada en un clic.
 - Marca propia: logo, ícono de la pestaña y título en cada pantalla («Casa del lago · Clonair»).
 - Pie de página con el aviso de proyecto de portfolio, el código y el equipo.
 - Enlace «Saltar al contenido» para quien navega con teclado.
@@ -29,17 +31,16 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 - Las tarjetas del catálogo muestran la ciudad además del país.
 - La confirmación para borrar una propiedad o un usuario avisa que también se borran sus reservas.
 
-### Corregido
-- Las fotos se muestran en el orden en que se subieron: la primera es la portada.
-
 ### Quitado
 - El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
+- Las fotos se muestran en el orden en que se subieron: la primera es la portada.
 - Las propiedades nuevas se guardaban con «ciudad» como ciudad.
 - El panel de ADMIN avisa cuando falla la carga y permite reintentar.
 - Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.
 - Un ambiente desconocido en la URL ya no queda cargando para siempre.
+- Un error de JavaScript, sin efecto a la vista, al salir de una pantalla con la barra de ambientes.
 - Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
 
 ## [0.1.0] - 2026-12-23

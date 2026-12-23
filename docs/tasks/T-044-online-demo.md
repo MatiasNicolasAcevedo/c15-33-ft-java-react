@@ -1,5 +1,5 @@
 # T-044 · Publicar una demo online
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #49 mergeado; falta activar GitHub Pages) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `feat/T-044-online-demo` (desde `main` actualizado) · Depende de: T-037, T-039 y T-042 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -57,4 +57,4 @@ Un enlace público muestra los recorridos principales y deja claro qué es simul
 - **Primera publicación:** el dueño tiene que elegir «GitHub Actions» en Settings → Pages. Hasta entonces, el job `publish` falla en `main`.
 
 ## Resultado
-- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online en https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/ · Pendientes → el README la muestra en T-043
+- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online, con dirección prevista `https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/` (sin publicar hasta activar Pages) · Pendientes → el README la muestra en T-043

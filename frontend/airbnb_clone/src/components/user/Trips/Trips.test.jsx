@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
+import { findFocusedDialog } from '../../../test/dialog'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
@@ -118,7 +119,7 @@ describe('Mis viajes', () => {
 describe('cancelar un viaje', () => {
   const openDialog = async (user) => {
     await user.click(await screen.findByRole('button', { name: /^Cancelar viaje: Elegida/ }))
-    return screen.findByRole('dialog', { name: '¿Cancelar este viaje?' })
+    return findFocusedDialog('¿Cancelar este viaje?')
   }
 
   it('cancela el elegido después de confirmar y lo pasa a «Cancelados»', async () => {
