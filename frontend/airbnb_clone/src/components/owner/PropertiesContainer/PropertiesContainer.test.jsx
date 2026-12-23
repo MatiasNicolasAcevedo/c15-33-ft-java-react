@@ -1,11 +1,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesContainer } from './PropertiesContainer'
 import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
+import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 
@@ -68,7 +69,34 @@ describe('Propiedades del dueño', () => {
     openAsOwner(http.get(ownPropertiesUrl, () => HttpResponse.json([])))
 
     expect(await screen.findByText(/No tenés ninguna propiedad publicada/)).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Publicar una propiedad' })).toHaveAttribute('href', '/property-register')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('marca solo las inactivas y ofrece publicar otra, sin fallas graves de axe', async () => {
+    openAsOwner(http.get(ownPropertiesUrl, () =>
+      HttpResponse.json([property('1', 'Casa'), property('2', 'Cabaña', { active: false })])))
+
+    expect(await screen.findByRole('link', { name: /Cabaña Mar del Plata, Argentina.*Inactiva/ })).toBeVisible()
+    expect(screen.getAllByText('Inactiva')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Propiedades' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Publicar una propiedad' })).toHaveAttribute('href', '/property-register')
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('el aviso del alta se muestra una sola vez y no vuelve al recargar', async () => {
+    localStorage.setItem('token', token)
+    server.use(profileHandler(ana, token), http.get(ownPropertiesUrl, () => HttpResponse.json([property('1', 'Casa')])))
+    const Location = () => <output>{JSON.stringify(useLocation().state)}</output>
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/properties', state: { published: { title: 'Casa', active: true } } }]}>
+        <AuthProvider><PropertiesContainer /><Location /></AuthProvider>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Publicaste «Casa».')).toHaveFocus()
+    // El navegador conserva el estado de la entrada al recargar: si quedara, el aviso se repetiría.
+    expect(await screen.findByText('null')).toBeInTheDocument()
   })
 
   it('muestra un error y no la lista vacía cuando la API falla, y permite reintentar', async () => {

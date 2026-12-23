@@ -1,5 +1,5 @@
 # T-039 · Reservar y ver «Mis viajes» en la app
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #48 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-vrpsz3` (la que asignó el entorno, en lugar de `feat/T-039-reservations-ui`) · Depende de: T-036, T-037, T-038 · Spec/ADR: [spec de reservas](../specs/reservations.md)
 - Revisa: 🧠 sesión nueva

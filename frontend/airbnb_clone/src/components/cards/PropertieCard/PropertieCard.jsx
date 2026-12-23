@@ -2,11 +2,16 @@ import { Button } from "@material-tailwind/react";
 import { Link } from "react-router-dom";
 import { HostCardItem } from "../../shared";
 
-export const PropertieCard = ({ id, title, location, value, imageIds, onDelete }) => {
+export const PropertieCard = ({ id, title, location, value, imageIds, active, onDelete }) => {
   return (
     <div className="flex flex-col gap-4 w-full">
-      <Link to={`/property-detail/${id}`}>
+      <Link to={`/property-detail/${id}`} className="relative">
         <HostCardItem title={title} location={location} value={value} imageIds={imageIds} />
+        {!active && (
+          <span className="absolute left-3 top-3 rounded-full bg-gray-900 px-3 py-1 text-xs font-bold text-white">
+            Inactiva
+          </span>
+        )}
       </Link>
 
       <Link
