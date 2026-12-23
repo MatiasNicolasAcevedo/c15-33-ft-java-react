@@ -1,5 +1,6 @@
 package com.clonair.back.common.error;
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -7,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -23,6 +25,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+    private static final String INVALID_FORMAT = "no tiene un formato válido";
+
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ProblemDetail> notFound(NotFoundException exception, HttpServletRequest request) {
         return problem(HttpStatus.NOT_FOUND, exception.getMessage(), request);
@@ -40,7 +44,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ProblemDetail> badRequest(BadRequestException exception, HttpServletRequest request) {
-        return problem(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+        ProblemDetail problem = ApiProblems.create(HttpStatus.BAD_REQUEST, exception.getMessage(), request.getRequestURI());
+        if (!exception.getErrors().isEmpty()) {
+            problem.setProperty("errors", exception.getErrors());
+        }
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -57,9 +65,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             // Un elemento de una lista ("services[1]") se informa con el nombre del campo.
             String field = error.getField().replaceFirst("\\[.*", "");
             // El mensaje de un error de conversión nombra clases internas.
-            addError(errors, field, error.isBindingFailure() ? "no tiene un formato válido" : error.getDefaultMessage());
+            addError(errors, field, error.isBindingFailure() ? INVALID_FORMAT : error.getDefaultMessage());
         }
         return invalidFields(errors, headers, request);
+    }
+
+    /** JSON bien formado con un valor que no se puede convertir, como la fecha "2026-13-45". */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (exception.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()
+                && mismatch.getPath().get(0).getFieldName() != null) {
+            return invalidFields(Map.of(mismatch.getPath().get(0).getFieldName(), INVALID_FORMAT), headers, request);
+        }
+        return super.handleHttpMessageNotReadable(exception, headers, status, request);
     }
 
     /** Parámetro suelto inválido, como el archivo que reemplaza una imagen. */
@@ -78,7 +97,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<Object> invalidFields(Map<String, String> errors, HttpHeaders headers, WebRequest request) {
-        ProblemDetail problem = ApiProblems.create(HttpStatus.BAD_REQUEST, "Hay datos inválidos",
+        ProblemDetail problem = ApiProblems.create(HttpStatus.BAD_REQUEST, ApiProblems.INVALID_FIELDS_DETAIL,
                 ((ServletWebRequest) request).getRequest().getRequestURI());
         problem.setProperty("errors", errors);
         return ResponseEntity.badRequest().headers(headers).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);

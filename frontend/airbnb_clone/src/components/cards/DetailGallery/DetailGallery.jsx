@@ -36,8 +36,9 @@ export const DetailGallery = ({ title, imageIds }) => {
   };
 
   const handleTouchStart = ({ touches }) => {
-    // Con dos dedos se amplía la página.
-    touchStart.current = touches.length === 1 ? touches[0] : null;
+    // Con dos dedos se amplía la página; ya ampliada, un dedo sirve para moverla.
+    const isZoomed = window.visualViewport?.scale > 1;
+    touchStart.current = touches.length === 1 && !isZoomed ? touches[0] : null;
   };
 
   const handleTouchEnd = ({ changedTouches }) => {

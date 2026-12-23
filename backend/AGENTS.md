@@ -10,7 +10,7 @@ Solo lo específico del back. Lo general está en el [AGENTS.md raíz](../AGENTS
 
 ## Convenciones actuales
 
-- Paquete por feature bajo `com.clonair.back`: `user/`, `property/`, `image/`, `location/`, `security/{auth,config,jwt,request,utils}`.
+- Paquete por feature bajo `com.clonair.back`: `user/`, `property/`, `image/`, `location/`, `reservation/`, `security/{auth,config,jwt,request,utils}`.
 - Controller (`@RestController`, `@RequestMapping("v1/api/<recurso>")`, `@RequiredArgsConstructor`) → interfaz `XService` → `XServiceImp` (`@Service`) → `XRepository extends JpaRepository<X, String>`.
 - IDs `String` UUID (`@GenericGenerator(strategy = "uuid2")`). Enums como `@Enumerated(EnumType.STRING)`.
 - DTOs de salida y entrada como `record` (`PropertyResponse`, `UserResponse`, `PropertyRequest`); los de auth son clases Lombok `@Data @Builder`.
@@ -20,7 +20,7 @@ Solo lo específico del back. Lo general está en el [AGENTS.md raíz](../AGENTS
 
 ## Cuidado
 
-- Errores: usá `common/error/{NotFoundException,ForbiddenException,ConflictException,BadRequestException}`; el advice devuelve ProblemDetail. Autenticación → 401; permisos → 403. No agregues try/catch que cambien el status o el formato en controllers.
+- Errores: usá `common/error/{NotFoundException,ForbiddenException,ConflictException,BadRequestException}`; el advice devuelve ProblemDetail. Un error de un campo va con `new BadRequestException(Map.of(campo, mensaje))`. Autenticación → 401; permisos → 403. No agregues try/catch que cambien el status o el formato en controllers.
 - `security/**`, `SecurityConfig`, `JwtService`, `CorsConfig` → solo tareas 🧠.
 - Endpoint nuevo: agregá su fila en `PermissionMatrixIntegrationTest` y en la matriz de `docs/ARCHITECTURE.md`; sin ella el test falla.
 - `@Data` en entidades con relaciones bidireccionales (`User` ↔ `Property` ↔ `Image`): no uses `equals/hashCode/toString` de entidades en tests ni logs (recursión).

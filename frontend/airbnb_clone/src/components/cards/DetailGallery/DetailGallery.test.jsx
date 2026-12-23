@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DetailGallery } from './DetailGallery'
 import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
@@ -75,6 +75,18 @@ describe('DetailGallery', () => {
     fireEvent.touchEnd(gallery, { changedTouches: [{ clientX: x2, clientY: y2 }] })
 
     expectPhoto(id, position)
+  })
+
+  it('con la página ampliada, el gesto la mueve y no cambia de foto', () => {
+    vi.stubGlobal('visualViewport', { scale: 2 })
+    onTestFinished(() => { vi.unstubAllGlobals() })
+    renderGallery('a', 'b')
+    const gallery = screen.getByRole('group', { name: 'Fotos del alojamiento' })
+
+    fireEvent.touchStart(gallery, { touches: [{ clientX: 200, clientY: 100 }] })
+    fireEvent.touchEnd(gallery, { changedTouches: [{ clientX: 100, clientY: 100 }] })
+
+    expectPhoto('a', '1 de 2')
   })
 
   it('con una sola foto la muestra sin controles', () => {
