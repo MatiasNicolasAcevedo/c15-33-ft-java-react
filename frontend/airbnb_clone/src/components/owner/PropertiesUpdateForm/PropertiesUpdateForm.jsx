@@ -7,6 +7,7 @@ import { categories, services, subcategories } from "../../property/propertyOpti
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
+import { useTitle } from "../../../hooks/useTitle";
 import { ApiError, getErrorMessage } from "../../../services/apiErrors";
 import { getPropertiesByUserId, updateProperty } from "../../../services/apiRequests";
 import { API_URL } from "../../../services/config";
@@ -262,6 +263,7 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
 };
 
 export const PropertiesUpdateForm = () => {
+  useTitle("Editar propiedad");
   const { id } = useParams();
   const { user, isRestoring } = useAuth();
   // Si la sesión vence al guardar, el formulario sigue abierto para no perder lo escrito.

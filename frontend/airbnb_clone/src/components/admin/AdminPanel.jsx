@@ -21,6 +21,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { DeletePropertyDialog } from "../owner";
+import { useTitle } from "../../hooks/useTitle";
 import { getAllUsers, getPropertiesByUserId } from "../../services/apiRequests";
  
 const TABS = [
@@ -43,6 +44,7 @@ const TABLE_HEAD = ["Username", "Tipo Usuario", "UserId", "Contacto", "Country",
 const TABLE_PROPS_HEAD = ["Título", "PropertyID", "Owner", "Status", ""];
 
 export const AdminPanel = () => {
+  useTitle("Panel de administración");
   const [searchText, setSearchText] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [openPropList, setOpenPropList] = useState(false);

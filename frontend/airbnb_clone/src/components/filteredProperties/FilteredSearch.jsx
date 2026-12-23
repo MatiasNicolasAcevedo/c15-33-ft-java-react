@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Spinner } from "@material-tailwind/react";
 import { Container, EmptyState, HostCardItem } from "..";
+import { useTitle } from "../../hooks/useTitle";
 import { getAllProperties } from "../../services/apiRequests";
 
 
@@ -13,6 +14,7 @@ const FilteredSearch = () => {
     const queryParams = new URLSearchParams(location.search);
 
     const destination = queryParams.get('destination');
+    useTitle(destination ? `Alojamientos en ${destination}` : 'Alojamientos');
     const adults = parseInt(queryParams.get('adults'), 10) || 1;
    const children = parseInt(queryParams.get('children'), 10) || 0;
     const rooms = parseInt(queryParams.get('rooms'), 10) || 1;

@@ -4,6 +4,7 @@ import { CountriesSelect } from '../countries/CountryList'
 import { submitProperty } from "../../services/apiRequests.jsx";
 import { getErrorMessage } from "../../services/apiErrors";
 import { useAuth } from "../../context/authContext";
+import { useTitle } from "../../hooks/useTitle";
 import { ButtonLink, SelectField } from "../shared";
 import { categories, services, subcategories } from "./propertyOptions";
 
@@ -26,6 +27,7 @@ const FieldLabel = ({ id, children }) => (
 );
 
 export const PropertyRegister = () => {
+    useTitle("Publicar una propiedad");
     const [openDialog, setOpenDialog] = useState(false);
     const handleOpenDialog = () => setOpenDialog(!openDialog);
 

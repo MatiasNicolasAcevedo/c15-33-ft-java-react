@@ -32,7 +32,7 @@ describe('barra de navegación', () => {
   it('no tiene fallas graves de axe, tampoco con la búsqueda abierta', async () => {
     const user = renderHeader()
 
-    expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Clonair, ir al inicio' })).toHaveAttribute('href', '/')
     expect(await seriousViolations()).toEqual([])
 
     await user.click(screen.getByRole('button', { name: /País de Destino/ }))

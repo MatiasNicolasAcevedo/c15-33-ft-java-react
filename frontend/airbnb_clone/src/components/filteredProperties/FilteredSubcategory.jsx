@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Spinner } from "@material-tailwind/react";
 import { Container, EmptyState, HostCardItem } from "..";
+import { useTitle } from "../../hooks/useTitle";
 import { getAllProperties } from "../../services/apiRequests";
 import { SUBCATEGORY_NAMES } from "../property/propertyOptions";
 
@@ -9,6 +10,7 @@ const FilteredSubcategory = () => {
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
     const { text } = useParams();
+    useTitle(`Alojamientos: ${text}`);
     
    
     useEffect(() => {        

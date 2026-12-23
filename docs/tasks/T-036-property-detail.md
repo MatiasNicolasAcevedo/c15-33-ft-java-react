@@ -43,7 +43,7 @@ El detalle muestra en español todo lo que la API ya devuelve, con una galería 
 - El detalle usa «dormitorios», como los formularios y los filtros; antes decía «habitaciones».
 
 ## Resultado  _(al cerrar)_
-- `verify.sh` en verde: 301 tests del back y 195 del front. Cobertura del front: 91,09 % de líneas (antes 90,35 %).
-- Punta a punta contra `dev.sh`: las 22 pruebas pasan en 1280 y 375 px. La última corrida completa dio 21 y falló la del desplazamiento en celular, porque el alto fijo de la prueba dejaba la tarjeta tapada; se corrigió la prueba y pasó repetida tres veces. `e2e.sh` se comprueba en GitHub.
+- `verify.sh` en verde: 301 tests del back y, con `main` incorporada, 211 del front. Cobertura del front: 91,33 % de líneas (antes 90,62 %).
+- Punta a punta contra `dev.sh`, con `main` incorporada: las 24 pruebas pasan en 1280 y 375 px.
 - Capturas a 375 y 1280 px en el hilo del PR (`etapa2/T-036/` de los archivos del proyecto).
 - Queda para otras tareas: el orden de las fotos lo decide la base (T-037) y las propiedades publicadas desde el alta muestran «ciudad» como ciudad (T-042).

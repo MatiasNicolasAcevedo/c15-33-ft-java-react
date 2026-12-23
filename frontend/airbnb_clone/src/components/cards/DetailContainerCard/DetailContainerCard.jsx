@@ -4,6 +4,7 @@ import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { DetailCardHead, DetailCardInfo, DetailCardPrice, DetailGallery } from "../";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
+import { useTitle } from "../../../hooks/useTitle";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { getProperty } from "../../../services/apiRequests";
 
@@ -12,6 +13,7 @@ export const DetailContainerCard = () => {
   const { id } = useParams();
   const load = useCallback(() => getProperty(id), [id]);
   const { loading, error, data: property, reload } = useLoad(load);
+  useTitle(error?.status === 404 ? "Alojamiento no encontrado" : property?.title);
 
   const [region, retry] = useRetryFocus(reload);
 
@@ -48,7 +50,6 @@ export const DetailContainerCard = () => {
           className="
             max-w-screen-lg 
             mx-auto
-            pb-12
           "
         >
           <div className="flex flex-col gap-6">

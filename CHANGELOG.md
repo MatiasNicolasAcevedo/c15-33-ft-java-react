@@ -5,11 +5,17 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 ## [Sin publicar]
 
 ### Agregado
+- Marca propia: logo, ícono de la pestaña y título en cada pantalla («Casa del lago · Clonair»).
+- Pie de página con el aviso de proyecto de portfolio, el código y el equipo.
+- Enlace «Saltar al contenido» para quien navega con teclado.
 - El detalle muestra ciudad y país, los servicios con su ícono y una galería con todas las fotos, que se recorre con botones, teclado o deslizando.
 
 ### Cambiado
 - Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.
 - El detalle solo avisa la disponibilidad cuando la propiedad está inactiva.
+
+### Quitado
+- El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
 - Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
