@@ -27,7 +27,7 @@ Alguien que llega al repo entiende qué es, lo levanta en minutos y no encuentra
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-23, 301 tests del back y 171 del front en verde; el front sube de 89,26 % a 90,35 %. El back queda igual, 92,50 % (567 de 613 líneas; antes 92,51 %, 568 de 614): se quitó una línea cubierta y ninguna perdió su test
 - [ ] README seguido al pie de la letra desde un clon limpio, opciones A y B, con salida anotada. Opción B: cumplida, salida en Notas. Opción A: funciona, pero en la nube solo con el certificado y el proxy agregados a una copia de los Dockerfiles; el job `e2e` de GitHub construye esos Dockerfiles sin cambios
 - [x] Ninguna pantalla muestra datos inventados como reales. Evidencia: `/trips` y «Reservar» ya no están, y «Información personal» no simula guardar; `Routes.test.jsx`, `DetailContainerCard.test.jsx`, `PersonalInfoForm.test.jsx` y `demo.spec.ts`
-- [ ] CI en verde en la rama principal. Al mergear corre recién cuando la rama se llame `main` (T-031, del dueño); hasta entonces solo corre en el PR
+- [x] CI en verde en la rama principal. Evidencia: 2026-12-23, [ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301) sobre `main` (26008df)
 
 ## Notas de implementación
 - **Reservas:** se borró el código simulado en lugar de esconderlo; queda en el historial. Se quitó también «Total», que repetía el precio por noche.

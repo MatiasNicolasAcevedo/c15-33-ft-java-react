@@ -2,7 +2,7 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
-## [0.1.0] - sin publicar
+## [0.1.0] - 2026-12-23
 
 Primera versión publicada: el proyecto de diciembre de 2023, corregido y documentado.
 
