@@ -100,6 +100,12 @@ describe('Filtros del catálogo', () => {
     await expectOnly(catalog.map(({ title }) => title))
   })
 
+  it.each(['x', 'null'])('un «services» inválido en la URL (%s) no filtra', async (services) => {
+    renderAt(`/filtered-filters?services=${services}`)
+
+    await expectOnly(catalog.map(({ title }) => title))
+  })
+
   it('al volver a filtrar aplica los servicios nuevos y no los anteriores', async () => {
     await applyFilters({ services: ['Wifi'] })
     await expectOnly(['Casa con wifi', 'Hotel con wifi'])
