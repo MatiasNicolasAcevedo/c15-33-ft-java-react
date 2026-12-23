@@ -1,5 +1,5 @@
 # T-036 · Completar el detalle de la propiedad
-- Estado: Lista · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `feat/T-036-property-detail` (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -30,12 +30,20 @@ El detalle muestra en español todo lo que la API ya devuelve, con una galería 
 - Punta a punta: el desplazamiento vuelve arriba al abrir un detalle.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
-- [ ] Ningún texto del detalle queda en mayúsculas de enum (`GUEST_HOUSE`, `WIFI`)
-- [ ] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
+- [x] Ningún texto del detalle queda en mayúsculas de enum (`GUEST_HOUSE`, `WIFI`)
+- [x] Probado en el navegador a 375 y 1280 px con los datos de demo, con capturas en el PR
 
 ## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+- Rama real: `claude/project-thread-tj5nqw`, la que asigna el entorno.
+- `ScrollRestoration` no alcanza para volver atrás: recupera la posición antes de que responda la API, con la página todavía corta. `useLateScrollRestoration` la repite cuando la página crece y se detiene en cuanto la persona la usa.
+- La prueba de punta a punta del desplazamiento falla sin el cambio: en celular el detalle abría a 889 px. Solo con `ScrollRestoration`, volver dejaba la lista en 248 px en lugar de 2095.
+- El mapa único también lo usa `NavBarFilters`, que era una cuarta copia. Cambian algunos textos: «Wi-Fi», «Se puede fumar» y «Permite mascotas» en los filtros; «Casa de huéspedes» y «Parrilla» en los formularios. Dos tests siguen el texto nuevo.
+- La propiedad sembrada de punta a punta pasa a tener dos fotos: así axe mira la galería en el navegador.
+- El detalle usa «dormitorios», como los formularios y los filtros; antes decía «habitaciones».
 
 ## Resultado  _(al cerrar)_
-- Pendiente.
+- `verify.sh` en verde: con `main` incorporada, 378 tests del back y 212 del front. Cobertura del front: 91,34 % de líneas (antes 90,62 %).
+- Punta a punta contra `dev.sh`, con T-035 incorporada: las 24 pruebas pasan en 1280 y 375 px.
+- Capturas a 375 y 1280 px en el hilo del PR (`etapa2/T-036/` de los archivos del proyecto).
+- Queda para otras tareas: el orden de las fotos lo decide la base (T-037) y las propiedades publicadas desde el alta muestran «ciudad» como ciudad (T-042).

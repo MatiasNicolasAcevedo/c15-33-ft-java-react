@@ -4,45 +4,7 @@ import { Spinner } from "@material-tailwind/react";
 import { Container, EmptyState, HostCardItem } from "..";
 import { useTitle } from "../../hooks/useTitle";
 import { getAllProperties } from "../../services/apiRequests";
-
-const subcategories = [
-    {
-        name: "Playa",
-        value: "BEACH"
-    },
-    {
-        name: "Lago",
-        value: "LAKE"
-    },
-    {
-        name: "Montaña",
-        value: "MOUNTAIN"
-    },
-    {
-        name: "Campo",
-        value: "COUNTRYSIDE"
-    },
-    {
-        name: "Pileta",
-        value: "SWIMMING_POOL"
-    },
-    {
-        name: "Urbana",
-        value: "URBAN"
-    },
-    {
-        name: "Tropical",
-        value: "TROPICAL"
-    },
-    {
-        name: "Cabaña",
-        value: "CABIN"
-    },
-    {
-        name: "Camping",
-        value: "CAMPING"
-    }
-];
+import { SUBCATEGORY_NAMES } from "../property/propertyOptions";
 
 const FilteredSubcategory = () => {
     const [properties, setProperties] = useState([]);
@@ -55,7 +17,7 @@ const FilteredSubcategory = () => {
         const propertiesFetch = async () => {
             try {
                 const properties = await getAllProperties();
-                const subcategoryValue = subcategories.find(sub => sub.name === text)?.value;
+                const subcategoryValue = Object.keys(SUBCATEGORY_NAMES).find(key => SUBCATEGORY_NAMES[key] === text);
                 if (subcategoryValue) {
                     const filteredProps = properties.filter(property => property.subCategory === subcategoryValue);                    
                     setProperties(filteredProps);

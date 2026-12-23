@@ -78,7 +78,7 @@ describe('editar una propiedad', () => {
     expect(screen.getByLabelText('Precio por noche (USD)')).toHaveValue(120)
     expect(screen.getByLabelText('País')).toHaveDisplayValue('Argentina')
     expect(screen.getByLabelText('Ciudad')).toHaveValue('Mar del Plata')
-    expect(screen.getByLabelText('Categoría')).toHaveDisplayValue('Casa Huéspedes')
+    expect(screen.getByLabelText('Categoría')).toHaveDisplayValue('Casa de huéspedes')
     expect(screen.getByLabelText('Subcategoría')).toHaveDisplayValue('Playa')
     expect(screen.getByLabelText('Camas')).toHaveValue(8)
     expect(screen.getAllByRole('checkbox', { checked: true }).map((box) => box.labels[0].textContent))

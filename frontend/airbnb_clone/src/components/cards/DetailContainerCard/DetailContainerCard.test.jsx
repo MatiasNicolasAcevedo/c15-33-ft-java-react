@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -23,6 +23,7 @@ const property = {
   bathroom: 1,
   bed: 2,
   bedroom: 1,
+  services: ['WIFI', 'PETS_ALLOWED'],
 }
 
 const detailUrl = `${API_URL}/property/:id`
@@ -74,6 +75,43 @@ describe('DetailContainerCard', () => {
 
     expect(await screen.findByText('Casa de prueba')).toBeVisible()
     expect(screen.queryByRole('img', { name: 'Foto de Casa de prueba' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Datos de la propiedad en español', () => {
+  it('muestra ciudad y país, tipo, ambiente y servicios sin valores de la API', async () => {
+    renderDetail({ category: 'GUEST_HOUSE', subCategory: 'MOUNTAIN' })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Casa de prueba' })).toBeVisible()
+    expect(screen.getByText('Mar del Plata, Argentina')).toBeVisible()
+    expect(screen.getByText('Casa de huéspedes')).toBeVisible()
+    expect(screen.getByText('Montaña')).toBeVisible()
+    const services = within(screen.getByRole('region', { name: 'Servicios' })).getAllByRole('listitem')
+    expect(services.map(({ textContent }) => textContent)).toEqual(['Wi-Fi', 'Permite mascotas'])
+    expect(document.body).not.toHaveTextContent(/[A-Z]{3,}/)
+  })
+
+  it.each([
+    [1, ['1 dormitorio', '1 cama', '1 baño']],
+    [2, ['2 dormitorios', '2 camas', '2 baños']],
+  ])('concuerda las cantidades con %i', async (amount, texts) => {
+    renderDetail({ bedroom: amount, bed: amount, bathroom: amount })
+
+    expect(await screen.findByText(texts[0])).toBeVisible()
+    for (const text of texts) expect(screen.getByText(text)).toBeVisible()
+  })
+
+  it('lo explica cuando no hay servicios', async () => {
+    renderDetail({ services: [] })
+
+    expect(await screen.findByText('El anfitrión no indicó servicios.')).toBeVisible()
+  })
+
+  it('una propiedad activa no lleva aviso de disponibilidad', async () => {
+    renderDetail()
+
+    expect(await screen.findByText('Casa de prueba')).toBeVisible()
+    expect(screen.queryByText(/disponible/i)).not.toBeInTheDocument()
   })
 })
 

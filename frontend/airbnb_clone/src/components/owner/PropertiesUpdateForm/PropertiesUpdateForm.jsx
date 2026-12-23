@@ -177,7 +177,7 @@ const EditForm = ({ property, onSaving, onSaved }) => {
       <fieldset>
         <legend className="mb-2 font-semibold">Servicios disponibles</legend>
         <div className="grid gap-x-4 sm:grid-cols-2">
-          {services.map(({ text, value }) => (
+          {services.map(({ name, value }) => (
             <label key={value} className="flex items-center gap-3 py-2">
               <input
                 type="checkbox"
@@ -185,7 +185,7 @@ const EditForm = ({ property, onSaving, onSaved }) => {
                 checked={formData.serviceTypes.includes(value)}
                 onChange={() => toggleService(value)}
               />
-              {text}
+              {name}
             </label>
           ))}
         </div>

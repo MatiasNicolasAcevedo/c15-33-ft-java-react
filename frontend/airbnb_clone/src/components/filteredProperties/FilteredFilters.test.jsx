@@ -78,9 +78,9 @@ describe('Filtros del catálogo', () => {
     ['sin elegir nada muestra todos los tipos', {}, catalog.map(({ title }) => title)],
     ['por tipo', { types: ['Casa'] }, ['Casa con wifi', 'Casa sin servicios']],
     ['por varios tipos', { types: ['Casa', 'Hotel'] }, ['Casa con wifi', 'Casa sin servicios', 'Hotel con wifi']],
-    ['por servicio, sin elegir tipo', { services: ['Wifi'] }, ['Casa con wifi', 'Hotel con wifi']],
-    ['por varios servicios exige todos', { services: ['Wifi', 'Cocina'] }, ['Casa con wifi']],
-    ['por tipo y servicio', { types: ['Hotel'], services: ['Wifi'] }, ['Hotel con wifi']],
+    ['por servicio, sin elegir tipo', { services: ['Wi-Fi'] }, ['Casa con wifi', 'Hotel con wifi']],
+    ['por varios servicios exige todos', { services: ['Wi-Fi', 'Cocina'] }, ['Casa con wifi']],
+    ['por tipo y servicio', { types: ['Hotel'], services: ['Wi-Fi'] }, ['Hotel con wifi']],
   ])('%s', async (_name, filters, titles) => {
     await applyFilters(filters)
 
@@ -107,11 +107,11 @@ describe('Filtros del catálogo', () => {
   })
 
   it('al volver a filtrar aplica los servicios nuevos y no los anteriores', async () => {
-    await applyFilters({ services: ['Wifi'] })
+    await applyFilters({ services: ['Wi-Fi'] })
     await expectOnly(['Casa con wifi', 'Hotel con wifi'])
 
-    // El diálogo conserva lo elegido: tocar «Wifi» otra vez lo desmarca.
-    await chooseFilters({ services: ['Wifi', 'Cocina'] })
+    // El diálogo conserva lo elegido: tocar «Wi-Fi» otra vez lo desmarca.
+    await chooseFilters({ services: ['Wi-Fi', 'Cocina'] })
 
     await expectOnly(['Casa con wifi', 'Departamento con cocina'])
   })

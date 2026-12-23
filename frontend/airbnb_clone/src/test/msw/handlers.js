@@ -18,6 +18,7 @@ const catalog = [
     bathroom: 1,
     bed: 2,
     bedroom: 1,
+    services: ['WIFI'],
   },
 ]
 
