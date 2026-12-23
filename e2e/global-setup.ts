@@ -6,6 +6,16 @@ async function check(response: APIResponse, step: string) {
   return response
 }
 
+/** Con dos fotos, para que el detalle muestre la galería. */
+function form(fields: Record<string, string>) {
+  const data = new FormData()
+  for (const [name, value] of Object.entries(fields)) data.append(name, value)
+  for (const name of ['foto-1.png', 'foto-2.png']) {
+    data.append('images', new File([new Uint8Array(photo.buffer)], name, { type: photo.mimeType }))
+  }
+  return data
+}
+
 /** Publica por API una propiedad del usuario demo y la borra al terminar. */
 export default async function globalSetup() {
   const api = await request.newContext()
@@ -21,10 +31,9 @@ export default async function globalSetup() {
   await check(
     await api.post(`${API_URL}/property`, {
       headers,
-      multipart: {
+      multipart: form({
         title,
         description: 'Propiedad sembrada para las pruebas de punta a punta.',
-        images: photo,
         value: '120',
         country: 'Argentina',
         city: 'ciudad',
@@ -35,7 +44,7 @@ export default async function globalSetup() {
         bedroom: '1',
         services: 'wifi',
         active: 'true',
-      },
+      }),
     }),
     'alta de la propiedad sembrada',
   )

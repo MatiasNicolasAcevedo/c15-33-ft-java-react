@@ -1,46 +1,10 @@
+import { CATEGORY_NAMES, SUBCATEGORY_NAMES } from "../../property/propertyOptions";
 
-export const DetailCardCategory = ({category, subCategory, active}) => {
-    return ( 
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-row items-center gap-4">
-                <div className="flex flex-col">
-                    {/* <div 
-                    className="text-lg font-semibold"
-                    >
-                        {category}
-                    </div> */}
-
-                    <div className="
-                        flex 
-                        flex-row 
-                        items-center 
-                        gap-4 
-                        font-light
-                        text-neutral-500"
-                        >
-                        <div>
-                            {category}
-                        </div>
-                        <div>
-                            {subCategory}
-                        </div>
-                        <div>
-                            {
-                                active
-                                    ?
-                                        "Disponible"
-                                    :
-                                        "No disponible"
-                            
-                            }
-                        </div>
-                    </div>
-
-                    {/* <div className="text-neutral-500 font-light mt-1">
-                        {description}
-                    </div> */}
-                </div>
-            </div>
-        </div>
-    );
-}
+export const DetailCardCategory = ({ category, subCategory, active }) => (
+  <div className="flex flex-wrap items-center gap-2 text-gray-700">
+    <span className="rounded-full bg-gray-100 px-4 py-1">{CATEGORY_NAMES[category]}</span>
+    {/* La API permite propiedades sin ambiente. */}
+    {subCategory && <span className="rounded-full bg-gray-100 px-4 py-1">{SUBCATEGORY_NAMES[subCategory]}</span>}
+    {!active && <span className="rounded-full bg-red-50 px-4 py-1 font-semibold text-red-900">No disponible</span>}
+  </div>
+);

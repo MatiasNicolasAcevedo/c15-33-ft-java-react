@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { AuthProvider } from '../../context/authContext.jsx';
 import { Footer } from '../footer';
 import { Header } from '../header/Header';
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 
 const Root = () => {
   const main = useRef(null);
@@ -28,6 +28,7 @@ const Root = () => {
         <main ref={main} id="contenido" tabIndex={-1} className="flex-1 outline-none"><Outlet/></main>
         <Footer/>
       </div>
+      <ScrollRestoration/>
     </AuthProvider>
   )
 };

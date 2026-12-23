@@ -1,6 +1,8 @@
-import { DetailCardCategory } from "../";
+import { DetailCardCategory, DetailServices } from "../";
 
-export const DetailCardInfo = ({ 
+const count = (amount, singular, plural) => `${amount} ${amount === 1 ? singular : plural}`;
+
+export const DetailCardInfo = ({
   description,
   hostName,
   bed,
@@ -8,58 +10,24 @@ export const DetailCardInfo = ({
   bathroom,
   category,
   subCategory,
-  active
-}) => {
-
-  // category={category}
-  // subCategory={subCategory}
-  // active={active}
-  return (
-    <div className="col-span-4 flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <div 
-          className="
-          text-xl 
-          font-semibold 
-          flex 
-          flex-row 
-          items-center
-          gap-2"
-        >
-          <div>Anfitrión: {hostName}</div>
-        </div>
-
-        <div className="
-          flex 
-          flex-row 
-          items-center 
-          gap-4 
-          font-light
-          text-neutral-500"
-        >
-          <div>
-            {bed} Camas
-          </div>
-          <div>
-            {bedroom} habitaciones
-          </div>
-          <div>
-            {bathroom} baños
-          </div>
-        </div>
-      </div>
-
-      <hr />
-        <DetailCardCategory
-          category={category}
-          subCategory={subCategory}
-          active={active}
-        />
-      <hr />
-      <div className="text-lg font-light text-neutral-500">
-        {description}
-      </div>
-      <hr />
+  active,
+  services
+}) => (
+  <div className="col-span-4 flex flex-col gap-8">
+    <div className="flex flex-col gap-2">
+      <p className="text-xl font-semibold">Anfitrión: {hostName}</p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 font-light text-gray-700">
+        <li>{count(bedroom, "dormitorio", "dormitorios")}</li>
+        <li>{count(bed, "cama", "camas")}</li>
+        <li>{count(bathroom, "baño", "baños")}</li>
+      </ul>
     </div>
-  );
-}
+
+    <hr />
+    <DetailCardCategory category={category} subCategory={subCategory} active={active} />
+    <hr />
+    <p className="text-lg font-light text-gray-700 break-words">{description}</p>
+    <hr />
+    <DetailServices services={services} />
+  </div>
+);
