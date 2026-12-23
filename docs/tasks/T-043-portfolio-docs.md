@@ -1,5 +1,5 @@
 # T-043 · Presentar el proyecto en el README
-- Estado: Lista · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `docs/T-043-portfolio-docs` (desde `main` actualizado) · Depende de: T-035 a T-042 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -29,13 +29,18 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - No hay tests nuevos; se comprueban los enlaces y los pasos.
 
 ## Criterios de aceptación
-- [ ] Los pasos de la opción B funcionan desde un clon limpio
-- [ ] Todos los enlaces relativos del README existen
-- [ ] Cada afirmación de «Qué demuestra» enlaza a su evidencia
-- [ ] `./scripts/verify.sh` pasa
+- [x] Los pasos de la opción B funcionan desde un clon limpio. Evidencia: clon de `main` (b7e505a) en la nube, los ocho pasos; `verify.sh` con 409 tests del back
+- [x] Todos los enlaces relativos del README existen. Evidencia: comprobados con un script, incluidas las anclas a títulos
+- [x] Cada afirmación de «Qué demuestra» enlaza a su evidencia
+- [x] `./scripts/verify.sh` pasa
 
 ## Notas de implementación  _(las completa quien implementa)_
-- Pendiente.
+- Rama real: `claude/project-thread-je1bn0`, la que asigna el entorno.
+- El recorrido es un GIF de cinco pantallas (0,34 MB) y no un WebP animado: GitHub deja pausar los GIF. Las capturas salen de la app actual, a 1280 y 375 px, con los datos de `seed-demo.sh`.
+- Se quitó la insignia «versión 0.1.0»: todavía no hay tag.
+- La instalación no cambió, salvo la cantidad de tests esperada (409), que había quedado vieja.
+- El enlace a la demo depende de T-044: este PR se mergea después, con la demo ya publicada.
+- En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
 
 ## Resultado  _(al cerrar)_
-- Pendiente.
+- `verify.sh` en verde: 409 tests del back; lint, build y tests del front.

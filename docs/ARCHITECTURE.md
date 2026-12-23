@@ -1,6 +1,6 @@
 # Arquitectura
 
-Actualizado para T-008 (2026-10-12). Lo que está roto se marca ⚠️ con su tarea.
+Actualizado el 2026-12-23 (T-043). ⚠️ marca una limitación conocida, con su código en la auditoría o el Backlog.
 
 ## Componentes
 

@@ -1,10 +1,9 @@
 <h1 align="center">🏡 Clonair · Clon de Airbnb</h1>
 
-<p align="center">Plataforma para publicar y buscar alojamientos · Spring Boot + React · proyecto de equipo de No Country (c15-33-ft-java-react)</p>
+<p align="center">Buscar un alojamiento, reservarlo y publicar el propio: una API con Spring Boot y una app con React.<br>Proyecto de portfolio, sin fines comerciales ni relación con Airbnb.</p>
 
 <p align="center">
   <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="Versión 0.1.0" src="https://img.shields.io/badge/versi%C3%B3n-0.1.0-orange"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-green"></a>
   <img alt="Java" src="https://img.shields.io/badge/Java-17-blue">
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F">
@@ -12,25 +11,91 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/home.webp" alt="Pantalla principal con las cuatro propiedades de demo, sus filtros y el buscador" width="720">
+  <img src="docs/images/booking.gif" alt="Recorrido de una reserva: catálogo, detalle de «Casa frente al mar», fechas con el total, confirmación y «Mis viajes»" width="720">
 </p>
 
-## Qué es
+<p align="center">
+  <a href="https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/"><b>Probar la demo</b></a> ·
+  <a href="#levantar-el-proyecto-en-local">Levantarlo en local</a> ·
+  <a href="docs/ARCHITECTURE.md">Arquitectura</a> ·
+  <a href="#capturas">Capturas</a> ·
+  <a href="https://youtu.be/30RxYVl8nh8">Video de la versión de 2023</a>
+</p>
 
-Clon de Airbnb desarrollado en 5 semanas (dic-2023) durante la simulación laboral de [No Country](https://www.nocountry.tech/). En 2026 se retomó para dejarlo como pieza de portfolio, con tests, CI, contenedores y documentación. No es un producto comercial ni tiene relación con Airbnb.
+## Qué se puede hacer
 
-**Qué se puede hacer**
+- **Visitante:** buscar por país y huéspedes, filtrar por tipo, ambiente, precio y servicios, y compartir el enlace de cada alojamiento.
+- **Huésped:** reservar fechas libres, ver sus viajes y cancelarlos, y editar su perfil.
+- **Propietario:** publicar, editar y borrar propiedades con fotos.
+- **Administrador:** borrar usuarios y propiedades. Se crea solo en local, con `./scripts/create-admin.sh`.
 
-- Registrarse e iniciar sesión con JWT, con los roles USER y OWNER.
-- Buscar alojamientos por país y capacidad, y filtrarlos por tipo, ambiente, precio y servicios.
-- Editar el perfil propio.
-- Ver el detalle de un alojamiento, con su galería de fotos y sus servicios, y compartir su enlace.
-- Publicar, editar y borrar propiedades con fotos (OWNER).
-- Administrar usuarios y propiedades (ADMIN). Para probarlo en local: `./scripts/create-admin.sh`.
+## Qué demuestra
 
-**Qué es simulado:** el pago. Las fechas, la disponibilidad y los permisos de las reservas son reales, pero no se cobra nada ni se piden datos de pago. Lo que falta está en el [backlog](docs/BACKLOG.md).
+| Decisión | Dónde se ve |
+|---|---|
+| **Los permisos los decide la API**, por rol y por dueño. Un test recorre todos los endpoints con cada rol y falla si aparece uno sin regla. | [matriz](docs/ARCHITECTURE.md#matriz-de-permisos) · [`SecurityConfig`](backend/src/main/java/com/clonair/back/security/config/SecurityConfig.java) · [test](backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) |
+| **Dos personas no pueden reservar las mismas fechas.** La reserva bloquea la fila de la propiedad antes de buscar choques; un test manda dos pedidos a la vez y solo uno se confirma. | [spec](docs/specs/reservations.md) · [`ReservationServiceImp`](backend/src/main/java/com/clonair/back/reservation/ReservationServiceImp.java) · [test](backend/src/test/java/com/clonair/back/reservation/ReservationIntegrationTest.java) |
+| **Los tests del back usan MySQL**, la misma base que la app, en un contenedor que se crea y se borra solo. | [ADR 0001](docs/adr/0001-testcontainers-mysql.md) · [configuración](backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) |
+| **Cada PR prueba la app entera** en un navegador, a 1280 y 375 px de ancho, además de los tests del back y del front. | [CI](.github/workflows/ci.yml) · [recorridos](e2e/tests) |
+| **La accesibilidad se comprueba sola:** axe revisa las pantallas principales (WCAG 2.1 A y AA) y una falla seria corta la CI. | [test](e2e/tests/accessibility.spec.ts) · [T-027](docs/tasks/T-027-accessibility-mobile.md) |
+| **Los errores de la API tienen un solo formato** (`application/problem+json`), dicen qué campo está mal y no exponen detalles internos. | [`GlobalExceptionHandler`](backend/src/main/java/com/clonair/back/common/error/GlobalExceptionHandler.java) · [test](backend/src/test/java/com/clonair/back/common/error/ErrorHandlingIntegrationTest.java) |
 
-🎬 [Video de la versión original](https://youtu.be/30RxYVl8nh8) (diciembre de 2023: algunas pantallas cambiaron)
+Las decisiones de arquitectura, con sus alternativas, están en [`docs/adr/`](docs/adr).
+
+## Qué está simulado
+
+- **La API de la [demo online](https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/).** La demo es solo la app React: los datos y las respuestas de la API se simulan en tu navegador y no salen de ahí. Para usar el back real hay que [levantar el proyecto en local](#levantar-el-proyecto-en-local).
+- **El pago.** Las fechas, la disponibilidad, los permisos y las cancelaciones los controla la API, pero no se cobra nada ni se piden datos de pago. La app lo avisa antes de confirmar.
+- **El catálogo.** Las 12 propiedades, sus precios y los dos usuarios de demo son de prueba, y las imágenes son ilustraciones hechas para este proyecto.
+
+Lo que falta está en el [backlog](docs/BACKLOG.md).
+
+## Quién hizo qué
+
+**2023 · El equipo.** Seis personas hicieron la primera versión en 5 semanas, durante la simulación laboral de [No Country](https://www.nocountry.tech/) (equipo c15-33-ft-java-react): el modelo, la API, las pantallas y el login.
+
+| Persona | Rol | LinkedIn |
+|---|---|---|
+| Mateo Jeremías Pinto | Team Lead | [perfil](https://www.linkedin.com/in/mateo-jeremias-pg/) |
+| Tomas Augusto Bran | Frontend | [perfil](https://www.linkedin.com/in/tomas-augusto-bran-70745616a/) |
+| Leandro Rossi | Frontend | [perfil](https://www.linkedin.com/in/leandro-rossi-a964a020/) |
+| Brayan Sanchez | Frontend | [perfil](https://www.linkedin.com/in/brayan-sanchez-2355b1199/) |
+| Francisco Ziegler | Backend | [perfil](https://www.linkedin.com/in/franciscoziegler/) |
+| Matias Nicolas Acevedo | Backend | [perfil](https://www.linkedin.com/in/matias-nicolas-acevedo/) |
+
+**2026 · La retoma.** Matias Nicolas Acevedo retomó el proyecto con agentes de IA, sobre todo Claude. Matias fijó el objetivo y tomó las decisiones de producto; los agentes escribieron casi todo el código, los tests y la documentación de esta etapa. Los cambios entraron por [PR](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pulls?q=is%3Apr+is%3Aclosed) y, en la etapa final, otro agente revisó cada uno en una sesión nueva. La retoma corrigió [las fallas encontradas en la auditoría](docs/audits/2026-12-22-closeout.md) y agregó las reservas, los permisos por pantalla, los tests, la CI y los contenedores.
+
+## Capturas
+
+La app con los datos de `./scripts/seed-demo.sh`.
+
+**Catálogo**
+
+<img src="docs/images/home.webp" alt="Catálogo con las propiedades de demo, la barra de ambientes y el buscador" width="720">
+
+**Reservar**
+
+<img src="docs/images/reserve.webp" alt="Detalle de «Casa frente al mar» con las fechas elegidas, el total por cuatro noches y el aviso de que no se cobra nada" width="720">
+
+**Mis viajes**
+
+<img src="docs/images/trips.webp" alt="«Mis viajes» con dos viajes próximos, su total y el botón para cancelar cada uno" width="720">
+
+**Propiedades del dueño**
+
+<img src="docs/images/owner-properties.webp" alt="Propiedades del dueño de demo, con los botones Editar y Eliminar en cada una" width="720">
+
+**En el celular**
+
+<p>
+  <img src="docs/images/home-mobile.webp" alt="Catálogo en un celular" width="230">
+  <img src="docs/images/reserve-mobile.webp" alt="Reserva en un celular, con fechas, huéspedes y total" width="230">
+  <img src="docs/images/trips-mobile.webp" alt="«Mis viajes» en un celular" width="230">
+</p>
+
+**API en Swagger**
+
+<img src="docs/images/swagger.webp" alt="Endpoints de propiedades e imágenes en Swagger" width="720">
 
 ## Stack
 
@@ -173,7 +238,7 @@ npm run dev
 ./scripts/verify.sh
 ```
 
-**Resultado esperado:** `server: ✅ build ✅ tests (301) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
+**Resultado esperado:** `server: ✅ build ✅ tests (409) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
 
 **8. Apagar y limpiar:** `Ctrl+C` en las terminales del back y del front, y desde la raíz:
 
@@ -200,7 +265,7 @@ docker compose down -v
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |
 
-_Verificado el 2026-12-23 en Ubuntu desde un clon limpio, con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios. Opción A: en la nube hizo falta agregar el certificado y el proxy del entorno a una copia de los Dockerfiles; sin proxy no hace falta._
+_Verificado el 2026-12-23 en Ubuntu desde un clon limpio, con Java 21, Node 22.24 y Docker 29.10. Opción B: sin cambios, salvo los mirrors de descarga que pide la nube ([SETUP](docs/SETUP.md#docker-en-la-nube)). Opción A: en la nube hizo falta agregar el certificado y el proxy del entorno a una copia de los Dockerfiles; sin proxy no hace falta._
 
 ## Tests y calidad
 
@@ -217,7 +282,7 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `40 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `42 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
 
 ## Cómo se trabaja
 
@@ -227,44 +292,7 @@ La rama principal es `main`.
 
 ## Estado y roadmap
 
-Cambios de cada versión en [`CHANGELOG.md`](CHANGELOG.md). [`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría de cierre](docs/audits/2026-12-22-closeout.md).
-
-## Capturas
-
-La app actual con los datos de `./scripts/seed-demo.sh`. Las imágenes de las propiedades son ilustraciones hechas para este proyecto.
-
-**Detalle de una propiedad**
-
-<img src="docs/images/detail.webp" alt="Detalle de «Casa frente al mar» con su imagen, anfitrión, capacidad y precio por noche" width="720">
-
-**Propiedades del dueño**
-
-<img src="docs/images/owner-properties.webp" alt="Lista de propiedades del usuario demo, con los botones Editar y Eliminar en cada una" width="720">
-
-**En el celular**
-
-<p>
-  <img src="docs/images/home-mobile.webp" alt="Pantalla principal en un celular" width="240">
-  <img src="docs/images/detail-mobile.webp" alt="Detalle de una propiedad en un celular" width="240">
-  <img src="docs/images/property-form-mobile.webp" alt="Formulario para publicar una propiedad en un celular" width="240">
-</p>
-
-**API en Swagger**
-
-<img src="docs/images/swagger.webp" alt="Endpoints de propiedades en Swagger" width="720">
-
-El diagrama entidad-relación está en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#modelo-de-datos).
-
-## Equipo
-
-| Persona | Rol | LinkedIn |
-|---|---|---|
-| Mateo Jeremías Pinto | Team Lead | [perfil](https://www.linkedin.com/in/mateo-jeremias-pg/) |
-| Tomas Augusto Bran | Frontend | [perfil](https://www.linkedin.com/in/tomas-augusto-bran-70745616a/) |
-| Leandro Rossi | Frontend | [perfil](https://www.linkedin.com/in/leandro-rossi-a964a020/) |
-| Brayan Sanchez | Frontend | [perfil](https://www.linkedin.com/in/brayan-sanchez-2355b1199/) |
-| Francisco Ziegler | Backend | [perfil](https://www.linkedin.com/in/franciscoziegler/) |
-| Matias Nicolas Acevedo | Backend · mantenedor de la retoma | [perfil](https://www.linkedin.com/in/matias-nicolas-acevedo/) |
+Todavía no hay una versión publicada: los cambios de cada una están en [`CHANGELOG.md`](CHANGELOG.md). [`docs/STATUS.md`](docs/STATUS.md) (dónde estamos y qué sigue) · [`docs/BACKLOG.md`](docs/BACKLOG.md) (tablero) · [`docs/ROADMAP.md`](docs/ROADMAP.md) (fases) · [auditoría de cierre](docs/audits/2026-12-22-closeout.md).
 
 Gracias a [No Country](https://www.nocountry.tech/) por la simulación.
 
