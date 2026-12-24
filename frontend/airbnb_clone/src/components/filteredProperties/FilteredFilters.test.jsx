@@ -159,6 +159,9 @@ describe('Filtros del catálogo', () => {
       ['un máximo de 1000 justos', undefined, '1000', ['Casa de 100', 'Casa de 500', 'Casa de 1000']],
       ['un máximo cuya primera cifra es menor que el mínimo', '300', '1000', ['Casa de 500', 'Casa de 1000']],
       ['un máximo menor que el mínimo: se dan vuelta', '1500', '500', ['Casa de 500', 'Casa de 1000', 'Casa de 1500']],
+      ['un mínimo con centavos', '500.01', undefined, ['Casa de 1000', 'Casa de 1500', 'Casa de 2500']],
+      ['centavos con coma', undefined, '99,90', []],
+      ['puntos de miles', '1.500', undefined, ['Casa de 1500', 'Casa de 2500']],
       ['el mínimo vacío no filtra', '', undefined, properties.map(({ title }) => title)],
     ])('%s', async (_name, min, max, titles) => {
       server.use(http.get(`${API_URL}/property`, () => HttpResponse.json(properties)))
@@ -179,6 +182,27 @@ describe('Filtros del catálogo', () => {
       await user.click(screen.getByRole('button', { name: 'Filtrar' }))
 
       expect(await write(user, '$ Mínimo', '-1a5')).toHaveValue('15')
+    })
+
+    it.each([
+      ['99.90', '99.9'],
+      ['99,90', '99.9'],
+      ['1.500', '1500'],
+      ['1,500.50', '1500.5'],
+      ['$ 1.000.000', '1000000'],
+      ['.', '0'],
+    ])('pegar «%s» filtra desde %s', async (pasted, price) => {
+      server.use(http.get(`${API_URL}/property`, () => HttpResponse.json(properties)))
+      const user = userEvent.setup()
+      renderAt('/')
+      await user.click(screen.getByRole('button', { name: 'Filtrar' }))
+      const input = await write(user, '$ Mínimo', '')
+      await user.click(input)
+      await user.paste(pasted)
+
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Filtrar' }))
+
+      await waitFor(() => expect(input).toHaveValue(price))
     })
   })
 })
