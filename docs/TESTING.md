@@ -116,6 +116,8 @@ T-054 suma a `ErrorHandlingIntegrationTest` un token sin vencimiento y formulari
 
 T-056 agrega a `PropertiesUpdateForm.test.jsx` ordenar las fotos con el teclado y elegir la portada, y a `PropertyLifecycleIntegrationTest` los lugares de las fotos nuevas y dos borrados simultáneos. Las fotos recién elegidas se muestran con una dirección `blob:`.
 
+T-057 corre los recorridos y los de la demo también en Firefox y WebKit. Para saber si la pantalla es angosta usá `isNarrow(page)`, no `isMobile`, que Playwright no admite en Firefox. En la demo, esperá al catálogo antes de cambiar de página: cancelar una descarga cuenta como error en esos dos.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.
@@ -124,6 +126,9 @@ T-056 agrega a `PropertiesUpdateForm.test.jsx` ordenar las fotos con el teclado 
 - Contra `./scripts/dev.sh`: `E2E_BASE_URL=http://localhost:5173 npx playwright test`. Sirve en la nube con proxy, donde `docker build` falla (ver [SETUP](SETUP.md) → Docker en la nube). Ahí la propiedad sembrada se crea en la DB de desarrollo y se borra al terminar.
 - `global-setup.ts` publica una propiedad por API. Cada test que cree datos usa un título único y borra lo que creó. Si falla antes de borrar, contra `dev.sh` esa propiedad queda en la DB de desarrollo.
 - Fallas: captura y trace en `e2e/test-results/`, y reporte en `e2e/playwright-report/` (`npm run report`). El job `e2e` los sube como `e2e-reports`. No hay reintentos: un test inestable se arregla.
+- Otro navegador: `E2E_BROWSER=firefox` o `E2E_BROWSER=webkit`, con `./scripts/e2e.sh`, `npx playwright test` o `npm run test:demo`. En la CI, los recorridos los corre el job `e2e-browsers`, en paralelo con `e2e`; la demo, un paso del job `demo`.
+- WebKit es el motor de Safari, no Safari: en Linux no tiene su selector de fechas ni sus reglas de foco (Safari no enfoca los botones al hacer clic). Antes de afirmar que algo anda en Safari o en un iPhone, probalo ahí.
+- La nube no puede bajar Firefox ni WebKit (rechaza `cdn.playwright.dev`). La imagen oficial los trae; con la app levantada, desde la raíz: `docker run --rm --init --ipc=host --network host -e E2E_BROWSER=webkit -e E2E_BASE_URL=http://localhost:5173 -v "$PWD:/w" -w /w/e2e mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test`.
 - `@playwright/test` está fijado en **1.63.0**, la versión que trae el entorno de la nube. Con `PLAYWRIGHT_BROWSERS_PATH` definido, el script usa ese navegador y no descarga otro; al subir la versión hay que comprobar que siga funcionando ahí.
 
 **Infra del front (T-009)**

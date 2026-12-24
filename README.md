@@ -25,7 +25,7 @@
 
 - **Visitante:** buscar por país y huéspedes, filtrar por tipo, ambiente, precio y servicios, y compartir el enlace de cada alojamiento.
 - **Huésped:** reservar fechas libres, ver sus viajes y cancelarlos, y editar su perfil.
-- **Propietario:** publicar, editar y borrar propiedades con fotos.
+- **Propietario:** publicar, editar y borrar propiedades, con sus fotos en el orden que elija.
 - **Administrador:** borrar usuarios y propiedades. Nadie se puede registrar con este rol: en local se crea con `./scripts/create-admin.sh`.
 
 ## Qué demuestra
@@ -35,7 +35,7 @@
 | **Los permisos los decide la API**, por rol y por dueño. Un test recorre todos los endpoints con cada rol y falla si aparece uno sin regla. | [matriz](docs/ARCHITECTURE.md#matriz-de-permisos) · [`SecurityConfig`](backend/src/main/java/com/clonair/back/security/config/SecurityConfig.java) · [test](backend/src/test/java/com/clonair/back/security/PermissionMatrixIntegrationTest.java) |
 | **Dos personas no pueden reservar las mismas fechas.** La reserva bloquea la fila de la propiedad antes de buscar choques; un test manda dos pedidos a la vez y solo uno se confirma. | [spec](docs/specs/reservations.md) · [`ReservationServiceImp`](backend/src/main/java/com/clonair/back/reservation/ReservationServiceImp.java) · [test](backend/src/test/java/com/clonair/back/reservation/ReservationIntegrationTest.java) |
 | **Los tests del back usan MySQL**, la misma base que la app, en un contenedor que se crea y se borra solo. | [ADR 0001](docs/adr/0001-testcontainers-mysql.md) · [configuración](backend/src/test/java/com/clonair/back/TestcontainersConfiguration.java) |
-| **Cada PR prueba la app entera** en un navegador, a 1280 y 375 px de ancho, además de los tests del back y del front. | [CI](.github/workflows/ci.yml) · [recorridos](e2e/tests) |
+| **Cada PR prueba la app entera** en Chromium, Firefox y WebKit (el motor de Safari), a 1280 y 375 px de ancho, además de los tests del back y del front. | [CI](.github/workflows/ci.yml) · [recorridos](e2e/tests) |
 | **La accesibilidad se comprueba sola:** axe revisa las pantallas principales (WCAG 2.1 A y AA) y una falla seria corta la CI. | [test](e2e/tests/accessibility.spec.ts) · [T-027](docs/tasks/T-027-accessibility-mobile.md) |
 | **Los errores de la API tienen un solo formato** (`application/problem+json`), dicen qué campo está mal y no exponen detalles internos. | [`GlobalExceptionHandler`](backend/src/main/java/com/clonair/back/common/error/GlobalExceptionHandler.java) · [test](backend/src/test/java/com/clonair/back/common/error/ErrorHandlingIntegrationTest.java) |
 
@@ -237,7 +237,7 @@ npm run dev
 ./scripts/verify.sh
 ```
 
-**Resultado esperado:** `server: ✅ build ✅ tests (409) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
+**Resultado esperado:** `server: ✅ build ✅ tests (465) ✅ cobertura` y `client: ✅ lint ✅ build ✅ tests`, y al final `✅ VERIFY OK`.
 
 **8. Apagar y limpiar:** `Ctrl+C` en las terminales del back y del front, y desde la raíz:
 
@@ -281,7 +281,9 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `42 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `68 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+
+Corren en Chromium. Para otro navegador: `E2E_BROWSER=firefox ./scripts/e2e.sh` o `E2E_BROWSER=webkit ./scripts/e2e.sh`. WebKit es el motor de Safari, pero no reemplaza probar en un Safari real.
 
 ## Cómo se trabaja
 
