@@ -25,6 +25,26 @@ test('el detalle empieza arriba y al volver la lista recupera la posición', asy
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(clickedAt)
 })
 
+test('el detalle abierto por su dirección empieza arriba, y al recargarlo conserva la posición', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 400 })
+  const scrollY = () => page.evaluate(() => window.scrollY)
+  await page.goto('/')
+  await expect(page.locator('a[href^="/property-detail/"]').last()).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect.poll(scrollY).toBe(300)
+
+  await page.goto(`/property-detail/${seededProperty().id}`)
+  await expect(page.getByText(/^Anfitrión:/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reservar' })).toBeAttached()
+  expect(await scrollY()).toBe(0)
+
+  await page.evaluate(() => window.scrollTo(0, 200))
+  await expect.poll(scrollY).toBe(200)
+  await page.reload()
+  await expect(page.getByText(/^Anfitrión:/)).toBeVisible()
+  await expect.poll(scrollY).toBe(200)
+})
+
 test('la galería pasa las fotos con botones y con el teclado', async ({ page }) => {
   await page.goto(`/property-detail/${seededProperty().id}`)
   const gallery = page.getByRole('group', { name: 'Fotos del alojamiento' })

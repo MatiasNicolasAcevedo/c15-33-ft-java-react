@@ -17,7 +17,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Fotos: `getImageUrl(id)` de `src/services/config.js`, nunca la URL armada a mano. Si cambia un pedido o una regla de la API, actualizá también `src/demo/demoApi.js`, que la simula en la demo online.
 - Pantallas que cargan datos: `src/hooks/useLoad.js` + `LoadingState` y `LoadError` de `components/shared`; la función de `apiRequests.jsx` tiene que lanzar `ApiError`. Los datos se piden con el id de la URL o de la sesión, nunca por `location.state`.
 - Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
-- Países: la base guarda el nombre en inglés; para mostrarlo o compararlo, `components/countries/countryNames.js`.
+- Países: la base guarda el nombre en inglés; para mostrarlo, compararlo o listarlo, `components/countries/countryNames.js` (`placeText`, `countryLabel`, `countryOptions`).
 - Textos de los enums de la API (tipo, ambiente, servicios): solo en `components/property/propertyOptions.js`.
 - Alta y edición de una propiedad: un solo formulario, `components/property/PropertyForm.jsx`.
 - Tabla que en celular se ve como tarjetas: `components/admin/AdminPanel.jsx`, con los roles de ARIA puestos a mano.

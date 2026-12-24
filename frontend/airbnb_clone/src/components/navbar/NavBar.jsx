@@ -92,7 +92,7 @@ export const NavBar = ({ hideSearch }) => {
                                 </MenuHandler>
                                 <MenuList>
                                     {isAdmin && <MenuItem onClick={() => navigate("/admin-panel")}>Panel Admin</MenuItem>}
-                                    {isOwner && <MenuItem onClick={() => navigate("/property-register")}>Registrar una Propiedad</MenuItem>}
+                                    {isOwner && <MenuItem onClick={() => navigate("/property-register")}>Publicar una propiedad</MenuItem>}
                                     {!isAdmin && <MenuItem onClick={() => navigate("/trips")}>Mis viajes</MenuItem>}
                                     <MenuItem onClick={() => navigate("/account-settings")}>Cuenta</MenuItem>
                                     <MenuItem onClick={() => { logoutUser(); navigate("/"); }}>Cerrar Sesión</MenuItem>

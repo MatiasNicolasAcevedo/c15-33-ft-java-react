@@ -52,7 +52,7 @@ const adminSections = userSections.filter((section) => section !== tripsSection)
 const sectionsByRole = { USER: userSections, OWNER: ownerSections, ADMIN: adminSections };
 
 const roleNames = {
-  USER: "Huesped",
+  USER: "Huésped",
   OWNER: "Propietario",
   ADMIN: "Administrador",
 };

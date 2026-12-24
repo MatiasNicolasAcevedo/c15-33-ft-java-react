@@ -28,6 +28,12 @@ describe('HostCardItem', () => {
     expect(screen.getByText('Argentina')).toBeVisible()
   })
 
+  it('muestra en español un país guardado en inglés', () => {
+    render(<HostCardItem title="Casa" location={{ city: 'Gramado', country: 'Brazil' }} value={120} imageIds={[]} />)
+
+    expect(screen.getByText('Gramado, Brasil')).toBeVisible()
+  })
+
   it('usa la primera imagen y actualiza los datos al cambiar las props', () => {
     const { rerender } = render(<HostCardItem
       title="Casa de prueba"

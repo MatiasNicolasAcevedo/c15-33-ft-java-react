@@ -21,8 +21,10 @@ const categoryIcons = {
     HOTEL: faHotel,
 };
 
-// Tope de la barra de precios: en ese valor no se limita el precio máximo.
-const MAX_PRICE = 1000;
+// Tope de las barras de precio. En los campos se puede escribir más.
+const SLIDER_MAX = 1000;
+
+const onlyDigits = (text) => text.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
 
 export const Filters = () => {    
     const [open, setOpen] = useState(false);
@@ -33,8 +35,8 @@ export const Filters = () => {
     };
 
     const clearFilters = () => {
-        setMinValue(0), 
-        setMaxValue(MAX_PRICE),
+        setMinValue('0'), 
+        setMaxValue(''),
         setSelectedTypes([]),
         setSelectedRooms('cualquiera'),
         setSelectedBeds('cualquiera'),
@@ -42,23 +44,13 @@ export const Filters = () => {
         handleClearCheckboxes()
     }    
 
-    //Price inputs
-    const [minValue, setMinValue] = useState(0);
-    const [maxValue, setMaxValue] = useState(MAX_PRICE);
-  
-    const handleMinChange = (event) => {
-      const value = parseInt(event.target.value);
-      if (!isNaN(value) && value <= maxValue) {
-        setMinValue(value);
-      }
-    };
-  
-    const handleMaxChange = (event) => {
-      const value = parseInt(event.target.value);
-      if (!isNaN(value) && value >= minValue) {
-        setMaxValue(value);
-      }
-    }; 
+    // Precios, como texto: así se pueden borrar y escribir de a una cifra. Un máximo vacío es sin tope.
+    const [minValue, setMinValue] = useState('0');
+    const [maxValue, setMaxValue] = useState('');
+
+    const handleMinChange = (event) => setMinValue(onlyDigits(event.target.value));
+    const handleMaxChange = (event) => setMaxValue(onlyDigits(event.target.value));
+    const handleMaxSlide = ({ target }) => setMaxValue(Number(target.value) === SLIDER_MAX ? '' : target.value);
     
     //Property Types Buttons
     const [selectedTypes, setSelectedTypes] = useState([]);
@@ -134,8 +126,13 @@ export const Filters = () => {
         
         const searchParams = new URLSearchParams();  
           
-        searchParams.set('minValue', minValue);
-        if (maxValue !== MAX_PRICE) searchParams.set('maxValue', maxValue);
+        // Si quedaron al revés, se dan vuelta.
+        const isReversed = maxValue !== '' && Number(maxValue) < Number(minValue);
+        const [min, max] = isReversed ? [maxValue, minValue] : [minValue, maxValue];
+        setMinValue(min);
+        setMaxValue(max);
+        searchParams.set('minValue', min || 0);
+        if (max !== '') searchParams.set('maxValue', max);
         searchParams.set('propType', selectedTypes);
         searchParams.set('selectedRooms', selectedRooms);
         searchParams.set('selectedBeds', selectedBeds);
@@ -160,14 +157,14 @@ export const Filters = () => {
                         <h2 className="text-lg font-bold">Rango Precios (Por Noche)</h2>
                         <div className="pb-1 px-6">
                             <label htmlFor="minRange" className="text-sm">Valor Mínimo</label>                        
-                            <input type="range"  id="minRange" min={0} max={1000} value={minValue} onChange={handleMinChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
-                            <label htmlFor="maxRange" className="text-sm">Valor Máximo{maxValue === MAX_PRICE && ` (${MAX_PRICE} o más)`}</label>
-                            <input type="range"  id="maxRange" min={0} max={1000} value={maxValue} onChange={handleMaxChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
+                            <input type="range"  id="minRange" min={0} max={SLIDER_MAX} value={minValue || 0} onChange={handleMinChange} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
+                            <label htmlFor="maxRange" className="text-sm">Valor Máximo{maxValue === '' && ' (sin tope)'}</label>
+                            <input type="range"  id="maxRange" min={0} max={SLIDER_MAX} value={maxValue === '' ? SLIDER_MAX : maxValue} onChange={handleMaxSlide} className="appearance-none bg-red-300 h-2 w-full rounded-md outline-none"/>
                         </div>                        
                         <div className="flex flex-col gap-2 md:flex-row md:gap-4 px-4">
-                            <Input id="minPrice" labelProps={{ htmlFor: "minPrice" }} label="$ Mínimo" min={0} max={1000} value={minValue} onChange={handleMinChange}/>
+                            <Input id="minPrice" labelProps={{ htmlFor: "minPrice" }} label="$ Mínimo" inputMode="numeric" maxLength={7} value={minValue} onChange={handleMinChange}/>
                             _
-                            <Input id="maxPrice" labelProps={{ htmlFor: "maxPrice" }} label="$ Máximo" min={0} max={1000} value={maxValue} onChange={handleMaxChange}/>
+                            <Input id="maxPrice" labelProps={{ htmlFor: "maxPrice" }} label="$ Máximo" inputMode="numeric" maxLength={7} value={maxValue} onChange={handleMaxChange}/>
                         </div>                       
                     </section>
                     <section className="mt-10">
