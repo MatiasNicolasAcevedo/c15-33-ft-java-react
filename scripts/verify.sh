@@ -35,7 +35,7 @@ verify_server() {
   elif grep -q 'COMPILATION ERROR\|release version\|invalid target release' "$log"; then
     s+=" ❌ build"; FAIL=1
     grep -m3 -E 'ERROR.*\.java|release version|invalid target' "$log" | sed 's/^/    /'
-    echo "    pista: el proyecto pide Java 17+ (pom.xml: java.version). Tenés JDK $jdk. Ver README → Prerrequisitos."
+    echo "    pista: el proyecto pide Java 21+ (pom.xml: java.version). Tenés JDK $jdk. Ver README → Prerrequisitos."
   elif [ -z "$tests" ]; then
     # Maven cortó antes de correr tests (descarga, wrapper, plugin): no informar un build que no ocurrió.
     s+=" ❌ build (Maven no llegó a correr los tests)"; FAIL=1

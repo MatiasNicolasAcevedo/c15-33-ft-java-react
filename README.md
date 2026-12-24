@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-green"></a>
-  <img alt="Java" src="https://img.shields.io/badge/Java-17-blue">
-  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F">
+  <img alt="Java" src="https://img.shields.io/badge/Java-21-blue">
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F">
   <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB">
 </p>
 
@@ -100,7 +100,7 @@ La app con los datos de `./scripts/seed-demo.sh`.
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/`) | Java 17 · Spring Boot 4.2.1 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 3.3 · Maven Wrapper |
+| Back (`backend/`) | Java 21 · Spring Boot 4.2.1 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 3.3 · Maven Wrapper |
 | Front (`frontend/airbnb_clone/`) | React 18.2 · Vite 6 · React Router 7 · Tailwind CSS 3 + Material Tailwind · JavaScript |
 | Infra local | Docker Compose (MySQL + back + front con nginx) |
 
@@ -114,7 +114,7 @@ Arquitectura, modelo de datos y endpoints: [`docs/ARCHITECTURE.md`](docs/ARCHITE
 |---|---|---|---|
 | Git | cualquiera reciente | `git --version` | https://git-scm.com/downloads |
 | Docker + Compose v2 | Docker 24+ | `docker compose version` | https://docs.docker.com/get-docker/ |
-| JDK (solo opción B) | 17 (también compila con 21) | `java -version` | SDKMAN: `sdk env install` en `backend/` (usa `backend/.sdkmanrc`) |
+| JDK (solo opción B) | 21 o posterior | `java -version` | SDKMAN: `sdk env install` en `backend/` (usa `backend/.sdkmanrc`) |
 | Node.js (solo opción B) | 24 LTS, desde 24.15 (también 22, desde 22.22.2) | `node -v` | nvm: `nvm install` en `frontend/airbnb_clone/` (usa `.nvmrc`) |
 
 > Para la **opción A** alcanza con Git y Docker. `sdk env install` y `nvm install` no se probaron: el entorno de prueba no tiene SDKMAN ni nvm.
@@ -187,7 +187,7 @@ Paso a paso (cada comando en su bloque, desde la carpeta indicada):
 
 **1. Clonar** (ver opción A, pasos 1–2) y copiar los `.example`.
 
-**2. Fijar versiones** (opcional si ya tenés JDK 17+ y Node 22.22.2+). Desde `backend/`: `sdk env install` · desde `frontend/airbnb_clone/`: `nvm install`.
+**2. Fijar versiones** (opcional si ya tenés JDK 21+ y Node 22.22.2+). Desde `backend/`: `sdk env install` · desde `frontend/airbnb_clone/`: `nvm install`.
 
 **3. Levantar la DB** (desde la raíz):
 
@@ -259,7 +259,7 @@ docker compose down -v
 | `Access denied for user 'clonair'` | `env.properties` viejo con otra contraseña, o volumen creado con otras credenciales | volver a copiar el `.example` y `docker compose down -v` |
 | `Bind for 0.0.0.0:3306 failed: port is already allocated` | hay otro MySQL local | apagarlo, o `DB_PORT=3307 docker compose up -d --wait` y `DB_PORT=3307` en `env.properties` |
 | `./mvnw: Permission denied` | checkout viejo sin bit de ejecución | `chmod +x backend/mvnw` o `sh mvnw …` |
-| `invalid target release: 17` | JDK menor a 17 | instalar JDK 17 o 21 (ver Prerrequisitos) |
+| `release version 21 not supported` | JDK menor a 21 | instalar JDK 21 (ver Prerrequisitos) |
 | La home muestra «No pudimos cargar los alojamientos» | la API no responde | comprobar que `GET /actuator/health` dé 200 y tocar «Reintentar» |
 | API devuelve 400 / 401 / 403 / 404 / 409 | errores con `application/problem+json` | 400: JSON/valor inválido; 401: sesión o credenciales inválidas; 403: sin permiso; 404: recurso inexistente; 409: username duplicado. Leer `detail`; los errores internos devuelven 500 sin detalles sensibles |
 | `seed-demo.sh` → `register → 000` | el back todavía no arrancó | esperar el `200` del paso 4 |

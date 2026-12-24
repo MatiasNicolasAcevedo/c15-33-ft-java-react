@@ -1,5 +1,5 @@
 # T-050 · Actualizar Spring Boot 3.5 a 4.2
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/project-thread-yze8bz`, asignada por el entorno (desde `main` actualizado) · Depende de: T-048 · Spec/ADR: [0002](../adr/0002-migration-path.md)
 - Revisa: 🧠 sesión nueva
