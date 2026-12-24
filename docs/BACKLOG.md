@@ -1,10 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-045**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-048**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
+- [T-046](tasks/T-046-form-errors-photos.md) · Errores por campo, teléfono del registro y fotos de a una.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -59,7 +60,6 @@ Nada por ahora.
 - Al abrir por URL otra pantalla en la misma pestaña, el detalle puede aparecer desplazado (`ScrollRestoration`); sin confirmar en `main`.
 
 **De T-042**
-- `POST property` no devuelve la propiedad creada: con su id, el alta podría llevar al detalle.
 - El menú dice «Registrar una Propiedad» y la pantalla, «Publicar una propiedad»; en «Cuenta», «Huesped» va con tilde.
 
 **De T-041**
@@ -83,19 +83,15 @@ Nada por ahora.
 
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
-- Mostrar en los formularios qué campo rechazó la API (`errors` en la respuesta), en lugar de un texto general. El perfil ya lo hace (T-040); faltan registro, alta y edición de propiedades.
 
 **De T-038** (opcionales de su revisión)
 - 500 si un ADMIN borra al huésped justo mientras reserva: los datos quedan bien, pero convendría un 401 o un 409.
 - 500 al reservar una propiedad sin dueño; la app no las crea.
 - `guests` 1.9 se acepta como 1, y un número fuera de rango da 400 sin `errors`.
 
-**De T-040**
-- El registro pide un teléfono a los propietarios, pero la API no lo guarda: hay que cargarlo después en el perfil.
-
-**De T-030**
-- Agregar o quitar una sola foto: hoy, elegir fotos nuevas reemplaza todas las que había.
-- Test: editar con una foto válida junto a una inválida.
+**De T-046**
+- Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
+- En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)

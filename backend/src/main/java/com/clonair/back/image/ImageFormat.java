@@ -3,6 +3,7 @@ package com.clonair.back.image;
 import com.clonair.back.common.error.BadRequestException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Map;
 
 /** Formatos aceptados. Se reconocen por la firma del contenido: el tipo que declara el cliente no es confiable. */
 public enum ImageFormat {
@@ -25,7 +26,8 @@ public enum ImageFormat {
         return mime;
     }
 
-    public static ImageFormat detect(byte[] content) {
+    /** `field` es el campo del pedido que trajo el archivo: a él se le atribuye el error. */
+    public static ImageFormat detect(byte[] content, String field) {
         if (hasBytesAt(content, 0, JPEG_SIGNATURE)) {
             return JPEG;
         }
@@ -36,7 +38,7 @@ public enum ImageFormat {
         if (hasBytesAt(content, 0, RIFF) && hasBytesAt(content, 8, WEBP_TAG)) {
             return WEBP;
         }
-        throw new BadRequestException("Solo se aceptan imágenes JPEG, PNG o WebP");
+        throw new BadRequestException(Map.of(field, "solo admite fotos JPEG, PNG o WebP"));
     }
 
     public static boolean isAllowed(String mime) {

@@ -14,15 +14,17 @@ class ImageFormatTest {
 
     @Test
     void detect_whenSignatureIsKnown_returnsFormat() {
-        assertThat(ImageFormat.detect(latin1("\u00FF\u00D8\u00FF\u00E0..."))).isEqualTo(ImageFormat.JPEG);
-        assertThat(ImageFormat.detect(latin1("\u0089PNG\r\n\u001A\n..."))).isEqualTo(ImageFormat.PNG);
-        assertThat(ImageFormat.detect(latin1("RIFF\u0001\u0002\u0003\u0004WEBPVP8 "))).isEqualTo(ImageFormat.WEBP);
+        assertThat(ImageFormat.detect(latin1("\u00FF\u00D8\u00FF\u00E0..."), "images")).isEqualTo(ImageFormat.JPEG);
+        assertThat(ImageFormat.detect(latin1("\u0089PNG\r\n\u001A\n..."), "images")).isEqualTo(ImageFormat.PNG);
+        assertThat(ImageFormat.detect(latin1("RIFF\u0001\u0002\u0003\u0004WEBPVP8 "), "images")).isEqualTo(ImageFormat.WEBP);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "\u00FF\u00D8", "\u0089PNG", "RIFF", "RIFF1234WAVE", "GIF89a", "<svg/>", " \u00FF\u00D8\u00FF"})
     void detect_whenSignatureIsUnknownOrTruncated_throwsBadRequest(String content) {
-        assertThatThrownBy(() -> ImageFormat.detect(latin1(content))).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> ImageFormat.detect(latin1(content), "images"))
+                .isInstanceOfSatisfying(BadRequestException.class, exception ->
+                        assertThat(exception.getErrors()).containsOnlyKeys("images"));
     }
 
     private static byte[] latin1(String text) {

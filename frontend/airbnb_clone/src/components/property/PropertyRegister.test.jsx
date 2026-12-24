@@ -10,22 +10,29 @@ import { server } from '../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../test/session'
 import { uploadRequired } from '../../test/upload'
 import { NavBar } from '../navbar/NavBar'
-import { PropertiesContainer } from '../owner'
+import { DetailContainerCard } from '../cards'
 import { PropertyRegister } from './PropertyRegister'
 
 const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
 
-const created = () => new HttpResponse(null, { status: 201 })
+const cabin = {
+  id: 'nueva-1', title: 'Cabaña', hostName: 'Ana', category: 'APARTMENT', subCategory: 'MOUNTAIN', description: 'Con vista al lago.',
+  value: 95.5, active: true, imageIds: ['foto-1'], location: { id: 'lugar-1', country: 'Argentina', city: 'Bariloche' },
+  bathroom: 1, bed: 6, bedroom: 2, services: [],
+}
+
+const created = () => HttpResponse.json(cabin, { status: 201 })
 
 /** Abre el alta con sesión. Devuelve los FormData enviados con POST. */
-const openForm = (respond = created) => {
+const openForm = (respond = created, stored = cabin) => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   const token = tokenFor(ana.username)
   localStorage.setItem('token', token)
   server.use(
     profileHandler(ana, token),
     http.post(`${API_URL}/property`, respond),
-    http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json([])),
+    http.get(`${API_URL}/property/${cabin.id}`, () => HttpResponse.json(stored)),
+    http.get(`${API_URL}/property/${cabin.id}/reserved-dates`, () => HttpResponse.json([])),
   )
   // Se mira el pedido en fetch: MSW no puede leer el FormData de jsdom.
   const fetch = vi.spyOn(globalThis, 'fetch')
@@ -35,7 +42,7 @@ const openForm = (respond = created) => {
         <NavBar hideSearch />
         <Routes>
           <Route path="/property-register" element={<PropertyRegister />} />
-          <Route path="/properties" element={<PropertiesContainer />} />
+          <Route path="/property-detail/:id" element={<DetailContainerCard />} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>
@@ -60,7 +67,7 @@ const fillForm = async (user) => {
 const publish = (user) => user.click(screen.getByRole('button', { name: 'Publicar' }))
 
 describe('alta de propiedad', () => {
-  it('envía todo lo escrito, con la ciudad, y lleva a «Propiedades» con un aviso', async () => {
+  it('envía todo lo escrito, con la ciudad, y lleva a su detalle con un aviso', async () => {
     const user = userEvent.setup()
     const sent = openForm()
 
@@ -70,6 +77,8 @@ describe('alta de propiedad', () => {
     await publish(user)
 
     expect(await screen.findByText('Publicaste «Cabaña».')).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Cabaña' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver tus propiedades' })).toHaveAttribute('href', '/properties')
     expect(screen.queryByRole('button', { name: 'Publicar' })).not.toBeInTheDocument()
     expect(sent()).toHaveLength(1)
     const { images, ...fields } = Object.fromEntries(sent()[0])
@@ -92,7 +101,7 @@ describe('alta de propiedad', () => {
 
   it('si se guarda sin publicar, el aviso dice que quedó inactiva', async () => {
     const user = userEvent.setup()
-    const sent = openForm()
+    const sent = openForm(created, { ...cabin, active: false })
 
     await fillForm(user)
     await user.click(screen.getByLabelText(/^Publicada/))
@@ -119,6 +128,45 @@ describe('alta de propiedad', () => {
     expect(screen.queryByText(/^Publicaste/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Ciudad')).toHaveValue('Bariloche')
     expect(screen.getByRole('button', { name: 'Publicar' })).toBeVisible()
+  })
+
+  it('muestra en cada campo el motivo de la API, lleva el foco al primero y lo saca al volver a enviar', async () => {
+    const user = userEvent.setup()
+    let answers = 0
+    openForm(() => {
+      answers += 1
+      return answers === 1
+        ? problem(400, { city: 'es obligatorio', images: 'solo admite fotos JPEG, PNG o WebP', services: 'no es una opción válida' })
+        : created()
+    })
+
+    await fillForm(user)
+    await publish(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hay algún dato inválido. Revisá los campos marcados.')
+    expect(screen.getByLabelText('Fotos')).toHaveFocus()
+    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/^solo admite fotos JPEG, PNG o WebP Elegí de 1 a 10/)
+    expect(screen.getByLabelText('Ciudad')).toHaveAccessibleDescription('es obligatorio')
+    expect(screen.getByRole('group', { name: 'Servicios disponibles' })).toHaveAccessibleDescription('no es una opción válida')
+    expect(screen.getByLabelText('Título')).toHaveAttribute('aria-invalid', 'false')
+    expect(await seriousViolations()).toEqual([])
+
+    await publish(user)
+
+    expect(await screen.findByText('Publicaste «Cabaña».')).toBeInTheDocument()
+  })
+
+  it('con más de 10 fotos avisa sin llamar a la API', async () => {
+    const user = userEvent.setup()
+    const sent = openForm()
+
+    await fillForm(user)
+    await uploadRequired(user, screen.getByLabelText('Fotos'), Array.from({ length: 11 }, (_, index) => photo(`${index}.jpg`)))
+    await publish(user)
+
+    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/^admite hasta 10 fotos y hay 11/)
+    expect(screen.getByLabelText('Fotos')).toHaveFocus()
+    expect(sent()).toEqual([])
   })
 
   it('avisa que la sesión venció y la cierra sin perder lo escrito', async () => {

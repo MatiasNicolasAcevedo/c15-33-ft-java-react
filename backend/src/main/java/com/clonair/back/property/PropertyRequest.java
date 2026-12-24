@@ -44,6 +44,9 @@ public record PropertyRequest(
         @UploadedImages
         List<MultipartFile> images,
 
+        // Solo para editar: ids de las fotos que se conservan; las de `images` se agregan. Si falta, `images` reemplaza a todas.
+        List<String> keptImageIds,
+
         @NotBlank(message = "es obligatorio")
         @Size(max = 255, message = "admite hasta {max} caracteres")
         String country,

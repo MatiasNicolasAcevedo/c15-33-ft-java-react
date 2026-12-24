@@ -1,5 +1,5 @@
-import { useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { DetailCardHead, DetailCardInfo, DetailGallery } from "../";
 import { ReservationCard } from "../../reservation";
@@ -9,12 +9,35 @@ import { useTitle } from "../../../hooks/useTitle";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { getProperty } from "../../../services/apiRequests";
 
+/** Aviso al llegar desde el alta. Recibe el foco: el botón «Publicar» ya no existe. */
+const CreatedNotice = ({ title, active }) => {
+  const notice = useRef(null);
+  useEffect(() => notice.current?.focus({ preventScroll: true }), []);
+
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 rounded-lg bg-green-50 px-4 py-3">
+      <p ref={notice} role="status" tabIndex={-1} className="text-green-900 outline-none [overflow-wrap:anywhere]">
+        {active ? `Publicaste «${title}».` : `Guardamos «${title}» como inactiva: solo la ves vos.`}
+      </p>
+      <Link to="/properties" className="underline">Ver tus propiedades</Link>
+    </div>
+  );
+};
+
 export const DetailContainerCard = () => {
 
   const { id } = useParams();
   const load = useCallback(() => getProperty(id), [id]);
   const { loading, error, data: property, reload } = useLoad(load);
   useTitle(error?.status === 404 ? "Alojamiento no encontrado" : property?.title);
+
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const [createdId] = useState(state?.justCreated && id);
+  // El aviso del alta se muestra una vez: sin esto volvería a aparecer al recargar la página.
+  useEffect(() => {
+    if (state?.justCreated) navigate(pathname, { replace: true, state: null });
+  }, [state, pathname, navigate]);
 
   const [region, retry] = useRetryFocus(reload);
 
@@ -54,6 +77,7 @@ export const DetailContainerCard = () => {
           "
         >
           <div className="flex flex-col gap-6">
+            {createdId === id && <CreatedNotice title={title} active={active} />}
             <DetailCardHead
               title={title}
               city={location.city}

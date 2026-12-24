@@ -98,6 +98,8 @@ T-042 reescribe `PropertyRegister.test.jsx` para el formulario compartido y suma
 
 T-043 agrega `src/test/dialog.js`: abrí los diálogos con `findFocusedDialog(nombre)` si después comprobás el foco. El diálogo toma el foco un cuadro después de abrirse, y un test que confirma antes lo pierde; pasaba a veces en la CI y casi nunca en otros entornos. Para reproducir una carrera así, demorá `requestAnimationFrame` unos 60 ms en `setup.js`, sin commitearlo.
 
+T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar fotos, y a `ImageOwnershipIntegrationTest` una foto válida junto a una inválida. En el front, `problem(400, { campo: motivo })` de `src/test/session.js` responde como la API cuando nombra los campos.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

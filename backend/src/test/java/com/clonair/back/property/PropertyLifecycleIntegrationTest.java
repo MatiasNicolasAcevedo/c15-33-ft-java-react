@@ -194,6 +194,103 @@ class PropertyLifecycleIntegrationTest {
         assertStored(edited, owner);
     }
 
+    @Test
+    void create_returnsTheStoredProperty_likeItsDetail() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        String title = "Devuelta " + UUID.randomUUID();
+
+        ResponseEntity<JsonNode> response = restTemplate.postForEntity(
+                PROPERTIES, form(auth, title, files(1, 2, 3)), JsonNode.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        PropertyRow stored = findByTitle(title);
+        assertThat(response.getBody().path("id").asText()).isEqualTo(stored.id());
+        assertThat(response.getBody()).isEqualTo(detail(stored));
+    }
+
+    @Test
+    void update_whenSomePhotosAreKept_removesTheOthersAndAddsTheNewOnesAtTheEnd() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2, 3);
+        PropertyRow other = createProperty(auth, "Otra");
+        List<String> ids = imageIds(edited);
+
+        // La nueva se llama como una que se conserva: no la pisa. El orden en que llegan los ids no cambia el de las fotos.
+        assertThat(update(edited, keeping(form(auth, "Fotos", file("3.jpg", 9)), ids.get(2), ids.get(0))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+
+        assertThat(imageIds(edited)).hasSize(3).startsWith(ids.get(0), ids.get(2));
+        assertThat(photos(edited)).containsExactly(jpeg(1), jpeg(3), jpeg(9));
+        assertThat(count("image where id = ?", ids.get(1))).isZero();
+        assertThat(count("image where property_id = ?", edited.id())).isEqualTo(3);
+        assertThat(count("image where id = ?", other.imageId())).isOne();
+    }
+
+    @Test
+    void update_whenPhotosAreOnlyRemovedOrOnlyAdded_appliesJustThat() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+        List<String> ids = imageIds(edited);
+
+        assertThat(update(edited, keeping(form(auth, "Sin la portada", new Resource[0]), ids.get(1))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(imageIds(edited)).containsExactly(ids.get(1));
+
+        assertThat(update(edited, keeping(form(auth, "Una más", file("3.jpg", 3)), ids.get(1))).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(photos(edited)).containsExactly(jpeg(2), jpeg(3));
+
+        // Ninguna de las que había: lista vacía, que no es lo mismo que no mandar el campo.
+        assertThat(update(edited, keeping(form(auth, "Todas nuevas", file("4.jpg", 4)), "")).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(photos(edited)).containsExactly(jpeg(4));
+    }
+
+    @Test
+    void update_whenKeptPhotosAreNotValid_returns400AndChangesNothing() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+        PropertyRow other = createProperty(auth, "Otra");
+        List<String> ids = imageIds(edited);
+        String title = detail(edited).path("title").asText();
+
+        List.of(
+                keeping(form(auth, "Ninguna", new Resource[0]), ""),
+                keeping(form(auth, "Once", files(3, 4, 5, 6, 7, 8, 9, 10, 11)), ids.get(0), ids.get(1)),
+                keeping(form(auth, "Ajena", new Resource[0]), ids.get(0), other.imageId())
+        ).forEach(request -> {
+            ResponseEntity<String> response = update(edited, request);
+
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(response.getBody()).contains("\"errors\":{\"images\":");
+            assertThat(detail(edited).path("title").asText()).isEqualTo(title);
+            assertThat(imageIds(edited)).isEqualTo(ids);
+            assertThat(count("image where property_id = ?", other.id())).isOne();
+        });
+
+        assertThat(update(edited, keeping(form(auth, "Diez", files(3, 4, 5, 6, 7, 8, 9, 10)), ids.get(0), ids.get(1)))
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(imageIds(edited)).hasSize(10);
+    }
+
+    private PropertyRow createWithPhotos(HttpHeaders auth, int... numbers) {
+        String title = "Con fotos " + UUID.randomUUID();
+        assertThat(restTemplate.postForEntity(PROPERTIES, form(auth, title, files(numbers)), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return findByTitle(title);
+    }
+
+    /** Agrega al pedido las fotos guardadas que se conservan. */
+    private static HttpEntity<MultiValueMap<String, Object>> keeping(
+            HttpEntity<MultiValueMap<String, Object>> request, String... ids) {
+        List.of(ids).forEach(id -> request.getBody().add("keptImageIds", id));
+        return request;
+    }
+
+    private List<String> imageIds(PropertyRow row) {
+        return StreamSupport.stream(detail(row).path("imageIds").spliterator(), false).map(JsonNode::asText).toList();
+    }
+
     private ResponseEntity<String> update(PropertyRow row, HttpEntity<MultiValueMap<String, Object>> request) {
         return restTemplate.exchange(PROPERTIES + "/" + row.id(), HttpMethod.PUT, request, String.class);
     }

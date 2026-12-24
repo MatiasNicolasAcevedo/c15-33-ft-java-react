@@ -9,6 +9,7 @@ import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
+import { uploadRequired } from '../../../test/upload'
 import { NavBar } from '../../navbar/NavBar'
 
 const token = tokenFor(ana.username)
@@ -35,6 +36,8 @@ const ownProperties = (...answers) => answers.map((properties, index) =>
 
 const putHandler = (respond) => http.put(`${API_URL}/property/casa-1`, ({ request }) =>
   request.headers.get('Authorization') === `Bearer ${token}` ? respond() : problem(401))
+
+const photo = (name) => new File(['x'], name, { type: 'image/jpeg' })
 
 const ok = () => new HttpResponse(null, { status: 200 })
 
@@ -95,8 +98,8 @@ describe('editar una propiedad', () => {
     await user.click(screen.getByLabelText('Cocina'))
     await user.click(screen.getByLabelText('Wi-Fi'))
     await user.click(screen.getByLabelText(/^Publicada/))
-    await user.upload(screen.getByLabelText('Cambiar fotos'), new File(['x'], 'nueva.jpg', { type: 'image/jpeg' }))
-    expect(screen.getByText(/reemplazan a todas las actuales/)).toBeVisible()
+    await user.upload(screen.getByLabelText('Agregar fotos'), photo('nueva.jpg'))
+    expect(screen.getByText(/^Al guardar quedan 2 de hasta 10 fotos/)).toBeVisible()
     await save(user)
 
     expect(await screen.findByText('Guardamos los cambios.')).toHaveFocus()
@@ -118,6 +121,7 @@ describe('editar una propiedad', () => {
       bed: '8',
       bedroom: '3',
       services: 'parking_lot,kitchen',
+      keptImageIds: 'foto-vieja',
       active: 'false',
     })
   })
@@ -132,7 +136,72 @@ describe('editar una propiedad', () => {
 
     await screen.findByText('Guardamos los cambios.')
     expect(sent()[0].has('images')).toBe(false)
+    expect(sent()[0].getAll('keptImageIds')).toEqual(['foto-vieja'])
     expect(sent()[0].get('country')).toBe('AR')
+  })
+
+  it('quita una sola foto, deja arrepentirse y agrega otra sin tocar las demás', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(...ownProperties([{ ...stored, imageIds: ['a', 'b', 'c'] }]), putHandler(ok))
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto 1' }))
+    expect(screen.getByRole('button', { name: 'Conservar foto 1' })).toHaveFocus()
+    expect(screen.getByRole('img', { name: 'Foto actual 1, se quita al guardar' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Conservar foto 1' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar foto 2' }))
+    await user.upload(screen.getByLabelText('Agregar fotos'), photo('nueva.jpg'))
+    expect(screen.getByText(/^Al guardar quedan 3 de hasta 10 fotos/)).toBeVisible()
+    expect(await seriousViolations()).toEqual([])
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()[0].getAll('keptImageIds')).toEqual(['a', 'c'])
+    expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['nueva.jpg'])
+  })
+
+  it('sin ninguna foto no llama a la API, y con una nueva manda que no se conserva ninguna', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(...ownProperties([stored]), putHandler(ok))
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto 1' }))
+    await save(user)
+    expect(screen.getByLabelText('Agregar fotos')).toBeInvalid()
+    expect(sent()).toEqual([])
+
+    await uploadRequired(user, screen.getByLabelText('Agregar fotos'), photo('nueva.jpg'))
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()[0].getAll('keptImageIds')).toEqual([''])
+  })
+
+  it('cuenta juntas las fotos que quedan y las nuevas: con más de 10 avisa sin llamar a la API', async () => {
+    const user = userEvent.setup()
+    const imageIds = Array.from({ length: 10 }, (_, index) => `foto-${index}`)
+    const sent = openAsOwner(...ownProperties([{ ...stored, imageIds }]), putHandler(ok))
+
+    await user.upload(await screen.findByLabelText('Agregar fotos'), photo('nueva.jpg'))
+    await save(user)
+
+    expect(screen.getByLabelText('Agregar fotos')).toHaveAccessibleDescription(/^admite hasta 10 fotos y hay 11/)
+    expect(sent()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Quitar foto 10' }))
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()).toHaveLength(1)
+  })
+
+  it('muestra en el campo el motivo de la API y le pasa el foco', async () => {
+    const user = userEvent.setup()
+    openAsOwner(...ownProperties([stored]), putHandler(() => problem(400, { title: 'es obligatorio' })))
+
+    await fill(user, 'Título', '   ')
+    await save(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Revisá los campos marcados.')
+    expect(screen.getByLabelText('Título')).toHaveAccessibleDescription('es obligatorio')
+    expect(screen.getByLabelText('Título')).toHaveFocus()
   })
 
   it.each([

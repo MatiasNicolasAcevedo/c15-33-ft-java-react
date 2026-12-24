@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesContainer } from './PropertiesContainer'
 import { AuthProvider } from '../../../context/authContext'
@@ -83,21 +83,6 @@ describe('Propiedades del dueño', () => {
     expect(screen.getByRole('heading', { name: 'Propiedades' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Publicar una propiedad' })).toHaveAttribute('href', '/property-register')
     expect(await seriousViolations()).toEqual([])
-  })
-
-  it('el aviso del alta se muestra una sola vez y no vuelve al recargar', async () => {
-    localStorage.setItem('token', token)
-    server.use(profileHandler(ana, token), http.get(ownPropertiesUrl, () => HttpResponse.json([property('1', 'Casa')])))
-    const Location = () => <output>{JSON.stringify(useLocation().state)}</output>
-    render(
-      <MemoryRouter initialEntries={[{ pathname: '/properties', state: { published: { title: 'Casa', active: true } } }]}>
-        <AuthProvider><PropertiesContainer /><Location /></AuthProvider>
-      </MemoryRouter>
-    )
-
-    expect(await screen.findByText('Publicaste «Casa».')).toHaveFocus()
-    // El navegador conserva el estado de la entrada al recargar: si quedara, el aviso se repetiría.
-    expect(await screen.findByText('null')).toBeInTheDocument()
   })
 
   it('muestra un error y no la lista vacía cuando la API falla, y permite reintentar', async () => {

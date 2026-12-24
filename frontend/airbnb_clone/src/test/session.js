@@ -20,8 +20,8 @@ export const tokenFor = (username, signature = 'firma') => {
   return `${encode({ alg: 'HS256' })}.${encode({ sub: username })}.${signature}`
 }
 
-export const problem = (status) => HttpResponse.json(
-  { type: 'about:blank', status, detail: 'Detalle interno en inglés' },
+export const problem = (status, errors) => HttpResponse.json(
+  { type: 'about:blank', status, detail: 'Detalle interno en inglés', ...(errors && { errors }) },
   { status, headers: { 'Content-Type': 'application/problem+json' } },
 )
 

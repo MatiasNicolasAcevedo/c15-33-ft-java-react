@@ -67,6 +67,10 @@ function toPropertyForm(formData) {
                     form.append('images', file);
                 }
             });
+        } else if (key === 'keptImageIds') {
+            // Vacío también se manda: quiere decir que no queda ninguna de las fotos que había.
+            const ids = value.length > 0 ? value : [''];
+            ids.forEach((id) => form.append(key, id));
         } else if (key === 'serviceTypes' && Array.isArray(value)) {
             const selectedServices = value.map(service => service.toString());
             form.append('services', selectedServices.join(','));
@@ -88,19 +92,20 @@ function toPropertyForm(formData) {
     return form
 }
 
-/** Publica la propiedad, o lanza ApiError. */
+/** Publica la propiedad y la devuelve, o lanza ApiError. */
 export async function submitProperty(formData) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-    await requestOrThrow('/property', {
+    const response = await requestOrThrow('/property', {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`
         },
         body: toPropertyForm(formData)
     });
+    return await response.json()
 }
 
-/** Guarda los cambios de la propiedad, o lanza ApiError. Sin fotos nuevas, la API conserva las que tiene. */
+/** Guarda los cambios de la propiedad, o lanza ApiError. Quedan las fotos de `keptImageIds`, seguidas de las nuevas. */
 export async function updateProperty(id, formData) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
     await requestOrThrow(`/property/${encodeURIComponent(id)}`, {

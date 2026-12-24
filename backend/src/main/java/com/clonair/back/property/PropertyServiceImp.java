@@ -67,7 +67,7 @@ public class PropertyServiceImp implements PropertyService {
     }
 
     @Override
-    public void save(String jwtToken, PropertyRequest request) throws Exception {
+    public PropertyResponse save(String jwtToken, PropertyRequest request) throws Exception {
         if (jwtToken != null && jwtToken.startsWith("Bearer ")) {
             String token = jwtToken.substring(7); // Extrae el token JWT sin el prefijo "Bearer "
 
@@ -88,9 +88,7 @@ public class PropertyServiceImp implements PropertyService {
 
                     property.setImages(images); // Establecer la lista de imágenes en la propiedad.
 
-
-
-                    propertyRepository.save(property); // Guardar la propiedad con las imágenes asociadas.
+                    return propertyToResponseMap(propertyRepository.save(property)); // Guardar la propiedad con las imágenes asociadas.
                 } else {
                     throw new ForbiddenException("El usuario no es un OWNER");
                 }
@@ -128,7 +126,9 @@ public class PropertyServiceImp implements PropertyService {
 
                     // Actualizar las imágenes asociadas a la propiedad
                     List<MultipartFile> newImages = request.images() == null ? List.of() : request.images();
-                    List<Image> updatedImages = imageService.updatePropertyImages(existingProperty, newImages);
+                    List<Image> updatedImages = request.keptImageIds() == null
+                            ? imageService.updatePropertyImages(existingProperty, newImages)
+                            : imageService.keepAndAddPropertyImages(existingProperty, request.keptImageIds(), newImages);
                     updatedProperty.setImages(updatedImages);
 
                     // Guardar la propiedad actualizada

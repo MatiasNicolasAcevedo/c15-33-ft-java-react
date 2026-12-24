@@ -14,7 +14,8 @@ public interface PropertyService {
 
     public List<PropertyResponse> getByUser(String id) throws Exception;
 
-    public void save(String token, PropertyRequest request) throws Exception;
+    /** Publica la propiedad y la devuelve como quedó guardada. */
+    public PropertyResponse save(String token, PropertyRequest request) throws Exception;
     
     public void update(String id,String token, PropertyRequest request) throws Exception;
 

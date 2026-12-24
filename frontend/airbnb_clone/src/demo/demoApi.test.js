@@ -53,6 +53,14 @@ describe('API simulada de la demo online', () => {
       await expect(register({ ...account, username: 'x@example.test', role: 'ADMIN' })).rejects.toMatchObject({ status: 400 })
     })
 
+    it('guarda el teléfono del registro y rechaza uno demasiado largo', async () => {
+      const owner = { username: 'eva@example.test', password: 'Secreta123', firstname: 'Eva', lastname: 'Paz', country: 'Chile', role: 'OWNER' }
+      await expect(register({ ...owner, contact: '1'.repeat(31) })).rejects.toMatchObject({ status: 400, errors: { contact: expect.any(String) } })
+      await register({ ...owner, contact: '+56 9 1234 5678' })
+
+      expect(await getSessionUser()).toMatchObject({ contact: '+56 9 1234 5678' })
+    })
+
     it('edita solo el perfil propio y nombra los campos inválidos', async () => {
       await enter('guest')
       const profile = { firstname: 'Lu', lastname: 'Demo', country: 'Chile', contact: '', description: '' }
@@ -76,13 +84,15 @@ describe('API simulada de la demo online', () => {
 
     it('publica con las fotos en orden, edita sin perderlas y borra', async () => {
       await enter('owner')
-      await submitProperty(listing())
+      const answer = await submitProperty(listing())
       const created = (await getAllProperties()).find(({ title }) => title === 'Casa nueva')
 
       expect(created).toMatchObject({
         category: 'HOUSE', value: 99, bed: 2, services: ['WIFI', 'GRILL'], location: { country: 'Perú', city: 'Lima' },
         imageIds: ['data:image/jpeg;base64,frente.png', 'data:image/jpeg;base64,fondo.png'],
       })
+
+      expect(answer).toEqual(created)
 
       await updateProperty(created.id, listing({ title: 'Casa editada', images: [] }))
       expect(await getProperty(created.id)).toMatchObject({ title: 'Casa editada', imageIds: created.imageIds })
@@ -91,12 +101,34 @@ describe('API simulada de la demo online', () => {
       await expect(getProperty(created.id)).rejects.toMatchObject({ status: 404 })
     })
 
+    it('al editar conserva las fotos elegidas en su orden y agrega las nuevas al final', async () => {
+      await enter('owner')
+      const { id, imageIds: [front, back] } = await submitProperty(listing())
+      const edit = (keptImageIds, ...images) => updateProperty(id, listing({ keptImageIds, images }))
+      const stored = async () => (await getProperty(id)).imageIds
+
+      await edit([back, front], png('nueva.png'))
+      expect(await stored()).toEqual([front, back, 'data:image/jpeg;base64,nueva.png'])
+      await edit([back])
+      expect(await stored()).toEqual([back])
+      await edit([], png('otra.png'))
+      expect(await stored()).toEqual(['data:image/jpeg;base64,otra.png'])
+
+      const [current] = await stored()
+      const tenMore = Array.from({ length: 10 }, (_, index) => png(`${index}.png`))
+      for (const rejected of [edit([]), edit([current], ...tenMore), edit([current, 'ajena'])]) {
+        await expect(rejected).rejects.toMatchObject({ status: 400, errors: { images: expect.any(String) } })
+      }
+      expect(await stored()).toEqual([current])
+    })
+
     it('rechaza un alta sin fotos, con un archivo que no es una foto o con datos inválidos', async () => {
       await enter('owner')
       const notPhoto = { file: new File(['hola'], 'nota.png', { type: 'image/png' }) }
 
       await expect(submitProperty(listing({ images: [] }))).rejects.toMatchObject({ status: 400, errors: { images: expect.any(String) } })
-      await expect(submitProperty(listing({ images: [notPhoto] }))).rejects.toMatchObject({ status: 400 })
+      await expect(submitProperty(listing({ images: [png('frente.png'), notPhoto] }))).rejects
+        .toMatchObject({ status: 400, errors: { images: 'solo admite fotos JPEG, PNG o WebP' } })
       await expect(submitProperty(listing({ category: 'castillo' }))).rejects.toMatchObject({ errors: { category: 'no es una opción válida' } })
       await expect(submitProperty(listing({ value: '0', title: '' }))).rejects
         .toMatchObject({ errors: { value: 'debe ser mayor a 0', title: 'es obligatorio' } })

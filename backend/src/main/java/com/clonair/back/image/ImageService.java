@@ -32,5 +32,9 @@ public interface ImageService {
 
     /** Reemplaza las fotos de la propiedad por las nuevas. Sin fotos nuevas, conserva las que tiene. */
     public List<Image> updatePropertyImages(Property existingProperty, List<MultipartFile> newImages) throws Exception;
+
+    /** Deja solo las fotos de `keptIds`, en el orden que tenían, y agrega las nuevas al final. */
+    public List<Image> keepAndAddPropertyImages(Property existingProperty, List<String> keptIds,
+            List<MultipartFile> newImages) throws Exception;
     
 }

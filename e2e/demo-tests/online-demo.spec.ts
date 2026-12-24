@@ -65,8 +65,9 @@ test('un anfitrión publica con su foto, que sigue después de recargar', async 
   await page.getByLabel('Dormitorios').fill('1')
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByText('Publicaste «Cabaña de prueba».')).toBeVisible()
+  await expect(page).toHaveURL(/\/property-detail\/[^/]+$/)
 
-  await page.reload()
+  await page.goto('properties')
   await expect(propertyCard(page, 'Cabaña de prueba').getByRole('img')).toHaveJSProperty('naturalWidth', 1)
 
   await page.getByRole('button', { name: 'Reiniciar datos' }).click()

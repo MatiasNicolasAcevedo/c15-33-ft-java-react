@@ -38,3 +38,22 @@ test('una persona edita su perfil y lo ve guardado al recargar', async ({ page, 
   await expect(page.getByLabel('Teléfono (opcional)')).toHaveValue('+54 11 5555 1234')
   await expect(page.getByLabel('Sobre vos (opcional)')).toHaveValue('Viajo con mi perro.')
 })
+
+test('el teléfono que pide el registro a un propietario queda en su perfil', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Registrarse', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Registrarse' })
+  await dialog.getByLabel('Mail').fill(`dueno-${testInfo.project.name}-${testInfo.repeatEachIndex}-${Date.now()}@e2e.local`)
+  await dialog.getByLabel('Contraseña', { exact: true }).fill('Demo1234!')
+  await dialog.getByLabel('Apellido/s').fill('Prueba')
+  await dialog.getByLabel('Nombre/s').fill('Dora')
+  await dialog.getByLabel('País').selectOption('Argentina')
+  await dialog.getByText('Soy propietario').click()
+  await dialog.getByLabel('Teléfono').fill('+54 11 5555 1234')
+  await dialog.getByRole('button', { name: 'Registrarse' }).click()
+  await expect(page.getByText('Bienvenido: Dora')).toBeVisible()
+
+  await page.goto('/personal-info')
+
+  await expect(page.getByLabel('Teléfono (opcional)')).toHaveValue('+54 11 5555 1234')
+})

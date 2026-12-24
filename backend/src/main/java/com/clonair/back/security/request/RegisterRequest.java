@@ -44,5 +44,9 @@ public class RegisterRequest {
     @Pattern(regexp = "USER|OWNER", message = "debe ser USER u OWNER")
     String role;
 
+    // Opcional también para un OWNER: el formulario se lo pide, pero los scripts crean cuentas sin teléfono.
+    @Size(max = 30, message = "admite hasta {max} caracteres")
+    String contact;
+
 }
 
