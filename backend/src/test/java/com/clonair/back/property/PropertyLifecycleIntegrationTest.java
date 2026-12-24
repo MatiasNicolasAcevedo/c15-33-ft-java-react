@@ -114,6 +114,31 @@ class PropertyLifecycleIntegrationTest {
         assertThat(attemptLogin(owner).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
+    /** La app no las crea, pero la columna admite que falte el dueño: una sola fila no puede romper el catálogo. */
+    @Test
+    void property_whenItHasNoOwner_isListedAndOnlyAnAdminCanChangeIt() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow orphan = createProperty(auth, "Sin dueño");
+        PropertyRow other = createProperty(auth, "Con dueño");
+        jdbcTemplate.update("update property set user_id = null where id = ?", orphan.id());
+        String path = PROPERTIES + "/" + orphan.id();
+
+        ResponseEntity<String> catalog = api.get(PROPERTIES, String.class);
+        assertThat(catalog.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(catalog.getBody()).contains(orphan.id(), other.id());
+        assertThat(detail(orphan).path("hostName").asString()).isEqualTo("Anfitrión");
+
+        assertThat(update(orphan, form(auth, "Ajena")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(api.exchange(path, HttpMethod.DELETE, new HttpEntity<>(auth), String.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(detail(orphan).path("title").asString()).startsWith("Sin dueño ");
+
+        HttpHeaders admin = login(createUser(Role.ADMIN));
+        assertThat(api.exchange(path, HttpMethod.DELETE, new HttpEntity<>(admin), String.class).getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(count("property where id = ?", orphan.id())).isZero();
+    }
+
     @Test
     void update_whenPhotoIsNew_detailShowsItAndNotThePreviousOne() {
         HttpHeaders auth = login(createUser(Role.OWNER));

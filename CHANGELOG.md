@@ -54,6 +54,8 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Un error de JavaScript, sin efecto a la vista, al salir de una pantalla con la barra de ambientes.
 - Las fotos de una propiedad inactiva ya no se ven con solo conocer su dirección: las ven su dueño, un ADMIN y quien tiene un viaje ahí.
 - Reservar con una cuenta que se borra en ese momento da 401, y una propiedad sin dueño, 404; antes daban 500.
+- Una propiedad guardada sin dueño ya no rompe el catálogo: figura con «Anfitrión», y solo un ADMIN puede borrarla.
+- Un token de sesión sin vencimiento da 401, y un `PUT` con un formulario mal codificado, el mismo error que uno bien formado; antes daban 500.
 - Reservar para «1.9» huéspedes da 400 en lugar de guardar 1, y un número fuera de rango dice qué campo es.
 - `dev.sh` termina al cortarlo mientras espera al back.
 - Al abrir una pantalla se empieza desde arriba, también al escribir su dirección, y al volver atrás la lista recupera la posición.

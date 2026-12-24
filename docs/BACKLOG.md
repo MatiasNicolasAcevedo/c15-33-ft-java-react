@@ -1,12 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-054**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-057** (T-055 y T-056 ya están asignadas).
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-052](tasks/T-052-jjwt.md) · jjwt 0.11.5 → 0.13.0 · [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58).
-- [T-053](tasks/T-053-rest-test-client.md) · Tests del back con `RestTestClient` · [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59), después de #58.
+- [T-054](tasks/T-054-remaining-500s.md) · Errores 500 que quedaban en el back · [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -52,7 +51,6 @@ Nada por ahora.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
 
 **De T-047**
-- Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
 - El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
 **De T-012**
@@ -64,11 +62,6 @@ Nada por ahora.
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
 
-**De T-038** (opcionales de su revisión)
-- 500 si un ADMIN borra al huésped justo mientras reserva: los datos quedan bien, pero convendría un 401 o un 409.
-- 500 al reservar una propiedad sin dueño; la app no las crea.
-- `guests` 1.9 se acepta como 1, y un número fuera de rango da 400 sin `errors`.
-
 **De T-046**
 - Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
 - En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
@@ -77,7 +70,6 @@ Nada por ahora.
 **De T-048** (de su revisión)
 - El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
 - Para Flyway: la clave única de `property.location_id` se llama `UKsn1…` en una base nueva y `UK_sn1…` en una anterior.
-- Un `PUT` `x-www-form-urlencoded` con un `%` mal formado da 500 en lugar de 400; ya pasaba antes.
 
 **De T-049**
 - Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
@@ -87,8 +79,8 @@ Nada por ahora.
 **De T-050**
 - jjwt 0.13 todavía usa Jackson 2, que queda en el proyecto solo para eso y para springdoc.
 
-**De T-052**
-- Un token firmado con la clave del back pero sin `exp` da 500 en lugar de 401; ya pasaba antes. La app siempre lo pone (opcional).
+**De T-053** (opcional de su revisión)
+- `RestTestClient` no manda `Accept` y `TestRestTemplate` sí lo mandaba: los tests ya no prueban la API con un `Accept` explícito.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Java 21 → 25
@@ -111,4 +103,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050 y T-051, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052 y T-053, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
