@@ -12,8 +12,11 @@ const PAGES = [
   'filtered-search', 'filtered-filters', ...demoProperties.map(({ id }) => `property-detail/${id}`),
 ]
 
-/** Configuración de la demo online (`--mode demo`): API simulada en el navegador, publicada en GitHub Pages. */
-export const demo = (base = '/c15-33-ft-java-react/') => ({
+/**
+ * Configuración de la demo online (`--mode demo`): API simulada en el navegador, para GitHub Pages.
+ * `DEMO_BASE` es la carpeta del sitio, con barra al principio y al final: en Pages, el nombre del repositorio que la publica.
+ */
+export const demo = (base = process.env.DEMO_BASE || '/demo/') => ({
   name: 'clonair-demo',
 
   config: () => ({

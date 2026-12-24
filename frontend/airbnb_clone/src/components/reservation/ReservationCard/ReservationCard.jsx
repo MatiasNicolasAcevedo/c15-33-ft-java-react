@@ -13,7 +13,7 @@ const Confirmation = ({ reservation }) => {
   const message = useRef(null);
 
   // El botón «Reservar» ya no existe: sin esto el foco vuelve al principio de la página.
-  // scroll-mt-60 deja lugar para el encabezado fijo, que en celular ocupa 210 px.
+  // scroll-mt-60 deja lugar para el encabezado fijo, que en celular ocupa 240 px.
   useEffect(() => {
     focusNotice(message.current);
   }, []);

@@ -1,13 +1,13 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-056 hechas; T-043 y T-057 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-057 hechas; T-043 y T-058 en revisión_
 
 ## Próximo paso exacto
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, [T-055](tasks/T-055-on-demand-dialogs.md), diálogos y menú que se descargan al abrirlos, y [T-056](tasks/T-056-photo-order.md), portada y orden de las fotos, hechas; [T-057](tasks/T-057-firefox-webkit.md), Firefox y WebKit, en revisión. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
-4. 👤 Activar GitHub Pages para la demo online ([T-044](tasks/T-044-online-demo.md)): Settings → Pages → Source → «GitHub Actions».
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, [T-055](tasks/T-055-on-demand-dialogs.md), diálogos y menú que se descargan al abrirlos, [T-056](tasks/T-056-photo-order.md), portada y orden de las fotos, y [T-057](tasks/T-057-firefox-webkit.md), Firefox y WebKit, hechas; [T-058](tasks/T-058-demo-repo.md), la demo lista para publicarse desde otro repositorio, en revisión. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+4. 👤 Decidir si la demo online se publica desde un repositorio aparte: en este fork no se puede activar GitHub Pages ([pasos](demo-repo/README.md)).
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
 
@@ -44,6 +44,6 @@ Detalle y evidencia: [auditoría de cierre](audits/2026-12-22-closeout.md).
 
 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks, incluido `e2e`. No frena la cola, pero sí `v0.1.0`.
 
-[T-044](tasks/T-044-online-demo.md): activar GitHub Pages (Settings → Pages → Source → «GitHub Actions»).
+[T-058](tasks/T-058-demo-repo.md): decidir si se crea el repositorio `clonair-demo` para publicar la demo.
 
 **Sin confirmar:** si al fork le faltan commits del original. El comando para comprobarlo está en la auditoría.

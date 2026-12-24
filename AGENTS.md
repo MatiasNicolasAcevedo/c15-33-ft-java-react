@@ -29,7 +29,7 @@ Java 21 · Spring Boot 4.2.1 con Tomcat 11 · Spring Security + jjwt 0.13.0 · S
 | Desarrollo (DB + back + front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la DB) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |
 | Usuarios y propiedades de demo | `./scripts/seed-demo.sh` → dueño `demo-owner@clonair.local` y huésped `demo-guest@clonair.local` / `Demo1234!` |
-| Demo online en local (API simulada, sin back) | `cd frontend/airbnb_clone && npm run dev:demo` → http://localhost:5173/c15-33-ft-java-react/ |
+| Demo online en local (API simulada, sin back) | `cd frontend/airbnb_clone && npm run dev:demo` → http://localhost:5173/demo/ |
 | Usuario ADMIN (solo local) | `./scripts/create-admin.sh` → `demo-admin@clonair.local` / `Demo1234!` |
 | Un test del back | `cd backend && ./mvnw -q test -Dtest='Clase#metodo'` |
 | Un test del front | `cd frontend/airbnb_clone && npx vitest run <archivo>` |

@@ -6,6 +6,6 @@ export default defineConfig({
   ...base,
   testDir: './demo-tests',
   globalSetup: undefined,
-  use: { ...base.use, baseURL: 'http://localhost:4173/c15-33-ft-java-react/' },
+  use: { ...base.use, baseURL: `http://localhost:4173${process.env.DEMO_BASE || '/demo/'}` },
   webServer: { command: 'node pages-server.mjs 4173', port: 4173 },
 })
