@@ -1,5 +1,6 @@
 package com.clonair.back.reservation;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.image.Image;
 import com.clonair.back.image.ImageRepository;
@@ -29,22 +30,19 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Reservas por HTTP con MySQL: reglas, errores, concurrencia y borrados. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -53,7 +51,8 @@ class ReservationIntegrationTest {
     private static final String RESERVATIONS = "/v1/api/reservation";
     private static final LocalDate START = LocalDate.now().plusDays(20);
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private ImageRepository imageRepository;
@@ -68,8 +67,7 @@ class ReservationIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+        api = new ApiClient(port);
         owner = createUser(Role.OWNER);
         guest = createUser(Role.USER);
         property = createProperty(owner);
@@ -394,7 +392,7 @@ class ReservationIntegrationTest {
         if (user != null) {
             headers.setBearerAuth(jwtService.getToken(user));
         }
-        return restTemplate.exchange(path, method, new HttpEntity<>(body, headers), JsonNode.class);
+        return api.exchange(path, method, new HttpEntity<>(body, headers), JsonNode.class);
     }
 
     private static Map<String, Object> body(String propertyId, LocalDate checkIn, LocalDate checkOut, int guests) {

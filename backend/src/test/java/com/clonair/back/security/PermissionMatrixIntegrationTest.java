@@ -1,5 +1,6 @@
 package com.clonair.back.security;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.image.Image;
 import com.clonair.back.image.ImageRepository;
@@ -20,8 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -29,7 +29,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
@@ -52,7 +51,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Matriz de permisos de docs/ARCHITECTURE.md, rol por endpoint y por HTTP.
  * Un endpoint nuevo hace fallar el test hasta que se agrega su fila acá y en el documento.
  */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -93,7 +91,8 @@ class PermissionMatrixIntegrationTest {
     /** Despacho de errores del contenedor, no un recurso: lo cubre ProblemErrorControllerTest. */
     private static final Set<String> NOT_RESOURCES = Set.of("ANY /error");
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private ImageRepository imageRepository;
@@ -102,9 +101,8 @@ class PermissionMatrixIntegrationTest {
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping mappings;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
@@ -137,7 +135,7 @@ class PermissionMatrixIntegrationTest {
                 : property.getId();
         String path = methodAndPath[1].replace("{id}", id).replace("{username}", owner.getUsername());
 
-        ResponseEntity<byte[]> response = restTemplate.exchange(path, HttpMethod.valueOf(methodAndPath[0]),
+        ResponseEntity<byte[]> response = api.exchange(path, HttpMethod.valueOf(methodAndPath[0]),
                 request(MATRIX.get(endpoint).body(), caller, owner, property), byte[].class);
 
         assertThat(response.getStatusCode().value()).isEqualTo(expectedStatus);
@@ -149,7 +147,7 @@ class PermissionMatrixIntegrationTest {
         Property deleted = createProperty(owner);
         Property kept = createProperty(owner);
 
-        ResponseEntity<String> response = restTemplate.exchange("/v1/api/property/" + deleted.getId(),
+        ResponseEntity<String> response = api.exchange("/v1/api/property/" + deleted.getId(),
                 HttpMethod.DELETE, request(Body.NONE, Caller.ADMIN, owner), String.class);
 
         assertThat(response.getStatusCode().value()).isEqualTo(204);
@@ -163,7 +161,7 @@ class PermissionMatrixIntegrationTest {
         User owner = createUser(Role.OWNER);
         Property property = createProperty(owner);
 
-        ResponseEntity<String> response = restTemplate.exchange("/v1/api/property/" + property.getId(),
+        ResponseEntity<String> response = api.exchange("/v1/api/property/" + property.getId(),
                 HttpMethod.DELETE, request(Body.NONE, Caller.USER, owner), String.class);
 
         assertThat(response.getStatusCode().value()).isEqualTo(403);

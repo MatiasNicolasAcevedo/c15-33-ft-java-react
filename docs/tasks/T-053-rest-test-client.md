@@ -1,7 +1,7 @@
 # T-053 · Pasar los tests del back a RestTestClient
-- Estado: Pendiente · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
-- Rama: `test/T-053-rest-test-client`, o la que acepte el entorno · Depende de: T-052 · Spec/ADR: [0002](../adr/0002-migration-path.md)
+- Rama: `claude/rest-test-client-179810197124847`, nombre que acepta el entorno (apilada sobre T-052) · Depende de: T-052 · Spec/ADR: [0002](../adr/0002-migration-path.md)
 - Revisa: 🧠 sesión nueva
 
 ## Por qué
@@ -19,6 +19,15 @@ Los tests de integración usan `RestTestClient` y compilan sin avisos, comproban
 - Romper a propósito tres reglas de la app (un permiso, una validación y el formato de un error) y comprobar que los tests lo detectan.
 
 ## Criterios de aceptación
-- [ ] Ningún test usa `TestRestTemplate` y la compilación no da avisos
-- [ ] La cantidad de tests por clase no baja y ninguna aserción se debilita
-- [ ] `./scripts/verify.sh --server` pasa y la cobertura no baja
+- [x] Ningún test usa `TestRestTemplate` y la compilación no da avisos
+- [x] La cantidad de tests por clase no baja y ninguna aserción se debilita
+- [x] `./scripts/verify.sh --server` pasa y la cobertura no baja
+
+## Notas de implementación
+- `ApiClient` (en los tests) envuelve `RestTestClient` y devuelve un `ResponseEntity`, como antes. Así las aserciones quedan iguales y en cada clase cambia solo cómo se hace el pedido.
+- Salen del `pom.xml` `spring-boot-resttestclient` y `spring-boot-restclient`, que solo hacían falta para `TestRestTemplate`.
+
+## Resultado
+- `verify.sh --server` en verde: 452 tests, 95,78 % de líneas, con la misma cantidad por clase que antes. Los tests compilan sin avisos.
+- Con tres reglas rotas a la vez (permiso de ADMIN, credenciales obligatorias y `instance` de los errores), los tests viejos y los nuevos fallan en los mismos 56 casos.
+- PR: [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59) · Pendientes → ninguno

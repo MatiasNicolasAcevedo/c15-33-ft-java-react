@@ -44,9 +44,9 @@ Sin H2: la DB real es MySQL y los tests usan la misma vía Testcontainers ([ADR 
 | API front | [apiRequests.test.js](../frontend/airbnb_clone/src/services/apiRequests.test.js) (MSW: catálogo, vacío, HTTP 500 y error de red) |
 | E2E | [owner-property.spec.ts](../e2e/tests/owner-property.spec.ts) (el propietario publica y borra; ayudas comunes en `support.ts`) |
 
-T-008 agrega `ErrorHandlingIntegrationTest` (HTTP real: errores, JWT inválidos, health y mutaciones 201/204), `GlobalExceptionHandlerTest` (dominio, MVC y ausencia de detalles internos), `ProblemErrorControllerTest` (despacho del contenedor) y `AuthServiceTest` (duplicados y carrera de registro). El cliente JDK permite leer respuestas POST 401 con `WWW-Authenticate`: el cliente `HttpURLConnection` intenta reintentar en streaming y pierde el cuerpo.
+T-008 agrega `ErrorHandlingIntegrationTest` (HTTP real: errores, JWT inválidos, health y mutaciones 201/204), `GlobalExceptionHandlerTest` (dominio, MVC y ausencia de detalles internos), `ProblemErrorControllerTest` (despacho del contenedor) y `AuthServiceTest` (duplicados y carrera de registro).
 
-T-003 agrega [AuthorizationIntegrationTest](../backend/src/test/java/com/clonair/back/security/AuthorizationIntegrationTest.java) para roles, catálogo público y CORS, y [CorsConfigTest](../backend/src/test/java/com/clonair/back/security/config/CorsConfigTest.java) para denegar configuración vacía y comodines. Sus preflight usan `JdkClientHttpRequestFactory`: `HttpURLConnection` descarta el encabezado `Origin`, lo que impediría probar CORS real.
+T-003 agrega [AuthorizationIntegrationTest](../backend/src/test/java/com/clonair/back/security/AuthorizationIntegrationTest.java) para roles, catálogo público y CORS, y [CorsConfigTest](../backend/src/test/java/com/clonair/back/security/config/CorsConfigTest.java) para denegar configuración vacía y comodines.
 
 T-017 agrega [PropertyLifecycleIntegrationTest](../backend/src/test/java/com/clonair/back/property/PropertyLifecycleIntegrationTest.java): alta, edición y borrado por HTTP, comprobando en la base qué filas se borran y cuáles quedan.
 
@@ -106,7 +106,9 @@ T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar foto
 
 T-049 agrega [loading.spec.ts](../e2e/tests/loading.spec.ts), que retiene o corta la descarga del código de una pantalla, y `scrollPosition.test.js`. `openPage` crea un router por llamada, como al abrir la página: con uno compartido, la pantalla anterior seguiría a la vista y haría sus pedidos.
 
-T-050 pasa los tests a los paquetes de Boot 4. Una clase nueva que use `TestRestTemplate` necesita `@AutoConfigureTestRestTemplate`, y los JSON se leen con Jackson 3 (`tools.jackson`, `asString()` en lugar de `asText()`). `frameworkErrors_haveTheSameFieldsAsOurs`, en `ErrorHandlingIntegrationTest`, comprueba el formato de los errores que arma Spring.
+T-050 pasa los tests a los paquetes de Boot 4. Los JSON se leen con Jackson 3 (`tools.jackson`, `asString()` en lugar de `asText()`). `frameworkErrors_haveTheSameFieldsAsOurs`, en `ErrorHandlingIntegrationTest`, comprueba el formato de los errores que arma Spring.
+
+T-053 reemplaza `TestRestTemplate`, marcado para quitar, por [ApiClient](../backend/src/test/java/com/clonair/back/ApiClient.java), que envuelve `RestTestClient`. Una clase de integración nueva pide el puerto con `@LocalServerPort` y crea `new ApiClient(port)` en su `@BeforeEach`. Usa el cliente HTTP del JDK porque `HttpURLConnection` pierde el cuerpo del 401 de un POST y descarta `Origin`, lo que impediría probar CORS.
 
 **Infra E2E (T-013)**
 

@@ -5,14 +5,8 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-051](tasks/T-051-java-21.md) · Java 17 → 21 · [PR #57](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/57).
 - [T-052](tasks/T-052-jjwt.md) · jjwt 0.11.5 → 0.13.0 · [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58).
-
-## Lista para tomar
-
-| Tarea | Qué resuelve | Depende de |
-|---|---|---|
-| [T-053](tasks/T-053-rest-test-client.md) | 🧠 Tests del back con `RestTestClient` en lugar de `TestRestTemplate`, marcado para quitar | T-052 |
+- [T-053](tasks/T-053-rest-test-client.md) · Tests del back con `RestTestClient` · [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59), después de #58.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -117,4 +111,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049 y T-050, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050 y T-051, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
