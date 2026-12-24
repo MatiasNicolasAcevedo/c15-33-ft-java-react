@@ -22,7 +22,7 @@ Los recorridos de punta a punta y los de la demo pasan en Firefox y WebKit, y ca
 - [x] Los recorridos de punta a punta pasan en Firefox y WebKit, a 1280 y 375 px, contra el build normal
 - [x] Los de la demo online también
 - [x] Cada falla de la app tiene un test que fallaba antes del arreglo
-- [ ] La CI corre los dos navegadores sin demorar los checks que ya había. Evidencia: PR
+- [x] La CI corre los dos navegadores sin demorar los checks que ya había. Evidencia: PR #63 sobre `8c8e5c8`: `e2e` 3 min 56 s, WebKit 3 min 55 s y Firefox 4 min 41 s, en paralelo; en el job `demo`, 52 s más (2 min 5 s en total)
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja; `npm run test:coverage` pasa
 
 ## Notas de implementación
