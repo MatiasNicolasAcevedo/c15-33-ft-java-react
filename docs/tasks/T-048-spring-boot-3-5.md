@@ -45,4 +45,4 @@ El back corre sobre el último 3.5.x, sin avisos de código obsoleto y sin cambi
 - `verify.sh` en verde: 438 tests del back (95,73 % de líneas, antes 95,61 %) y 404 del front, que no cambió.
 - Punta a punta contra `dev.sh`: 46 pruebas en verde, en 1280 y 375 px.
 - Base creada y sembrada con 3.2.12: al arrancar con 3.5.16, el esquema, los datos y `GET property` quedaron idénticos.
-- PR: pendiente · Pendientes → Boot 4 (Backlog)
+- PR: [PR #54](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/54) · Pendientes → Boot 4 (Backlog)

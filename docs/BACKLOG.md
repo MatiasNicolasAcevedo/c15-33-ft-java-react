@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-048](tasks/T-048-spring-boot-3-5.md) · Spring Boot 3.2 → 3.5.16 · PR pendiente.
+- [T-048](tasks/T-048-spring-boot-3-5.md) · Spring Boot 3.2 → 3.5.16 · [PR #54](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/54).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
