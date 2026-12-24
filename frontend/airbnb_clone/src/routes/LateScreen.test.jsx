@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
@@ -12,7 +12,8 @@ it('«Reintentar» descarga la pantalla otra vez y conserva el foco', async () =
   render(<MemoryRouter><LateScreen load={load} /></MemoryRouter>)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos abrir esta pantalla')
-  expect(document.title).toBe('No pudimos abrir la pantalla · Clonair')
+  // El título cambia en un efecto, que puede correr después de que aparece el aviso.
+  await waitFor(() => expect(document.title).toBe('No pudimos abrir la pantalla · Clonair'))
   expect(screen.getByRole('button', { name: 'Recargar' })).toBeInTheDocument()
   expect(await seriousViolations()).toEqual([])
   await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }))

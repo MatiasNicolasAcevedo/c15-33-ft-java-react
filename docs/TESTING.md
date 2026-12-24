@@ -92,7 +92,7 @@ T-039 agrega `reservationDates.test.js` (reglas de fechas con el reloj fijo), `R
 
 T-028 agrega [demo.spec.ts](../e2e/tests/demo.spec.ts): las 12 propiedades de `seed-demo.sh` aparecen una sola vez y con su foto, cada ambiente de la barra muestra las suyas, el huésped de demo inicia sesión y tiene un viaje, y el dueño ve un aviso en lugar de «Reservar». Si cambiás esos datos, cambiá también el test.
 
-T-044 agrega los tests de la demo online: `src/demo/*.test.js*` (reglas de la API simulada, y que sus propiedades sean las de `seed-demo.sh`) y [online-demo.spec.ts](../e2e/demo-tests/online-demo.spec.ts), que recorre el build servido como GitHub Pages, sin API ni Docker. Para correrlo: `npm run build:demo` en `frontend/airbnb_clone/` y `npm run test:demo` en `e2e/`.
+T-044 agrega los tests de la demo online: `src/demo/*.test.js*` (reglas de la API simulada, y que sus propiedades sean las de `seed-demo.sh`) y [online-demo.spec.ts](../e2e/demo-tests/online-demo.spec.ts), que recorre el build servido como GitHub Pages, sin API ni Docker. Para correrlo: `npm run build:demo` en `frontend/airbnb_clone/` y `npm run test:demo` en `e2e/`. Con `DEMO_BASE=/otra/` en los dos comandos se prueba bajo otra carpeta.
 
 T-035 suma a `Routes.test.jsx` el logo, el pie, el título de cada pantalla y «Saltar al contenido», y agrega [brand.spec.ts](../e2e/tests/brand.spec.ts): comprueba lo mismo en un navegador y que el ícono de la pestaña exista.
 

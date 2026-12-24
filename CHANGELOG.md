@@ -7,7 +7,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versio
 Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 
 ### Agregado
-- Demo online para GitHub Pages (próximamente), con la API simulada en el navegador, un aviso a la vista y entrada en un clic.
+- Demo online (próximamente), con la API simulada en el navegador, un aviso a la vista y entrada en un clic.
 - Marca propia: logo, ícono de la pestaña y título en cada pantalla («Casa del lago · Clonair»).
 - Pie de página con el aviso de proyecto de portfolio, el código y el equipo.
 - Enlace «Saltar al contenido» para quien navega con teclado.

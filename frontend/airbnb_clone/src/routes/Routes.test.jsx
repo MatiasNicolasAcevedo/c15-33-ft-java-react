@@ -268,7 +268,7 @@ describe('marca', () => {
     openPage('/no-existe')
 
     expect(await screen.findByRole('contentinfo')).toBeVisible()
-    expect(document.title).toBe('No encontramos esta página · Clonair')
+    await waitFor(() => expect(document.title).toBe('No encontramos esta página · Clonair'))
   })
 
   it('el título cambia al pasar de la home a un detalle y al volver', async () => {

@@ -39,7 +39,7 @@ En la primera pantalla se entiende qué es, qué demuestra y cómo se ve; lo sim
 - El recorrido es un GIF de cinco pantallas (0,34 MB) y no un WebP animado: GitHub deja pausar los GIF. Las capturas salen de la app actual, a 1280 y 375 px, con los datos de `seed-demo.sh`.
 - Se quitó la insignia «versión 0.1.0»: todavía no hay tag.
 - La instalación no cambió, salvo la cantidad de tests esperada (409), que había quedado vieja.
-- El README todavía no enlaza la demo, porque falta activar GitHub Pages (T-044). El enlace va en un PR chico cuando abra; hasta entonces la tarea queda abierta.
+- El README todavía no enlaza la demo, porque todavía no está publicada (T-058). El enlace va en un PR chico cuando abra; hasta entonces la tarea queda abierta.
 - En el CHANGELOG había dos secciones «Corregido» en la misma versión: quedó una.
 - **`client` en rojo, también en `main`** desde T-042: fallaba `AdminPanel.test.jsx:210` (`toHaveFocus`), a veces. El test confirmaba el borrado antes de que el diálogo tomara su foco inicial, que llega con `requestAnimationFrame`; el diálogo le sacaba el foco al aviso y, al cerrarse, se perdía. Con ese cuadro demorado 60 ms fallan siempre cuatro tests (panel, propiedades y viajes); con `findFocusedDialog` pasan. La app no cambia: una persona no llega a confirmar en un cuadro.
 - **`demo` en rojo:** una falla del código, no del test (T-041). Al pasar de una pantalla con la barra de ambientes a otra sin ella, el aviso de tamaño podía llegar con la barra ya quitada: `Cannot destructure property 'scrollLeft' of 'bar.current' as it is null`. No se veía en pantalla. Test que la reproduce en `NavBar.test.jsx`; el recorrido de la demo que fallaba 2 de 24 veces pasa 60 de 60.
