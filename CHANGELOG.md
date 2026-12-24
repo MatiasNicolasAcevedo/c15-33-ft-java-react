@@ -34,6 +34,8 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Un dato con formato inválido en un JSON indica qué campo es.
 - Las tarjetas del catálogo muestran la ciudad además del país.
 - La confirmación para borrar una propiedad o un usuario avisa que también se borran sus reservas.
+- El back usa Spring Boot 3.5.16. La base y las respuestas de la API no cambian.
+- En los formularios de propiedades, una lista con índices en el nombre (`services[0]`) siempre da 400 e indica el campo.
 
 ### Quitado
 - Restos del despliegue como WAR, la dependencia `swagger-models` repetida y las propiedades del pool de conexiones que Spring ignoraba.

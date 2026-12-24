@@ -11,6 +11,10 @@ Boot 3.2.0 (sin soporte OSS desde fines de 2024), jjwt 0.11, Vite 5, React 18, E
 3. **Front, en PRs separados (P1):** `npm audit fix` (sin `--force`) → ESLint 9 flat config → Vite 8 → React 19 → React Router 7 → Tailwind 4 (evaluar Material Tailwind, que no lo soporta).
 4. Cada paso: `verify.sh` y E2E en verde, cobertura que no baja.
 
+### Actualización (2026-12-24, T-048)
+- Hecho el paso 3.2 → 3.5.16. Esa versión es [la última gratuita de 3.5](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/): el back sigue sin soporte, y las fallas nuevas de esa línea solo se corrigen con soporte pago.
+- Por eso conviene pasar a Boot 4 antes que a Java 21: [Boot 4 pide Java 17 o posterior](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide). El destino sería 4.1 o 4.2, porque 4.0 pierde el soporte gratuito el 2026-12-31. Falta revisarlo al refinar esa tarea.
+
 ## Alternativas
 - Saltar directo a Boot 4: demasiados cambios juntos (Security 7, Jackson 3, starters) sin tests.
 - Reescribir el front: fuera de alcance; el valor de portfolio está en terminarlo.
