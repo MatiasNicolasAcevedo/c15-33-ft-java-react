@@ -35,6 +35,6 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 
 ## Cuidado
 
-- Archivos largos (leé por rangos): `components/forms/Forms.jsx` (530), `components/admin/AdminPanel.jsx` (392), `components/property/PropertyForm.jsx` (300), `services/apiRequests.jsx` (311).
+- Archivos largos (leé por rangos): `components/forms/Forms.jsx` (529), `components/admin/AdminPanel.jsx` (392), `components/property/PropertyForm.jsx` (243), `services/apiRequests.jsx` (311).
 - No abras `package-lock.json` ni `dist/`.
 - T-004 alineó las rutas con `/v1/api` y la base configurable. Imágenes (T-012): la API devuelve `imageIds`, puede venir vacío, y la URL es `${API_URL}/img/${id}`.
