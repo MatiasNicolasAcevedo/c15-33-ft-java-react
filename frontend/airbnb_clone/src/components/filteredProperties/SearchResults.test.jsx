@@ -166,7 +166,7 @@ describe('buscador', () => {
     const user = userEvent.setup()
     openPage('/')
     await user.selectOptions(await openSearch(user), 'Argentina')
-    await user.click(screen.getByRole('button', { name: '1 adulto · 0 menores · 1 habitación' }))
+    await user.click(screen.getByRole('button', { name: /1 adulto · 0 menores · 1 habitación$/ }))
     await user.click(screen.getByRole('button', { name: 'Más adultos' }))
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
 
@@ -175,7 +175,7 @@ describe('buscador', () => {
     expect(screen.getByRole('button', { name: /País de Destino/ })).toHaveFocus()
 
     expect(await openSearch(user)).toHaveValue('Argentina')
-    expect(screen.getByRole('button', { name: '2 adultos · 0 menores · 1 habitación' })).toBeVisible()
+    expect(screen.getByRole('button', { name: /2 adultos · 0 menores · 1 habitación$/ })).toBeVisible()
   })
 
   it('conserva el país de la búsqueda aunque ya no tenga propiedades', async () => {

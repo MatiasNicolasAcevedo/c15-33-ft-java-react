@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-23 · T-035 a T-042 y T-044 hechas, T-043 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 hechas; T-043 y T-045 en revisión_
 
 ## Próximo paso exacto
 
@@ -15,13 +15,13 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-23, con Docker 29: 409 tests del back (95,15 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 365 del front (94,12 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 409 tests del back (95,15 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 387 del front (94,98 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de publicar el back; la demo online no lo incluye) |
 | Dependencias | 🟠 | npm: 0 avisos, también en desarrollo (T-024). Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
-| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 21 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 5 recorridos en los dos anchos (T-044) |
+| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 22 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 6 recorridos en los dos anchos (T-044) |
 | Opción A del README | ✅ | 2026-12-23, desde un clon limpio: los tres contenedores levantan y pasan las pruebas de punta a punta. En la nube hace falta agregar el certificado y el proxy en una copia; GitHub construye las imágenes sin cambios |
 | Opción B del README | ✅ | 2026-12-23, desde un clon limpio, paso a paso |
 

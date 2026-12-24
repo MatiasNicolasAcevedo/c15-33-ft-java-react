@@ -15,19 +15,21 @@ const countText = (selected, singular, plural) =>
 // Un valor ausente o mal formado en la URL no filtra.
 const parseServices = (text) => {
     try {
-        return JSON.parse(text) ?? {};
+        const services = JSON.parse(text);
+        return services instanceof Object && !Array.isArray(services) ? services : {};
     } catch {
         return {};
     }
 };
 
+const parsePrice = (text, noLimit) => (/^\d+(\.\d+)?$/.test(text) ? Number(text) : noLimit);
+
 const FilteredFilters = () => {
     useTitle('Alojamientos filtrados');
     const queryParams = new URLSearchParams(useLocation().search);
 
-    // Un filtro ausente o vacío no filtra.
-    const minValue = Number(queryParams.get('minValue') || 0);
-    const maxValue = Number(queryParams.get('maxValue') || Infinity);
+    const minValue = parsePrice(queryParams.get('minValue'), 0);
+    const maxValue = parsePrice(queryParams.get('maxValue'), Infinity);
     // ''.split(',') da [''], que no coincide con ninguna categoría.
     const types = queryParams.get('propType')?.split(',').filter(Boolean) ?? [];
     const rooms = queryParams.get('selectedRooms') || 'cualquiera';

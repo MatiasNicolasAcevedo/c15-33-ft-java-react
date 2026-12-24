@@ -1,10 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-045**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-048**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
+- [T-045](tasks/T-045-text-filter-demo-polish.md) · Detalles de textos, filtros y demo online · PR #NN.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -52,28 +53,11 @@ Nada por ahora.
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
 
-**De T-044** (opcionales de su revisión)
-- Comprobar en `demo.yml` que el build normal no contiene la demo: hoy es un `grep` a mano.
-- Versión en la `STORAGE_KEY` de `demoApi.js`: si cambia la forma de los datos, quien vuelve ve un error hasta tocar «Reiniciar datos».
-- La banda de la demo se carga aparte y puede mover la página al aparecer.
-- Al abrir por URL otra pantalla en la misma pestaña, el detalle puede aparecer desplazado (`ScrollRestoration`); sin confirmar en `main`.
-
 **De T-042**
 - `POST property` no devuelve la propiedad creada: con su id, el alta podría llevar al detalle.
-- El menú dice «Registrar una Propiedad» y la pantalla, «Publicar una propiedad»; en «Cuenta», «Huesped» va con tilde.
-
-**De T-041**
-- El buscador dice «1 adultos» y «1 habitaciones».
-- Un filtro escrito a mano en la URL, como `?minValue=abc`, muestra «Desde $NaN».
-- Quitar `getImageUrlById` de `apiRequests.jsx`: nadie la usa.
 
 **De T-037**
 - `dev.sh`: cortarlo mientras espera al back no lo termina; sigue y puede correr el seed a la vez que otra instancia, que duplica propiedades.
-- El selector de país usa nombres en inglés (`countries-list`): «Brazil» o «Spain» se ven así en las tarjetas y el detalle. El buscador ya los traduce con `countryLabel` (`components/countries/countryNames.js`).
-
-**De T-034**
-- Para escribir en el filtro un precio mínimo mayor que 1000 hay que subir antes el máximo.
-- Un `services` en la URL que es JSON válido pero no un objeto, como `["WIFI"]`, deja la lista vacía.
 
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).

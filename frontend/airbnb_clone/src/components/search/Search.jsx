@@ -8,6 +8,7 @@ import {
   } from "@fortawesome/free-solid-svg-icons";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { countryLabel } from '../countries/countryNames';
+import { count } from '../reservation/reservationText';
 import { useLoad } from '../../hooks/useLoad';
 import { getAllProperties } from '../../services/apiRequests';
 
@@ -106,7 +107,11 @@ export const Search = ({ onSearch }) => {
                             className="cursor-pointer text-gray-700"
                             >
                                 <span className="md:hidden">Huéspedes</span>
-                                <span className="sr-only md:not-sr-only">{` ${options.adult} adultos · ${options.children} menores · ${options.room} habitaciones`}</span>
+                                <span className="sr-only md:not-sr-only">{' ' + [
+                                    count(options.adult, 'adulto', 'adultos'),
+                                    count(options.children, 'menor', 'menores'),
+                                    count(options.room, 'habitación', 'habitaciones'),
+                                ].join(' · ')}</span>
                             </button>
                             {openOptions && (
                             <div className="z-10 absolute mt-10 text-gray-700 shadow-lg bg-white">
