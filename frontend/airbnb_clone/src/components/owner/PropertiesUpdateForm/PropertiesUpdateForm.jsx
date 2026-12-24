@@ -62,14 +62,14 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
     if (saved) notice.current?.focus();
   }, [saved]);
 
-  const handleSubmit = async (formData) => {
+  const handleSubmit = async (formData, shownIds) => {
     setSaved(false);
     try {
       await updateProperty(propertyId, formData);
     } catch (error) {
       if (!error.errors?.images) throw error;
       const current = await load().catch(() => null);
-      const images = current && lostPhotosMessage(property.imageIds, formData.keptImageIds, current.imageIds);
+      const images = current && lostPhotosMessage(shownIds, formData.keptImageIds, current.imageIds);
       throw images ? new ApiError(error.status, { ...error.errors, images }) : error;
     }
     setSaved(true);

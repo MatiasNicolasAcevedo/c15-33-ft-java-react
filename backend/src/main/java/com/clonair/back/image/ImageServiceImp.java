@@ -4,18 +4,23 @@ package com.clonair.back.image;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.TreeMap;
+import java.util.stream.IntStream;
 
 import com.clonair.back.common.error.BadRequestException;
+import com.clonair.back.common.error.ConflictException;
 import com.clonair.back.common.error.ForbiddenException;
 import com.clonair.back.common.error.NotFoundException;
 import com.clonair.back.common.validation.UploadedImages;
 import com.clonair.back.property.Property;
+import com.clonair.back.property.PropertyRepository;
 import com.clonair.back.reservation.ReservationRepository;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
@@ -23,6 +28,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
@@ -35,6 +41,7 @@ public class ImageServiceImp implements ImageService{
 
     private final ImageRepository imageRepository;
     private final ReservationRepository reservationRepository;
+    private final PropertyRepository propertyRepository;
     
     /**
      * Recupera un obj imagen por el nombre
@@ -185,10 +192,17 @@ public class ImageServiceImp implements ImageService{
         imageRepository.save(image);
     }
 
+    // READ_COMMITTED: para bloquear la propiedad hay que leer antes cuál es, y con REPEATABLE READ esa lectura fijaría
+    // las fotos que había antes de esperar. Así, el segundo de dos borrados simultáneos ve lo que hizo el primero.
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteOwned(String id) throws Exception {
-        imageRepository.delete(findOwned(id));
+        imageRepository.findPropertyId(id).ifPresent(propertyRepository::findByIdForUpdate);
+        Image image = findOwned(id);
+        if (imageRepository.countByPropertyId(image.getProperty().getId()) == 1) {
+            throw new ConflictException("Una propiedad no puede quedar sin fotos");
+        }
+        imageRepository.delete(image);
     }
 
     // Una imagen sin propiedad no tiene dueño: nadie puede modificarla por la API.
@@ -271,12 +285,17 @@ public class ImageServiceImp implements ImageService{
     @Override
     @Transactional
     public List<Image> keepAndAddPropertyImages(Property existingProperty, List<String> keptIds,
-            List<MultipartFile> newImages) throws Exception {
-        Set<String> kept = Set.copyOf(keptIds);
+            List<MultipartFile> newImages, List<Integer> newPositions) throws Exception {
+        Map<String, Image> currentImages = new LinkedHashMap<>();
+        existingProperty.getImages().forEach(image -> currentImages.put(image.getId(), image));
+        Set<String> kept = new LinkedHashSet<>(keptIds);
         List<Image> images = new ArrayList<>();
-        List<Image> removedImages = new ArrayList<>();
-        existingProperty.getImages().forEach(image ->
-                (kept.contains(image.getId()) ? images : removedImages).add(image));
+        for (String id : kept) {
+            Image image = currentImages.remove(id);
+            if (image != null) {
+                images.add(image);
+            }
+        }
         if (images.size() != kept.size()) {
             throw new BadRequestException(Map.of("images", "alguna de las fotos que querés conservar ya no está"));
         }
@@ -287,17 +306,34 @@ public class ImageServiceImp implements ImageService{
             throw new BadRequestException(Map.of("images", UploadedImages.MESSAGE));
         }
 
-        for (MultipartFile file : files) {
-            Image added = saveOne(file);
+        List<Integer> positions = newPositions == null
+                ? IntStream.range(images.size(), total).boxed().toList()
+                : newPositions;
+        requireOnePlacePerFile(positions, files.size(), total);
+
+        // De menor a mayor: cada foto nueva encuentra ya ocupados todos los lugares anteriores al suyo.
+        Map<Integer, MultipartFile> filesByPosition = new TreeMap<>();
+        for (int index = 0; index < files.size(); index++) {
+            filesByPosition.put(positions.get(index), files.get(index));
+        }
+        for (Map.Entry<Integer, MultipartFile> entry : filesByPosition.entrySet()) {
+            Image added = saveOne(entry.getValue());
             added.setProperty(existingProperty);
-            images.add(added);
+            images.add(entry.getKey(), added);
         }
         for (int position = 0; position < total; position++) {
             images.get(position).setPosition(position);
         }
 
-        imageRepository.deleteAll(removedImages);
+        imageRepository.deleteAll(currentImages.values());
         return images;
+    }
+
+    private static void requireOnePlacePerFile(List<Integer> positions, int files, int total) {
+        boolean inRange = positions.stream().allMatch(position -> position != null && position >= 0 && position < total);
+        if (positions.size() != files || !inRange || Set.copyOf(positions).size() != files) {
+            throw new BadRequestException(Map.of("newImagePositions", "debe dar un lugar distinto a cada foto nueva"));
+        }
     }
 
 }

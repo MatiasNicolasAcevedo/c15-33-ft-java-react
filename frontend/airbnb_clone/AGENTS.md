@@ -19,7 +19,7 @@ Solo lo específico del front. Lo general está en el [AGENTS.md raíz](../../AG
 - Resultados: las tres rutas `/filtered-*` solo arman título, filtros y condición; la pantalla es `filteredProperties/SearchResults.jsx`. Las tarjetas, `shared/PropertyGrid`.
 - Países: la base guarda el nombre en inglés; para mostrarlo, compararlo o listarlo, `components/countries/countryNames.js` (`placeText`, `countryLabel`, `countryOptions`).
 - Textos de los enums de la API (tipo, ambiente, servicios): solo en `components/property/propertyOptions.js`.
-- Alta y edición de una propiedad: un solo formulario, `components/property/PropertyForm.jsx`.
+- Alta y edición de una propiedad: un solo formulario, `components/property/PropertyForm.jsx`; la portada y el orden de las fotos, `PhotoOrder.jsx`.
 - Tabla que en celular se ve como tarjetas: `components/admin/AdminPanel.jsx`, con los roles de ARIA puestos a mano.
 - Reservas: reglas de fechas y formatos en `components/reservation/reservationDates.js` y `reservationText.js`; las fechas son textos `AAAA-MM-DD`, sin librería.
 - El encabezado es fijo: lo que recibe el foco por código lejos del principio lleva `scroll-mt-60`, para no quedar detrás.

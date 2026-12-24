@@ -5,7 +5,8 @@ import { countryOptions } from "../countries/countryNames";
 import { useAuth } from "../../context/authContext";
 import { useInvalidFocus } from "../../hooks/useInvalidFocus";
 import { getErrorMessage } from "../../services/apiErrors";
-import { FieldError, PropertyPhoto } from "../shared";
+import { FieldError } from "../shared";
+import { PhotoOrder } from "./PhotoOrder";
 
 const MAX_PHOTOS = 10;
 const PHOTO_LIMITS = "en JPEG, PNG o WebP, de hasta 10 MB cada una";
@@ -26,46 +27,20 @@ const Field = ({ label, name, error, children }) => (
   </div>
 );
 
-/** Fotos guardadas; `active`, como está guardada la propiedad. Quitar una no la borra hasta guardar: el botón queda para arrepentirse y no pierde el foco. */
-const CurrentPhotos = ({ ids, active, removedIds, onToggle }) => (
-  <ul aria-label="Fotos actuales" className="flex flex-wrap gap-3">
-    {ids.map((id, index) => {
-      const removed = removedIds.includes(id);
-      return (
-        <li key={id} className="flex w-24 flex-col gap-1">
-          <PropertyPhoto
-            id={id}
-            active={active}
-            alt={`Foto actual ${index + 1}${removed ? ", se quita al guardar" : ""}`}
-            className={`h-24 w-24 rounded-lg object-cover ${removed ? "opacity-30 grayscale" : ""}`}
-          />
-          <button
-            type="button"
-            aria-label={`${removed ? "Conservar" : "Quitar"} foto ${index + 1}`}
-            className="min-h-[2rem] text-sm underline"
-            onClick={() => onToggle(id)}
-          >
-            {removed ? "Conservar" : "Quitar"}
-          </button>
-        </li>
-      );
-    })}
-  </ul>
-);
-
 /**
  * Formulario de una propiedad: lo usan el alta y la edición. `onSubmit` recibe los datos como los espera
  * `apiRequests` y tiene que lanzar si falla: el motivo sale de `errorMessages` y lo escrito se conserva.
- * Sin `currentImageIds` es un alta y hay que elegir al menos una foto.
+ * Sin `currentImageIds` es un alta y hay que elegir al menos una foto. Las fotos van en el orden elegido; el segundo
+ * dato de `onSubmit` son los ids de todas las que se ven, también las quitadas, para poder nombrarlas por su número.
  */
 export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submittingLabel, errorMessages, onSubmit }) => {
   const { logoutUser } = useAuth();
   const [formData, setFormData] = useState(initialData);
   const isNew = currentImageIds === undefined;
-  const [photos, setPhotos] = useState([]);
-  const [removedIds, setRemovedIds] = useState([]);
-  const keptImageIds = currentImageIds?.filter((id) => !removedIds.includes(id)) ?? [];
-  const photoCount = keptImageIds.length + photos.length;
+  // Guardadas ({ id }) y nuevas ({ id, file }), en el orden en que se ven. Las quitadas siguen, con `removed`.
+  const [photos, setPhotos] = useState(() => (currentImageIds ?? []).map((id) => ({ id })));
+  const keptPhotos = photos.filter(({ removed }) => !removed);
+  const photoCount = keptPhotos.length;
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -84,9 +59,11 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
 
   const fieldProps = (name) => ({ name, error: fieldErrors[name] });
 
-  const togglePhoto = (id) => setRemovedIds((previous) => previous.includes(id)
-    ? previous.filter((other) => other !== id)
-    : [...previous, id]);
+  // Como en cualquier selector de archivos, elegir otra vez reemplaza lo elegido antes.
+  const chooseFiles = (files) => setPhotos((previous) => [
+    ...previous.filter(({ file }) => !file),
+    ...Array.from(files, (file, index) => ({ id: `nueva-${index}`, file })),
+  ]);
 
   const toggleService = (service) => setField("serviceTypes", formData.serviceTypes.includes(service)
     ? formData.serviceTypes.filter((value) => value !== service)
@@ -96,8 +73,8 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
     event.preventDefault();
     if (saving) return;
     setErrorMessage(null);
-    if (photoCount > MAX_PHOTOS) {
-      setFieldErrors({ images: `admite hasta ${MAX_PHOTOS} fotos y hay ${photoCount}` });
+    if (photoCount === 0 || photoCount > MAX_PHOTOS) {
+      setFieldErrors({ images: photoCount === 0 ? "elegí al menos una foto" : `admite hasta ${MAX_PHOTOS} fotos y hay ${photoCount}` });
       return;
     }
     setFieldErrors({});
@@ -106,9 +83,12 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
       await onSubmit({
         ...formData,
         active: String(formData.active),
-        images: photos.map((file) => ({ file })),
-        ...(!isNew && { keptImageIds }),
-      });
+        images: keptPhotos.filter(({ file }) => file),
+        ...(!isNew && {
+          keptImageIds: keptPhotos.filter(({ file }) => !file).map(({ id }) => id),
+          newImagePositions: keptPhotos.flatMap(({ file }, position) => (file ? [position] : [])),
+        }),
+      }, photos.map(({ id }) => id));
     } catch (error) {
       if (error.status === 401) logoutUser();
       const errors = error.errors ?? {};
@@ -124,7 +104,7 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
 
   const photosHelp = () => {
     if (isNew) return `Elegí de 1 a 10 fotos ${PHOTO_LIMITS}. La primera es la portada.`;
-    return `Al guardar quedan ${photoCount} de hasta ${MAX_PHOTOS} fotos: las actuales que no quites y, al final, las que agregues, ${PHOTO_LIMITS}. La primera es la portada.`;
+    return `Al guardar quedan ${photoCount} de hasta ${MAX_PHOTOS} fotos. Las que agregues, ${PHOTO_LIMITS}, van al final hasta que las muevas. La primera es la portada.`;
   };
 
   return (
@@ -138,20 +118,18 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
       </Field>
 
       <div className="flex flex-col gap-2">
-        {currentImageIds?.length > 0 && (
-          <CurrentPhotos ids={currentImageIds} active={initialData.active} removedIds={removedIds} onToggle={togglePhoto} />
-        )}
+        <PhotoOrder photos={photos} active={initialData.active} onChange={setPhotos} />
         <Field label={isNew ? "Fotos" : "Agregar fotos"} {...fieldProps("images")}>
           <input
             name="images"
-            required={keptImageIds.length === 0}
+            required={!photos.some(({ file, removed }) => !file && !removed)}
             type="file"
             multiple
             accept=".jpg, .jpeg, .png, .webp"
             aria-invalid={Boolean(fieldErrors.images)}
             aria-describedby={fieldErrors.images ? `${errorId("images")} photos-help` : "photos-help"}
             className="w-full scroll-mt-60 font-normal"
-            onChange={(event) => setPhotos(Array.from(event.target.files))}
+            onChange={(event) => chooseFiles(event.target.files)}
           />
         </Field>
         <p id="photos-help" className="text-sm text-gray-700">

@@ -243,12 +243,12 @@ class PropertyLifecycleIntegrationTest {
         PropertyRow other = createProperty(auth, "Otra");
         List<String> ids = imageIds(edited);
 
-        // La nueva se llama como una que se conserva: no la pisa. El orden en que llegan los ids no cambia el de las fotos.
+        // La nueva se llama como una que se conserva: no la pisa. Las que quedan van en el orden en que llegan sus ids.
         assertThat(update(edited, keeping(form(auth, "Fotos", file("3.jpg", 9)), ids.get(2), ids.get(0))).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
 
-        assertThat(imageIds(edited)).hasSize(3).startsWith(ids.get(0), ids.get(2));
-        assertThat(photos(edited)).containsExactly(jpeg(1), jpeg(3), jpeg(9));
+        assertThat(imageIds(edited)).hasSize(3).startsWith(ids.get(2), ids.get(0));
+        assertThat(photos(edited)).containsExactly(jpeg(3), jpeg(1), jpeg(9));
         assertThat(count("image where id = ?", ids.get(1))).isZero();
         assertThat(count("image where property_id = ?", edited.id())).isEqualTo(3);
         assertThat(count("image where id = ?", other.imageId())).isOne();
@@ -302,6 +302,77 @@ class PropertyLifecycleIntegrationTest {
                 .mapToObj(PropertyLifecycleIntegrationTest::jpeg).toArray(byte[][]::new));
     }
 
+    @Test
+    void update_whenPhotosAreReordered_savesTheChosenOrder() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2, 3);
+        List<String> ids = imageIds(edited);
+
+        assertThat(update(edited, keeping(form(auth, "Al revés", new Resource[0]), ids.get(2), ids.get(1), ids.get(0)))
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        assertThat(imageIds(edited)).containsExactly(ids.get(2), ids.get(1), ids.get(0));
+        assertThat(photos(edited)).containsExactly(jpeg(3), jpeg(2), jpeg(1));
+    }
+
+    @Test
+    void update_whenNewPhotosHavePositions_placesThemAmongTheKeptOnes() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+        List<String> ids = imageIds(edited);
+
+        // La primera foto nueva va tercera; la segunda es la portada.
+        assertThat(update(edited, placing(keeping(form(auth, "Portada nueva", files(8, 9)), ids.get(1), ids.get(0)), "2", "0"))
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        assertThat(photos(edited)).containsExactly(jpeg(9), jpeg(2), jpeg(8), jpeg(1));
+    }
+
+    @Test
+    void update_whenPositionsAreNotValid_returns400AndChangesNothing() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+        List<String> ids = imageIds(edited);
+        String title = detail(edited).path("title").asString();
+
+        // Con dos que se conservan y dos nuevas, los lugares van de 0 a 3.
+        List.of(List.of("0"), List.of("0", "1", "2"), List.of("1", "1"), List.of("0", "4"), List.of("-1", "0"),
+                List.of("0", "")).forEach(positions -> {
+            ResponseEntity<String> response = update(edited, placing(
+                    keeping(form(auth, "Mal", files(8, 9)), ids.get(0), ids.get(1)), positions.toArray(String[]::new)));
+
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(response.getBody()).contains("\"errors\":{\"newImagePositions\":");
+            assertThat(detail(edited).path("title").asString()).isEqualTo(title);
+            assertThat(imageIds(edited)).isEqualTo(ids);
+        });
+        assertThat(update(edited, placing(keeping(form(auth, "Texto", file("8.jpg", 8)), ids.get(0)), "primera"))
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(imageIds(edited)).isEqualTo(ids);
+    }
+
+    /** Borrar fotos sueltas a la vez tampoco puede dejarla sin ninguna: el segundo borrado ya ve el primero. */
+    @Test
+    void deletePhoto_whenTwoDeletesRace_neverLeavesThePropertyWithoutPhotos() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+        List<String> ids = imageIds(edited);
+
+        List<CompletableFuture<Integer>> deletes = transactionTemplate.execute(transaction -> {
+            jdbcTemplate.queryForObject("select id from property where id = ? for update", String.class, edited.id());
+            List<CompletableFuture<Integer>> sent = ids.stream()
+                    .map(id -> CompletableFuture.supplyAsync(() -> api.exchange("/v1/api/img/" + id, HttpMethod.DELETE,
+                            new HttpEntity<>(auth), String.class).getStatusCode().value()))
+                    .toList();
+            sleep(1500);
+            assertThat(sent).noneMatch(CompletableFuture::isDone);
+            return sent;
+        });
+
+        assertThat(deletes).extracting(CompletableFuture::join).containsExactlyInAnyOrder(204, 409);
+        assertThat(imageIds(edited)).hasSize(1);
+    }
+
     /** El test retiene la fila hasta que los dos guardados están esperando, como en las reservas. */
     @Test
     void update_whenTwoSavesRaceKeepingDifferentPhotos_neverLeavesThePropertyWithoutPhotos() {
@@ -344,6 +415,13 @@ class PropertyLifecycleIntegrationTest {
     private static HttpEntity<MultiValueMap<String, Object>> keeping(
             HttpEntity<MultiValueMap<String, Object>> request, String... ids) {
         List.of(ids).forEach(id -> request.getBody().add("keptImageIds", id));
+        return request;
+    }
+
+    /** Agrega al pedido el lugar final de cada foto nueva. */
+    private static HttpEntity<MultiValueMap<String, Object>> placing(
+            HttpEntity<MultiValueMap<String, Object>> request, String... positions) {
+        List.of(positions).forEach(position -> request.getBody().add("newImagePositions", position));
         return request;
     }
 

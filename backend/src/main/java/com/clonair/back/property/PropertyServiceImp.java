@@ -131,7 +131,8 @@ public class PropertyServiceImp implements PropertyService {
                     List<MultipartFile> newImages = request.images() == null ? List.of() : request.images();
                     List<Image> updatedImages = request.keptImageIds() == null
                             ? imageService.updatePropertyImages(existingProperty, newImages)
-                            : imageService.keepAndAddPropertyImages(existingProperty, request.keptImageIds(), newImages);
+                            : imageService.keepAndAddPropertyImages(existingProperty, request.keptImageIds(), newImages,
+                                    request.newImagePositions());
                     updatedProperty.setImages(updatedImages);
 
                     // Guardar la propiedad actualizada

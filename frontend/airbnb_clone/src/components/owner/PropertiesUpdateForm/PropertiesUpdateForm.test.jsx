@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -130,6 +130,7 @@ describe('editar una propiedad', () => {
       bedroom: '3',
       services: 'parking_lot,kitchen',
       keptImageIds: 'foto-vieja',
+      newImagePositions: '1',
       active: 'false',
     })
   })
@@ -165,6 +166,62 @@ describe('editar una propiedad', () => {
     await screen.findByText('Guardamos los cambios.')
     expect(sent()[0].getAll('keptImageIds')).toEqual(['a', 'c'])
     expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['nueva.jpg'])
+  })
+
+  /** Texto alternativo y dirección de cada foto, en el orden en que se ven. */
+  const shownPhotos = () => within(screen.getByRole('list', { name: 'Fotos en orden' })).getAllByRole('img')
+    .map((image) => [image.alt, image.getAttribute('src').split('/').at(-1)])
+
+  it('ordena con el teclado, sin perder el foco, y elige una foto nueva como portada', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(...ownProperties([{ ...stored, imageIds: ['a', 'b', 'c'] }]), putHandler(ok))
+
+    const forward = await screen.findByRole('button', { name: 'Mover foto 1 después' })
+    forward.focus()
+    await user.keyboard('{Enter}')
+    expect(shownPhotos()).toEqual([['Foto actual 1', 'b'], ['Foto actual 2', 'a'], ['Foto actual 3', 'c']])
+    expect(screen.getByRole('button', { name: 'Mover foto 2 después' })).toHaveFocus()
+    expect(screen.getByText('La foto pasó al lugar 2 de 3.')).toBeInTheDocument()
+    await user.keyboard(' ')
+    expect(shownPhotos().map(([, id]) => id)).toEqual(['b', 'c', 'a'])
+    // En la punta el botón no hace nada, pero conserva el foco.
+    expect(forward).toHaveFocus()
+    expect(forward).toHaveAttribute('aria-disabled', 'true')
+    await user.keyboard('{Enter}')
+    expect(shownPhotos().map(([, id]) => id)).toEqual(['b', 'c', 'a'])
+
+    await user.upload(screen.getByLabelText('Agregar fotos'), [photo('x.jpg'), photo('y.jpg')])
+    expect(await screen.findByRole('img', { name: 'Foto nueva 5' })).toHaveAttribute('src', expect.stringMatching(/^blob:/))
+    await user.click(screen.getByRole('button', { name: 'Usar como portada: foto 5' }))
+    expect(screen.getByRole('button', { name: 'Portada: foto 1' })).toHaveFocus()
+    expect(screen.getByText('La foto es ahora la portada.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mover foto 5 antes' }))
+    expect(shownPhotos().map(([name]) => name))
+      .toEqual(['Foto nueva 1', 'Foto actual 2', 'Foto actual 3', 'Foto nueva 4', 'Foto actual 5'])
+    expect(await seriousViolations()).toEqual([])
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()[0].getAll('keptImageIds')).toEqual(['b', 'c', 'a'])
+    expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['y.jpg', 'x.jpg'])
+    expect(sent()[0].getAll('newImagePositions')).toEqual(['0', '3'])
+  })
+
+  it('una foto quitada no ocupa lugar: la portada es la primera que queda, y mover la saltea', async () => {
+    const user = userEvent.setup()
+    const sent = openAsOwner(...ownProperties([{ ...stored, imageIds: ['a', 'b', 'c'] }]), putHandler(ok))
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto 2' }))
+    await user.click(screen.getByRole('button', { name: 'Mover foto 3 antes' }))
+    expect(screen.getByRole('button', { name: 'Portada: foto 1' })).toBeInTheDocument()
+    expect(shownPhotos()).toEqual(
+      [['Foto actual 1', 'c'], ['Foto actual 2', 'a'], ['Foto actual 3, se quita al guardar', 'b']])
+    await user.click(screen.getByRole('button', { name: 'Quitar foto 1' }))
+    expect(screen.getByRole('button', { name: 'Portada: foto 2' })).toBeInTheDocument()
+    await save(user)
+
+    await screen.findByText('Guardamos los cambios.')
+    expect(sent()[0].getAll('keptImageIds')).toEqual(['a'])
   })
 
   it('sin ninguna foto no llama a la API, y con una nueva manda que no se conserva ninguna', async () => {
@@ -245,6 +302,18 @@ describe('editar una propiedad', () => {
       expect(screen.getByLabelText('Agregar fotos')).toHaveAccessibleDescription(expect.stringContaining(message))
       expect(screen.getByLabelText('Agregar fotos')).toHaveFocus()
       expect(screen.getByLabelText('Título')).toHaveValue('Casa nueva')
+    })
+
+    it('la nombra por el lugar en el que se ve, aunque se haya movido', async () => {
+      const user = userEvent.setup()
+      openAsOwner(
+        ...ownProperties(withPhotos('a', 'b', 'c'), withPhotos('b', 'c')), putHandler(() => problem(400, { images: reason })))
+
+      await user.click(await screen.findByRole('button', { name: 'Mover foto 1 después' }))
+      await save(user)
+
+      await screen.findByRole('alert')
+      expect(screen.getByLabelText('Agregar fotos')).toHaveAccessibleDescription(expect.stringContaining('la foto 2 ya no está'))
     })
 
     it.each([

@@ -71,6 +71,8 @@ function toPropertyForm(formData) {
             // Vacío también se manda: quiere decir que no queda ninguna de las fotos que había.
             const ids = value.length > 0 ? value : [''];
             ids.forEach((id) => form.append(key, id));
+        } else if (key === 'newImagePositions') {
+            value.forEach((position) => form.append(key, position));
         } else if (key === 'serviceTypes' && Array.isArray(value)) {
             const selectedServices = value.map(service => service.toString());
             form.append('services', selectedServices.join(','));
@@ -105,7 +107,10 @@ export async function submitProperty(formData) {
     return await response.json()
 }
 
-/** Guarda los cambios de la propiedad, o lanza ApiError. Quedan las fotos de `keptImageIds`, seguidas de las nuevas. */
+/**
+ * Guarda los cambios de la propiedad, o lanza ApiError. Quedan las fotos de `keptImageIds`, en ese orden, y las nuevas
+ * en los lugares de `newImagePositions`, o al final.
+ */
 export async function updateProperty(id, formData) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
     await requestOrThrow(`/property/${encodeURIComponent(id)}`, {

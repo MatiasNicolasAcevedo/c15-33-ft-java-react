@@ -48,7 +48,7 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
   })
 
   await test.step('agregar una foto y después quitar solo la primera', async () => {
-    const photos = page.getByRole('list', { name: 'Fotos actuales' }).getByRole('img')
+    const photos = page.getByRole('list', { name: 'Fotos en orden' }).getByRole('img')
     await page.getByRole('link', { name: `Editar ${title}` }).click()
     await expect(photos).toHaveCount(1)
     await page.getByLabel('Agregar fotos').setInputFiles({ ...photo, name: 'otra.png' })
@@ -62,6 +62,28 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await expect(photos).toHaveCount(1)
     await expect(photos).toHaveAttribute('src', added!)
     await expect(photos).toHaveJSProperty('naturalWidth', 1)
+  })
+
+  await test.step('elegir otra portada y ordenar con el teclado', async () => {
+    const photos = page.getByRole('list', { name: 'Fotos en orden' }).getByRole('img')
+    const previous = await photos.getAttribute('src')
+    await page.getByLabel('Agregar fotos').setInputFiles([{ ...photo, name: 'dos.png' }, { ...photo, name: 'tres.png' }])
+    await expect(photos).toHaveCount(3)
+    await expect(photos.nth(2)).toHaveJSProperty('naturalWidth', 1)
+    await page.getByRole('button', { name: 'Usar como portada: foto 3' }).click()
+    await expect(photos.nth(1)).toHaveAttribute('src', previous!)
+    await page.getByRole('button', { name: 'Mover foto 2 después' }).press('Enter')
+    await expect(page.getByRole('button', { name: 'Mover foto 3 después' })).toBeFocused()
+    await expectAccessible(page)
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Guardamos los cambios.')).toBeVisible()
+    await expect(photos).toHaveCount(3)
+    await expect(photos.nth(2)).toHaveAttribute('src', previous!)
+    const cover = await photos.nth(0).getAttribute('src')
+
+    await page.goto('/properties')
+    await expect(card.getByRole('img')).toHaveAttribute('src', cover!)
+    await page.getByRole('link', { name: `Editar ${title}` }).click()
   })
 
   await test.step('un archivo que no es una foto se avisa en su campo', async () => {

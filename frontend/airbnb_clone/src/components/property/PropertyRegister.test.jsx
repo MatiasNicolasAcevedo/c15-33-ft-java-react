@@ -232,6 +232,34 @@ describe('alta de propiedad', () => {
     expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['c.jpg'])
   })
 
+  it('publica con la portada y el orden elegidos, sin las fotos quitadas', async () => {
+    const user = userEvent.setup()
+    const sent = openForm()
+
+    await fillForm(user)
+    await uploadRequired(user, screen.getByLabelText('Fotos'), [photo('a.jpg'), photo('b.jpg'), photo('c.jpg')])
+    await user.click(screen.getByRole('button', { name: 'Usar como portada: foto 3' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar foto 2' }))
+    expect(await seriousViolations()).toEqual([])
+    await publish(user)
+
+    await screen.findByText('Publicaste «Cabaña».')
+    expect(sent()[0].getAll('images').map(({ name }) => name)).toEqual(['c.jpg', 'b.jpg'])
+    expect(sent()[0].has('newImagePositions')).toBe(false)
+  })
+
+  it('si se quitan todas las fotos elegidas avisa sin llamar a la API', async () => {
+    const user = userEvent.setup()
+    const sent = openForm()
+
+    await fillForm(user)
+    await user.click(screen.getByRole('button', { name: 'Quitar foto 1' }))
+    await publish(user)
+
+    expect(screen.getByLabelText('Fotos')).toHaveAccessibleDescription(/^elegí al menos una foto/)
+    expect(sent()).toEqual([])
+  })
+
   it('avisa los límites de la API antes de enviar, sin fallas graves de axe', async () => {
     openForm()
 
