@@ -37,4 +37,4 @@ jjwt 0.13.0, sin métodos obsoletos, y las sesiones abiertas siguen valiendo.
 ## Resultado
 - `verify.sh --server` en verde: 452 tests, 95,78 % de líneas. El front no cambió.
 - Un token emitido por cada versión, probado contra la otra: 200 en los dos sentidos, con el mismo encabezado y los mismos campos.
-- PR: PR_LINK · Pendientes → token sin `exp` (Backlog)
+- PR: [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58) · Pendientes → token sin `exp` (Backlog)
