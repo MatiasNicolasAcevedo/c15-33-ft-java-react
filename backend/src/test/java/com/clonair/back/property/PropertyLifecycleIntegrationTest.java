@@ -6,14 +6,15 @@ import com.clonair.back.security.request.LoginRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -39,6 +40,7 @@ import java.util.stream.StreamSupport;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Efectos en la base de crear, editar y borrar propiedades y usuarios por HTTP. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -125,8 +127,8 @@ class PropertyLifecycleIntegrationTest {
 
         JsonNode imageIds = detail(edited).path("imageIds");
         assertThat(imageIds).hasSize(1);
-        assertThat(imageIds.path(0).asText()).isNotEqualTo(edited.imageId());
-        assertThat(photo(imageIds.path(0).asText())).isEqualTo(jpeg(7));
+        assertThat(imageIds.path(0).asString()).isNotEqualTo(edited.imageId());
+        assertThat(photo(imageIds.path(0).asString())).isEqualTo(jpeg(7));
         assertThat(count("image where id = ?", edited.imageId())).isZero();
         assertThat(count("image where id = ? and property_id = ?", other.imageId(), other.id())).isOne();
     }
@@ -140,7 +142,7 @@ class PropertyLifecycleIntegrationTest {
         assertThat(update(edited, form(auth, "Dos fotos", file("test.jpg", 7), file("test.jpg", 8))).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
 
-        assertThat(detail(edited).path("imageIds")).extracting(id -> photo(id.asText()))
+        assertThat(detail(edited).path("imageIds")).extracting(id -> photo(id.asString()))
                 .containsExactlyInAnyOrder(jpeg(7), jpeg(8));
         assertThat(count("image where property_id = ?", edited.id())).isEqualTo(2);
     }
@@ -190,10 +192,10 @@ class PropertyLifecycleIntegrationTest {
         assertThat(update(edited, request).getStatusCode()).isEqualTo(HttpStatus.OK);
 
         JsonNode detail = detail(edited);
-        assertThat(detail.path("title").asText()).isEqualTo("Solo datos");
+        assertThat(detail.path("title").asString()).isEqualTo("Solo datos");
         assertThat(detail.path("value").asDouble()).isEqualTo(250);
-        assertThat(detail.path("services")).extracting(JsonNode::asText).containsExactlyInAnyOrder("KITCHEN", "WIFI");
-        assertThat(detail.path("imageIds")).extracting(JsonNode::asText).containsExactly(edited.imageId());
+        assertThat(detail.path("services")).extracting(JsonNode::asString).containsExactlyInAnyOrder("KITCHEN", "WIFI");
+        assertThat(detail.path("imageIds")).extracting(JsonNode::asString).containsExactly(edited.imageId());
         assertStored(edited, owner);
     }
 
@@ -207,7 +209,7 @@ class PropertyLifecycleIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         PropertyRow stored = findByTitle(title);
-        assertThat(response.getBody().path("id").asText()).isEqualTo(stored.id());
+        assertThat(response.getBody().path("id").asString()).isEqualTo(stored.id());
         assertThat(response.getBody()).isEqualTo(detail(stored));
     }
 
@@ -255,7 +257,7 @@ class PropertyLifecycleIntegrationTest {
         PropertyRow edited = createWithPhotos(auth, 1, 2);
         PropertyRow other = createProperty(auth, "Otra");
         List<String> ids = imageIds(edited);
-        String title = detail(edited).path("title").asText();
+        String title = detail(edited).path("title").asString();
 
         List.of(
                 keeping(form(auth, "Ninguna", new Resource[0]), ""),
@@ -266,7 +268,7 @@ class PropertyLifecycleIntegrationTest {
 
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
             assertThat(response.getBody()).contains("\"errors\":{\"images\":");
-            assertThat(detail(edited).path("title").asText()).isEqualTo(title);
+            assertThat(detail(edited).path("title").asString()).isEqualTo(title);
             assertThat(imageIds(edited)).isEqualTo(ids);
             assertThat(count("image where property_id = ?", other.id())).isOne();
         });
@@ -323,7 +325,7 @@ class PropertyLifecycleIntegrationTest {
     }
 
     private List<String> imageIds(PropertyRow row) {
-        return StreamSupport.stream(detail(row).path("imageIds").spliterator(), false).map(JsonNode::asText).toList();
+        return StreamSupport.stream(detail(row).path("imageIds").spliterator(), false).map(JsonNode::asString).toList();
     }
 
     private ResponseEntity<String> update(PropertyRow row, HttpEntity<MultiValueMap<String, Object>> request) {
@@ -340,7 +342,7 @@ class PropertyLifecycleIntegrationTest {
 
     private List<byte[]> photos(PropertyRow row) {
         return StreamSupport.stream(detail(row).path("imageIds").spliterator(), false)
-                .map(id -> photo(id.asText())).toList();
+                .map(id -> photo(id.asString())).toList();
     }
 
     private static byte[] jpeg(int lastByte) {

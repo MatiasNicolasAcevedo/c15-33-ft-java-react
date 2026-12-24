@@ -17,7 +17,7 @@ docs/                    STATUS · BACKLOG · tasks/ · agents/ · audits/ · ad
 
 ## 2. Stack (versiones reales)
 
-Java 17 (compila también con 21) · Spring Boot 3.5.16 con Tomcat 10.1.63 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · MySQL 8.4 · springdoc 2.10 · Maven Wrapper (Maven 3.9.5) · React 18.2 · Vite 6 · React Router 7 · Tailwind 3 + Material Tailwind · JavaScript (sin TS) · ESLint 8 · Node 24 (`.nvmrc`; funciona con 22.22.2 o posterior).
+Java 17 (compila también con 21) · Spring Boot 4.2.1 con Tomcat 11 · Spring Security + jjwt 0.11.5 · Spring Data JPA (Hibernate, `ddl-auto=update`) · MySQL 8.4 · springdoc 3.3 · Maven Wrapper (Maven 3.9.5) · React 18.2 · Vite 6 · React Router 7 · Tailwind 3 + Material Tailwind · JavaScript (sin TS) · ESLint 8 · Node 24 (`.nvmrc`; funciona con 22.22.2 o posterior).
 
 ## 3. Comandos
 

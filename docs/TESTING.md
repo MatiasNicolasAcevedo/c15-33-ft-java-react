@@ -106,6 +106,8 @@ T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar foto
 
 T-049 agrega [loading.spec.ts](../e2e/tests/loading.spec.ts), que retiene o corta la descarga del código de una pantalla, y `scrollPosition.test.js`. `openPage` crea un router por llamada, como al abrir la página: con uno compartido, la pantalla anterior seguiría a la vista y haría sus pedidos.
 
+T-050 pasa los tests a los paquetes de Boot 4. Una clase nueva que use `TestRestTemplate` necesita `@AutoConfigureTestRestTemplate`, y los JSON se leen con Jackson 3 (`tools.jackson`, `asString()` en lugar de `asText()`). `frameworkErrors_haveTheSameFieldsAsOurs`, en `ErrorHandlingIntegrationTest`, comprueba el formato de los errores que arma Spring.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

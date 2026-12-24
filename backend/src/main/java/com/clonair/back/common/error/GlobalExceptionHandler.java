@@ -1,12 +1,10 @@
 package com.clonair.back.common.error;
 
-import com.fasterxml.jackson.core.exc.InputCoercionException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.apache.tomcat.util.http.fileupload.impl.FileCountLimitExceededException;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.core.Ordered;
@@ -25,6 +23,9 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.InputCoercionException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 @Slf4j
 @RestControllerAdvice
@@ -79,11 +80,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        // Un número fuera de rango llega como causa de una JsonMappingException. Un JSON mal formado no nombra campos.
-        if (exception.getCause() instanceof JsonMappingException mapping && !mapping.getPath().isEmpty()
-                && (mapping instanceof MismatchedInputException || mapping.getCause() instanceof InputCoercionException)
-                && mapping.getPath().get(0).getFieldName() != null) {
-            return invalidFields(Map.of(mapping.getPath().get(0).getFieldName(), INVALID_FORMAT), headers, request);
+        // Con un número fuera de rango, el error es InputCoercionException. Un JSON mal formado no nombra campos.
+        if (exception.getCause() instanceof JacksonException cause && !cause.getPath().isEmpty()
+                && (cause instanceof MismatchedInputException || cause instanceof InputCoercionException)
+                && cause.getPath().get(0).getPropertyName() != null) {
+            return invalidFields(Map.of(cause.getPath().get(0).getPropertyName(), INVALID_FORMAT), headers, request);
         }
         return super.handleHttpMessageNotReadable(exception, headers, status, request);
     }
@@ -96,6 +97,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         exception.getParameterValidationResults().forEach(result -> result.getResolvableErrors().forEach(
                 error -> addError(errors, result.getMethodParameter().getParameterName(), error.getDefaultMessage())));
         return invalidFields(errors, headers, request);
+    }
+
+    /** Los errores que arma Spring (404, 405, 415…) salen con los mismos campos que los propios. */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        if (body instanceof ProblemDetail problem) {
+            ApiProblems.withDefaults(problem, ((ServletWebRequest) request).getRequest().getRequestURI());
+        }
+        return super.createResponseEntity(body, headers, status, request);
     }
 
     // Un mensaje por campo; si hay varios queda siempre el mismo, porque el validador no garantiza el orden.
@@ -128,6 +139,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders()).body(response.getBody());
         }
         return super.handleMaxUploadSizeExceededException(exception, headers, status, request);
+    }
+
+    /** Parámetro que Tomcat no pudo leer. No se registra la excepción: su mensaje incluye el valor, que puede ser una contraseña. */
+    @ExceptionHandler(InvalidParameterException.class)
+    public ResponseEntity<ProblemDetail> invalidParameter(InvalidParameterException exception, HttpServletRequest request) {
+        return exception.getErrorCode() == HttpStatus.CONTENT_TOO_LARGE.value()
+                ? problem(HttpStatus.CONTENT_TOO_LARGE, "El formulario es demasiado grande", request)
+                : problem(HttpStatus.BAD_REQUEST, "No se pudieron leer los parámetros: están mal codificados o son demasiados", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)

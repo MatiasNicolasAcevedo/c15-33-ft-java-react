@@ -10,7 +10,7 @@ import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,7 +29,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -43,6 +44,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Reservas por HTTP con MySQL: reglas, errores, concurrencia y borrados. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -82,11 +84,11 @@ class ReservationIntegrationTest {
         assertThat(body.path("nights").asInt()).isEqualTo(3);
         assertThat(body.path("nightlyPrice").decimalValue()).isEqualByComparingTo("120.5");
         assertThat(body.path("total").decimalValue()).isEqualByComparingTo("361.5");
-        assertThat(body.path("status").asText()).isEqualTo("CONFIRMED");
+        assertThat(body.path("status").asString()).isEqualTo("CONFIRMED");
         assertThat(body.path("cancellable").asBoolean()).isTrue();
         assertThat(jdbcTemplate.queryForMap("""
                 select cast(check_in as char) check_in, cast(check_out as char) check_out, guest_id, total
-                from reservation where id = ?""", body.path("id").asText()))
+                from reservation where id = ?""", body.path("id").asString()))
                 .containsEntry("check_in", START.toString())
                 .containsEntry("check_out", START.plusDays(3).toString())
                 .containsEntry("guest_id", guest.getId())
@@ -185,7 +187,7 @@ class ReservationIntegrationTest {
         ResponseEntity<JsonNode> response = exchange(HttpMethod.POST, RESERVATIONS, guest, body);
 
         assertProblem(response, 400);
-        assertThat(response.getBody().path("errors").path(errorField).asText()).isEqualTo(message);
+        assertThat(response.getBody().path("errors").path(errorField).asString()).isEqualTo(message);
         assertThat(count("property_id = ?", property.getId())).isZero();
     }
 
@@ -222,8 +224,8 @@ class ReservationIntegrationTest {
         Image first = createImage(property);
         Image second = createImage(property);
         String cover = first.getId().compareTo(second.getId()) < 0 ? first.getId() : second.getId();
-        String later = reserve(guest, START.plusDays(5), START.plusDays(6)).getBody().path("id").asText();
-        String sooner = reserve(guest, START, START.plusDays(2)).getBody().path("id").asText();
+        String later = reserve(guest, START.plusDays(5), START.plusDays(6)).getBody().path("id").asString();
+        String sooner = reserve(guest, START, START.plusDays(2)).getBody().path("id").asString();
         reserve(createUser(Role.USER), START.plusDays(8), START.plusDays(9));
         property.setValue(999);
         propertyRepository.save(property);
@@ -231,15 +233,15 @@ class ReservationIntegrationTest {
 
         JsonNode trips = exchange(HttpMethod.GET, RESERVATIONS + "/mine", guest, null).getBody();
 
-        assertThat(trips).extracting(trip -> trip.path("id").asText()).containsExactly(sooner, later);
+        assertThat(trips).extracting(trip -> trip.path("id").asString()).containsExactly(sooner, later);
         JsonNode trip = trips.get(0);
-        assertThat(trip.path("propertyId").asText()).isEqualTo(property.getId());
-        assertThat(trip.path("propertyTitle").asText()).isEqualTo("Reservable");
-        assertThat(trip.path("city").asText()).isEqualTo("Salta");
-        assertThat(trip.path("country").asText()).isEqualTo("Argentina");
-        assertThat(trip.path("imageId").asText()).isEqualTo(cover);
+        assertThat(trip.path("propertyId").asString()).isEqualTo(property.getId());
+        assertThat(trip.path("propertyTitle").asString()).isEqualTo("Reservable");
+        assertThat(trip.path("city").asString()).isEqualTo("Salta");
+        assertThat(trip.path("country").asString()).isEqualTo("Argentina");
+        assertThat(trip.path("imageId").asString()).isEqualTo(cover);
         assertThat(trip.path("propertyActive").asBoolean()).isFalse();
-        assertThat(trip.path("checkIn").asText()).isEqualTo(START.toString());
+        assertThat(trip.path("checkIn").asString()).isEqualTo(START.toString());
         // El precio posterior no cambia lo reservado.
         assertThat(trip.path("total").decimalValue()).isEqualByComparingTo("241");
         assertThat(trips.toString()).doesNotContain(owner.getUsername(), guest.getUsername());
@@ -256,7 +258,7 @@ class ReservationIntegrationTest {
 
         JsonNode trips = exchange(HttpMethod.GET, RESERVATIONS + "/mine", guest, null).getBody();
 
-        assertThat(trips.get(0).path("imageId").asText()).isEqualTo(byId.get(2).getId());
+        assertThat(trips.get(0).path("imageId").asString()).isEqualTo(byId.get(2).getId());
     }
 
     @Test
@@ -269,7 +271,7 @@ class ReservationIntegrationTest {
 
     @Test
     void cancel_whenRepeated_returns204KeepsTheRowAndFreesTheDates() {
-        String id = reserve(guest, START, START.plusDays(2)).getBody().path("id").asText();
+        String id = reserve(guest, START, START.plusDays(2)).getBody().path("id").asString();
 
         assertThat(cancel(guest, id).getStatusCode().value()).isEqualTo(204);
         assertThat(cancel(guest, id).getStatusCode().value()).isEqualTo(204);
@@ -281,7 +283,7 @@ class ReservationIntegrationTest {
 
     @Test
     void cancel_whenItIsNotAllowed_returnsTheReasonAndKeepsTheTrip() {
-        String future = reserve(guest, START, START.plusDays(2)).getBody().path("id").asText();
+        String future = reserve(guest, START, START.plusDays(2)).getBody().path("id").asString();
         String started = store(guest, property, LocalDate.now().minusDays(5), LocalDate.now().plusDays(2));
 
         assertProblem(cancel(null, future), 401);

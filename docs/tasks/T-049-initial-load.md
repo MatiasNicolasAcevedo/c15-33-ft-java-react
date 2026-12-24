@@ -1,5 +1,5 @@
 # T-049 · Acelerar la carga y detalles del front
-- Estado: En revisión · Prioridad: P3 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha · Prioridad: P3 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/project-thread-h8h5v7`, la que asigna el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

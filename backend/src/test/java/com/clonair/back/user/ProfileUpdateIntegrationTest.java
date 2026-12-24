@@ -2,7 +2,7 @@ package com.clonair.back.user;
 
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.jwt.JwtService;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -11,7 +11,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -30,6 +31,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** PUT /user/{id} por HTTP y contra la base: quién edita, qué se guarda y qué no se puede tocar. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -55,8 +57,8 @@ class ProfileUpdateIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().get("id").asText()).isEqualTo(self.getId());
-        assertThat(response.getBody().get("firstname").asText()).isEqualTo("Ñandú");
+        assertThat(response.getBody().get("id").asString()).isEqualTo(self.getId());
+        assertThat(response.getBody().get("firstname").asString()).isEqualTo("Ñandú");
         assertThat(response.getBody().has("password")).isFalse();
         assertThat(row(self)).containsEntry("firstname", "Ñandú").containsEntry("lastname", "Nuevo")
                 .containsEntry("country", "Uruguay").containsEntry("contact", "+598 99 123 456")
@@ -144,7 +146,7 @@ class ProfileUpdateIntegrationTest {
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().get("errors").fieldNames()).toIterable().containsExactly(field);
+        assertThat(response.getBody().get("errors").propertyNames()).containsExactly(field);
         assertThat(row(self)).isEqualTo(before);
     }
 
