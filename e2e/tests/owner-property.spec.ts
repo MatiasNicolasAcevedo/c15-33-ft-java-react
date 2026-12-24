@@ -17,7 +17,7 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
   await loginAsDemoOwner(page)
 
   await test.step('publicar', async () => {
-    await openFromMenu(page, 'Registrar una Propiedad')
+    await openFromMenu(page, 'Publicar una propiedad')
     await page.getByLabel('Título').fill(title)
     await page.getByLabel('Descripción').fill('Con vista al lago.')
     await page.getByLabel('Fotos').setInputFiles(photo)

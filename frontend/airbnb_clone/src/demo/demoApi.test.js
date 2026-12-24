@@ -189,6 +189,15 @@ describe('API simulada de la demo online', () => {
     expect(await getAllProperties()).toHaveLength(12)
   })
 
+  it.each([
+    ['de una versión sin número', { users: [], reservations: [] }],
+    ['de otra versión', { version: 0, users: [], properties: [], reservations: [] }],
+  ])('empieza de nuevo si los datos guardados son %s', async (_name, saved) => {
+    localStorage.setItem('clonair-demo', JSON.stringify(saved))
+
+    expect(await getAllProperties()).toHaveLength(12)
+  })
+
   it('avisa si el navegador no tiene lugar para guardar', async () => {
     await enter('guest')
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('', 'QuotaExceededError') })

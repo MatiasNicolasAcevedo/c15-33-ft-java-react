@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -132,6 +132,12 @@ describe('alta de propiedad', () => {
     expect(screen.getByRole('button', { name: 'Iniciar Sesión' })).toBeInTheDocument()
     expect(localStorage.getItem('token')).toBeNull()
     expect(screen.getByLabelText('Título')).toHaveValue('Cabaña')
+  })
+
+  it('los países se eligen en español', async () => {
+    openForm()
+
+    expect(within(await screen.findByLabelText('País')).getByRole('option', { name: 'Brasil' })).toHaveValue('Brazil')
   })
 
   it.each(['Título', 'Descripción', 'Fotos', 'Precio por noche (USD)', 'País', 'Ciudad', 'Categoría', 'Subcategoría',

@@ -30,6 +30,21 @@ test('la portada avisa que es una demo y muestra las 12 propiedades con su foto'
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
 })
 
+test('la banda aparece junto con la página, sin moverla', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('header, main') && !document.querySelector('aside[aria-label="Demo"]')) {
+        document.documentElement.dataset.withoutBanner = 'true'
+      }
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.reload()
+
+  await expect(page.getByRole('complementary', { name: 'Demo' })).toBeVisible()
+  await expect(page.getByRole('main')).toBeVisible()
+  await expect(page.locator('html')).not.toHaveAttribute('data-without-banner')
+})
+
 test('un huésped entra en un clic, reserva y ve su viaje después de recargar', async ({ page }) => {
   await enterAs(page, 'Huésped')
   await expectSession(page, 'Huésped')
