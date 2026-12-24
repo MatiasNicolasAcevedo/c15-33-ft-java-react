@@ -1,20 +1,18 @@
 import { Logo } from "../shared";
-import { Button, Menu, MenuHandler, MenuItem, MenuList, Typography } from "@material-tailwind/react";
+import { Button, Typography } from "@material-tailwind/react";
 import  { useEffect, useRef, useState } from 'react';
 import { Search } from "../search/Search";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
-import Forms from "../forms/Forms";
-import { useNavigate } from "react-router-dom";
+import { AuthDialog } from "../forms/AuthDialog";
+import { AccountMenu } from "./AccountMenu";
 import { useAuth } from "../../context/authContext";
 
 
 export const NavBar = ({ hideSearch }) => {      
    
 
-    const { user, logoutUser, isAdmin, isOwner } = useAuth()
-
-    const navigate = useNavigate();
+    const { user } = useAuth()
 
     const [isSearchOpen, setIsSearchOpen] = useState(false);
         
@@ -23,6 +21,10 @@ export const NavBar = ({ hideSearch }) => {
 
     const [openSignUp, setOpenSignUp] = useState(false);
     const handleOpenSignUp = () => setOpenSignUp((cur) => !cur);
+
+    // Mientras se descarga el diálogo se pueden tocar los dos botones: vale el último.
+    const showLogin = () => { setOpenLogin(true); setOpenSignUp(false); };
+    const showSignUp = () => { setOpenSignUp(true); setOpenLogin(false); };
     
 
     // Al entrar, el botón que abrió el diálogo ya no existe: el foco pasa al menú de la cuenta.
@@ -78,28 +80,17 @@ export const NavBar = ({ hideSearch }) => {
                     <div className={`flex flex-row gap-px md:gap-4 ${user ? "" : "w-full justify-center sm:w-auto"}`}> 
                         {!user ? 
                         <div className="flex items-center gap-2">
-                            <Button variant="text" className="rounded-full" onClick={handleOpenSignUp}>Registrarse</Button>
-                            <Button variant="outlined" className="rounded-full" onClick={handleOpenLogin}>Iniciar Sesión</Button>
+                            <Button variant="text" className="rounded-full" onClick={showSignUp}>Registrarse</Button>
+                            <Button variant="outlined" className="rounded-full" onClick={showLogin}>Iniciar Sesión</Button>
                         </div> 
                         :
                         <div className="flex items-center gap-2">
                             <Typography>
                                 Bienvenido: {user ? user.firstname : ""}
                             </Typography>
-                            <Menu lockScroll>
-                                <MenuHandler ref={menuButton}>
-                                    <Button variant="outlined" className="rounded-full">Menu</Button>
-                                </MenuHandler>
-                                <MenuList>
-                                    {isAdmin && <MenuItem onClick={() => navigate("/admin-panel")}>Panel Admin</MenuItem>}
-                                    {isOwner && <MenuItem onClick={() => navigate("/property-register")}>Publicar una propiedad</MenuItem>}
-                                    {!isAdmin && <MenuItem onClick={() => navigate("/trips")}>Mis viajes</MenuItem>}
-                                    <MenuItem onClick={() => navigate("/account-settings")}>Cuenta</MenuItem>
-                                    <MenuItem onClick={() => { logoutUser(); navigate("/"); }}>Cerrar Sesión</MenuItem>
-                                </MenuList>
-                            </Menu>
+                            <AccountMenu ref={menuButton}/>
                         </div>}
-                        <Forms
+                        <AuthDialog
                             openLogin={openLogin}
                             openSignUp={openSignUp}
                             handleOpenLogin={handleOpenLogin}

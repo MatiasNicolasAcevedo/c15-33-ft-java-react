@@ -20,7 +20,7 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['tailwind.config.js', 'postcss.config.js', 'demo.vite.js'],
+      files: ['tailwind.config.js', 'postcss.config.js', 'demo.vite.js', 'retry.vite.js'],
       env: { node: true },
     },
   ],

@@ -191,6 +191,10 @@ describe('Filtros del catálogo', () => {
       ['1.500', '1500'],
       ['1,500.50', '1500.5'],
       ['$ 1.000.000', '1000000'],
+      ['0.999', '0.999'],
+      ['0,999', '0.999'],
+      ['.125', '0.125'],
+      ['0.0000019', '0.000001'],
     ])('pegar «%s» filtra desde %s', async (pasted, price) => {
       server.use(http.get(`${API_URL}/property`, () => HttpResponse.json(properties)))
       const user = userEvent.setup()
