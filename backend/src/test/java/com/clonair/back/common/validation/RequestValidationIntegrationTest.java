@@ -5,7 +5,7 @@ import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,7 +15,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -40,6 +41,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Datos inválidos por HTTP: 400 con el campo en `errors` y nada guardado. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -320,9 +322,9 @@ class RequestValidationIntegrationTest {
     private void assertInvalid(ResponseEntity<JsonNode> response, String... fields) {
         assertBadRequest(response);
         JsonNode errors = response.getBody().path("errors");
-        assertThat(errors.fieldNames()).toIterable().containsExactlyInAnyOrder(fields);
+        assertThat(errors.propertyNames()).containsExactlyInAnyOrder(fields);
         // Los mensajes son para quien usa la API: ni vacíos ni con clases internas.
-        assertThat(errors).allSatisfy(message -> assertThat(message.asText()).isNotBlank().doesNotContain("java"));
+        assertThat(errors).allSatisfy(message -> assertThat(message.asString()).isNotBlank().doesNotContain("java"));
     }
 
     private Map<String, String> registration() {

@@ -37,6 +37,12 @@ class ApplicationPropertiesTest {
         assertThat(environment.getProperty("spring.jpa.show-sql", Boolean.class)).isTrue();
     }
 
+    /** Los tests de integración usan application-test.properties: acá se comprueba la configuración real. */
+    @Test
+    void health_doesNotExposeProbes() throws IOException {
+        assertThat(environment(Map.of()).getProperty("management.endpoint.health.probes.enabled", Boolean.class)).isFalse();
+    }
+
     /** Una propiedad que no existe se ignora en silencio: hay que comprobar que cada una tenga efecto. */
     @Test
     void datasource_usesOnlyPropertiesThatExist() throws IOException {

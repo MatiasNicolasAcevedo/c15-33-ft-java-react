@@ -6,7 +6,7 @@ import com.clonair.back.security.request.LoginRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import com.clonair.back.user.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,7 +14,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -37,6 +38,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Permisos, formatos aceptados y datos expuestos de las imágenes, por HTTP y contra la base. */
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -243,12 +245,12 @@ class ImageOwnershipIntegrationTest {
         JsonNode detail = restTemplate.getForObject(PROPERTIES + "/" + image.propertyId(), JsonNode.class);
         JsonNode catalog = restTemplate.getForObject(PROPERTIES, JsonNode.class);
 
-        assertThat(detail.path("imageIds")).extracting(JsonNode::asText).containsExactly(image.id());
-        assertThat(catalog).filteredOn(item -> image.propertyId().equals(item.path("id").asText()))
+        assertThat(detail.path("imageIds")).extracting(JsonNode::asString).containsExactly(image.id());
+        assertThat(catalog).filteredOn(item -> image.propertyId().equals(item.path("id").asString()))
                 .singleElement()
                 .satisfies(item -> assertThat(item.path("imageIds")).isEqualTo(detail.path("imageIds")));
         ResponseEntity<byte[]> served = restTemplate.getForEntity(
-                IMAGES + "/" + detail.path("imageIds").path(0).asText(), byte[].class);
+                IMAGES + "/" + detail.path("imageIds").path(0).asString(), byte[].class);
         assertThat(served.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(served.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
         assertThat(served.getBody()).isEqualTo(PNG);

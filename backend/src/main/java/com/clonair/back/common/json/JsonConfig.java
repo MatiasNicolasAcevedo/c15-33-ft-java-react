@@ -1,16 +1,16 @@
 package com.clonair.back.common.json;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.DeserializationFeature;
 
 @Configuration
 public class JsonConfig {
 
     /** Por defecto, Jackson lee 1.9 como 1 en un campo entero; así da 400 con el nombre del campo. */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer rejectDecimalsInIntegers() {
-        return builder -> builder.featuresToDisable(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
+    public JsonMapperBuilderCustomizer rejectDecimalsInIntegers() {
+        return builder -> builder.disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
     }
 }

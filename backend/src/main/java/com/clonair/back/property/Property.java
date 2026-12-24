@@ -8,8 +8,6 @@ import com.clonair.back.user.User;
 import jakarta.persistence.*;
 import java.util.List;
 import lombok.Data;
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
 import org.hibernate.annotations.UuidGenerator;
 
 @Data
@@ -39,14 +37,12 @@ public class Property {
     @ManyToOne
     private User user;
 
-    @OneToOne
-    @Cascade(value = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     private Location location;
 
     // La primera es la portada. Las fotos sin posición quedan al final; el id las deja siempre en el mismo orden.
-    @OneToMany(mappedBy = "property")
+    @OneToMany(mappedBy = "property", cascade = CascadeType.ALL)
     @OrderBy("position ASC NULLS LAST, id ASC")
-    @Cascade(value = CascadeType.ALL)
     private List<Image> images;
 
     private int bathroom;

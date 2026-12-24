@@ -6,8 +6,8 @@ import com.clonair.back.security.request.LoginRequest;
 import com.clonair.back.security.request.RegisterRequest;
 import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -15,7 +15,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.*;
 
@@ -33,6 +34,7 @@ import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -134,6 +136,18 @@ class ErrorHandlingIntegrationTest {
                 authenticated(registration("OWNER")), String.class), 404, "/actuator/env");
     }
 
+    /** Errores que arma Spring, no la app: tienen que salir con el mismo formato. */
+    @Test
+    void frameworkErrors_haveTheSameFieldsAsOurs() throws Exception {
+        String login = "/v1/api/auth/login";
+        HttpHeaders xml = new HttpHeaders();
+        xml.setContentType(MediaType.APPLICATION_XML);
+
+        assertProblem(restTemplate.getForEntity(login, String.class), 405, login);
+        assertProblem(restTemplate.postForEntity(login, new HttpEntity<>("<a/>", xml), String.class), 415, login);
+        assertProblem(restTemplate.getForEntity("/v1/api/property/", String.class), 404, "/v1/api/property/");
+    }
+
     @Test
     void errorEndpoint_whenAnonymous_isNotMaskedBySecurity() throws Exception {
         assertProblem(restTemplate.getForEntity("/error", String.class), 500, "/error");
@@ -224,10 +238,10 @@ class ErrorHandlingIntegrationTest {
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
         JsonNode body = objectMapper.readTree(response.getBody());
         assertThat(body.path("status").asInt()).isEqualTo(status);
-        assertThat(body.path("type").asText()).isEqualTo("about:blank");
-        assertThat(body.path("title").asText()).isEqualTo(HttpStatus.valueOf(status).getReasonPhrase());
-        assertThat(body.path("detail").asText()).isNotBlank();
-        assertThat(body.path("instance").asText()).isEqualTo(path);
+        assertThat(body.path("type").asString()).isEqualTo("about:blank");
+        assertThat(body.path("title").asString()).isEqualTo(HttpStatus.valueOf(status).getReasonPhrase());
+        assertThat(body.path("detail").asString()).isNotBlank();
+        assertThat(body.path("instance").asString()).isEqualTo(path);
         assertThat(body.has("trace")).isFalse();
         assertThat(body.has("exception")).isFalse();
         return body;
