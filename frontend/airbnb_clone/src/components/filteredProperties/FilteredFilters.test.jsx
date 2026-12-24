@@ -162,6 +162,7 @@ describe('Filtros del catálogo', () => {
       ['un mínimo con centavos', '500.01', undefined, ['Casa de 1000', 'Casa de 1500', 'Casa de 2500']],
       ['centavos con coma', undefined, '99,90', []],
       ['puntos de miles', '1.500', undefined, ['Casa de 1500', 'Casa de 2500']],
+      ['un mínimo sin cifras no filtra', '.', undefined, properties.map(({ title }) => title)],
       ['el mínimo vacío no filtra', '', undefined, properties.map(({ title }) => title)],
     ])('%s', async (_name, min, max, titles) => {
       server.use(http.get(`${API_URL}/property`, () => HttpResponse.json(properties)))
@@ -190,7 +191,6 @@ describe('Filtros del catálogo', () => {
       ['1.500', '1500'],
       ['1,500.50', '1500.5'],
       ['$ 1.000.000', '1000000'],
-      ['.', '0'],
     ])('pegar «%s» filtra desde %s', async (pasted, price) => {
       server.use(http.get(`${API_URL}/property`, () => HttpResponse.json(properties)))
       const user = userEvent.setup()
@@ -202,7 +202,7 @@ describe('Filtros del catálogo', () => {
 
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Filtrar' }))
 
-      await waitFor(() => expect(input).toHaveValue(price))
+      expect(await screen.findByText(`Desde $${price}`, { exact: false })).toBeInTheDocument()
     })
   })
 })

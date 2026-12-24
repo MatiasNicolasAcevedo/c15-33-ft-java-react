@@ -12,7 +12,8 @@ export const useLateScrollRestoration = (router) => {
     let stop = () => {}
 
     const follow = (state) => {
-      if (state.location === location) return
+      // Al abrir una dirección, la posición se sabe recién cuando llegó el código de la pantalla.
+      if (!state.initialized || state.location === location) return
       location = state.location
       stop()
       const position = state.restoreScrollPosition

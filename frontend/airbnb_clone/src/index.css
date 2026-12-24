@@ -7,3 +7,13 @@
   position: relative;
   z-index: 60;
 }
+
+/* Con el código ya descargado, el cambio de pantalla es inmediato: el aviso solo aparece si demora. */
+.navigation-notice {
+  animation: navigation-notice 1s 300ms infinite alternate backwards;
+}
+
+@keyframes navigation-notice {
+  from { visibility: hidden; opacity: 0.4; }
+  1%, to { visibility: visible; opacity: 1; }
+}

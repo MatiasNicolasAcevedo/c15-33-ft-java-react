@@ -136,7 +136,7 @@ Los GET de propiedades e imágenes son públicos, salvo los de una propiedad ina
 | `PUT user/{id}` | 401 | solo el propio | 403 | ✅ | solo el propio |
 | `DELETE user/{id}` | 401 | 403 | 403 | 403 | ✅ |
 
-**Pantallas.** `src/routes/ProtectedRoute.jsx` las aplica en `Routes.jsx` y las comprueba `Routes.test.jsx`. Es una ayuda de uso: la seguridad la da la API.
+**Pantallas.** `src/routes/ProtectedRoute.jsx` las aplica en `Routes.jsx` y las comprueba `Routes.test.jsx`. Es una ayuda de uso: la seguridad la da la API. Salvo la portada, cada pantalla es un archivo aparte que se descarga al abrirla: mientras tanto sigue a la vista la anterior o, al entrar por su dirección, el encabezado con «Cargando…». Si no llega (por ejemplo, tras publicar una versión nueva), la página de error ofrece recargar.
 
 | Pantalla | Sin sesión | USER | OWNER | ADMIN |
 |---|---|---|---|---|

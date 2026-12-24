@@ -104,6 +104,8 @@ T-045 agrega `scripts/check-demo-build.sh`, que falla si el build normal contien
 
 T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar fotos, y a `ImageOwnershipIntegrationTest` una foto válida junto a una inválida. En el front, `problem(400, { campo: motivo })` de `src/test/session.js` responde como la API cuando nombra los campos.
 
+T-049 agrega [loading.spec.ts](../e2e/tests/loading.spec.ts), que retiene o corta la descarga del código de una pantalla, y `scrollPosition.test.js`. `openPage` crea un router por llamada, como al abrir la página: con uno compartido, la pantalla anterior seguiría a la vista y haría sus pedidos.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

@@ -1,11 +1,12 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-048**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-050**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-046](tasks/T-046-form-errors-photos.md) · Errores por campo, teléfono del registro y fotos de a una · [PR #52](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/52).
+- [T-049](tasks/T-049-initial-load.md) · Código por pantalla y detalles del front (F-6).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -54,10 +55,6 @@ Nada por ahora.
 - Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
 - El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
-**De T-045** (opcionales de su revisión)
-- Al volver a escribir en la misma pestaña una dirección ya visitada, el detalle recupera la posición de aquella visita (`Root.jsx`).
-- Pegar «99.90» en el filtro de precio queda en 9990 (`Filters.jsx`).
-
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 
@@ -77,6 +74,9 @@ Nada por ahora.
 - En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
 - `DELETE img/{id}` permite borrar la última foto de una propiedad; ninguna pantalla lo usa.
 
+**De T-049**
+- Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
+
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
@@ -92,7 +92,6 @@ Nada por ahora.
 - 🧠 Token en cookie `HttpOnly` (S-8, ADR) · 🧠 Panel admin con permisos reales
 
 **P3 Pulir**
-- 🤖 Code splitting por ruta (F-6)
 - 🧠 Migración gradual a TypeScript (F-7) · 🤖 Limpiar comentarios didácticos y nombres mezclados (Q-3)
 - 🧠 `v1.0.0`
 - 🧠 Evaluar mover a `client/` + `server/` ([ADR 0004](adr/0004-keep-folder-layout.md))
