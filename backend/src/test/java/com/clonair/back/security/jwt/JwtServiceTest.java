@@ -154,6 +154,16 @@ class JwtServiceTest {
                 .isInstanceOf(JwtException.class);
     }
 
+    /** La app siempre pone el vencimiento: sin él, el token valdría para siempre. */
+    @Test
+    void isTokenValid_whenItNeverExpires_returnsFalse() {
+        String secret = secret(32, (byte) 1);
+        String token = Jwts.builder().subject("owner@example.test")
+                .signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret))).compact();
+
+        assertThat(new JwtService(secret, ONE_DAY_MILLIS).isTokenValid(token, user("owner@example.test"))).isFalse();
+    }
+
     @Test
     void isTokenValid_whenContentWasChanged_throwsJwtException() {
         JwtService service = new JwtService(secret(32, (byte) 1), ONE_DAY_MILLIS);

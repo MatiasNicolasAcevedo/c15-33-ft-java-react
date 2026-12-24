@@ -201,8 +201,7 @@ public class ImageServiceImp implements ImageService{
         }
         Image image = getOne(id);
         Property property = image.getProperty();
-        if (property == null || property.getUser() == null
-                || !property.getUser().getUsername().equals(current.getUsername())) {
+        if (property == null || !property.isOwnedBy(current.getUsername())) {
             throw new ForbiddenException("No tiene permiso para modificar esta imagen");
         }
         return image;

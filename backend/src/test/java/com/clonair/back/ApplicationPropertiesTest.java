@@ -43,6 +43,11 @@ class ApplicationPropertiesTest {
         assertThat(environment(Map.of()).getProperty("management.endpoint.health.probes.enabled", Boolean.class)).isFalse();
     }
 
+    @Test
+    void formBodies_areNotReadBeforeTheApp() throws IOException {
+        assertThat(environment(Map.of()).getProperty("spring.mvc.formcontent.filter.enabled", Boolean.class)).isFalse();
+    }
+
     /** Una propiedad que no existe se ignora en silencio: hay que comprobar que cada una tenga efecto. */
     @Test
     void datasource_usesOnlyPropertiesThatExist() throws IOException {

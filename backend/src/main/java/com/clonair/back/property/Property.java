@@ -55,6 +55,11 @@ public class Property {
     @Enumerated(EnumType.STRING)
     private List<ServiceType> serviceTypes;
 
+    /** La columna admite que falte el dueño: esa propiedad no es de nadie. */
+    public boolean isOwnedBy(String username) {
+        return user != null && user.getUsername().equals(username);
+    }
+
     /** Las inactivas solo las ven su dueño y un ADMIN. {@code viewer} es null si no hay sesión. */
     public boolean isVisibleTo(User viewer) {
         return active || viewer != null

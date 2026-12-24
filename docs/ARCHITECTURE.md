@@ -93,7 +93,7 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | Endpoint | Pantalla (front) | Estado |
 |---|---|---|
 | `POST auth/register`, `POST auth/login` | `components/forms/Forms.jsx` | Registro 201 + token, con teléfono (`contact`) opcional; login 200 + token/role. Registro público solo USER/OWNER; ADMIN solo con `scripts/create-admin.sh`, en local. |
-| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
+| `GET property` | Home `shared/CardContainer` y filtros | Público (sin token). Muestra `hostName` (nombre del dueño, o «Anfitrión» si falta), nunca su mail. Las inactivas solo las ven su dueño y ADMIN |
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
 | `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 con la propiedad, como en su detalle; OWNER. Reglas en `PropertyRequest` |

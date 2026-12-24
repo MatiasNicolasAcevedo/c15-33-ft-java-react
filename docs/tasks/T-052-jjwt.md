@@ -1,5 +1,5 @@
 # T-052 · Actualizar jjwt 0.11 a 0.13
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecho · Prioridad: P1 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/jjwt-0-13-179810171911809`, nombre que acepta el entorno (apilada sobre T-051) · Depende de: T-051 · Spec/ADR: [0002](../adr/0002-migration-path.md), [0003](../adr/0003-jwt-stateless-auth.md)
 - Revisa: 🧠 sesión nueva

@@ -54,12 +54,15 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Un error de JavaScript, sin efecto a la vista, al salir de una pantalla con la barra de ambientes.
 - Las fotos de una propiedad inactiva ya no se ven con solo conocer su dirección: las ven su dueño, un ADMIN y quien tiene un viaje ahí.
 - Reservar con una cuenta que se borra en ese momento da 401, y una propiedad sin dueño, 404; antes daban 500.
+- Una propiedad guardada sin dueño ya no rompe el catálogo: figura con «Anfitrión», y solo un ADMIN puede borrarla.
+- Un token de sesión sin vencimiento da 401, y un `PUT` con un formulario mal codificado, el mismo error que uno bien formado; antes daban 500.
 - Reservar para «1.9» huéspedes da 400 en lugar de guardar 1, y un número fuera de rango dice qué campo es.
 - `dev.sh` termina al cortarlo mientras espera al back.
 - Al abrir una pantalla se empieza desde arriba, también al escribir su dirección, y al volver atrás la lista recupera la posición.
 - Los países se leen en español en las tarjetas, el detalle, los viajes y los formularios.
-- El filtro de precio acepta centavos y puntos de miles («99,90», «1.500»): antes «99.90» quedaba en 9990.
+- El filtro de precio acepta centavos y puntos de miles («99,90», «1.500»), y lee «0.999» como menos de 1: antes «99.90» quedaba en 9990.
 - Al volver a escribir la dirección de una página ya visitada, empieza arriba.
+- El dueño ve las fechas ocupadas de su propiedad inactiva: antes la app las pedía sin su sesión y la API respondía 404.
 - Si una foto se borró desde otra pestaña, la edición dice cuál es. Un error en los servicios también recibe el foco.
 - El filtro de precio acepta un mínimo mayor que 1000, y los valores inválidos en la URL no filtran.
 
