@@ -1,5 +1,5 @@
 # T-044 · Publicar una demo online
-- Estado: Hecha (PR #49 mergeado; la publicación sigue en T-058) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #49 mergeado; publicada con T-058) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `feat/T-044-online-demo` (desde `main` actualizado) · Depende de: T-037, T-039 y T-042 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -44,7 +44,7 @@ Un enlace público muestra los recorridos principales y deja claro qué es simul
 
 ## Criterios de aceptación
 - [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia (2026-12-23): 409 tests del back (95,15 % de líneas) y 364 del front (94,12 %; en `main`, 94,19 %: la diferencia es el arranque en `main.jsx`, que no se mide con tests unitarios y se recorre en `online-demo.spec.ts`)
-- [ ] El enlace público abre y se puede recargar en un detalle. Se comprueba al publicar, después del merge
+- [x] El enlace público abre y se puede recargar en un detalle. Evidencia (2026-12-24): las 12 pruebas de `online-demo.spec.ts` contra el sitio publicado, en Chromium, a 1280 y 375 px; recargar `property-detail/casa-del-lago` da 200
 - [x] Ningún dato escrito en la demo sale del navegador. Evidencia: `online-demo.spec.ts` falla si la página hace un pedido fuera del sitio o que no sea GET, a 1280 y 375 px
 
 ## Notas de implementación
@@ -57,4 +57,4 @@ Un enlace público muestra los recorridos principales y deja claro qué es simul
 - **Publicación:** en este fork no se puede activar GitHub Pages. Ver [T-058](T-058-demo-repo.md).
 
 ## Resultado
-- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online, con dirección prevista `https://matiasnicolasacevedo.github.io/c15-33-ft-java-react/` (sin publicar hasta activar Pages) · Pendientes → el README la muestra en T-043
+- PR: [PR #49](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/49) · Qué cambió: demo online, publicada en https://matiasnicolasacevedo.github.io/clonair-demo/ (T-058) · Pendientes → el README la muestra en T-043

@@ -4,8 +4,7 @@
 
 ## En revisión
 
-- [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-058](tasks/T-058-demo-repo.md) · Preparar la demo para publicarla desde otro repositorio · [PR #64](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/64).
+Nada.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -31,7 +30,7 @@ Completa. Solo falta publicar la versión, con T-014 hecha: 👤 el dueño, o un
 
 Pedida por el dueño el 2026-12-23: que la app se vea terminada, con lo simulado a la vista. Ordenada por impacto para quien la prueba.
 
-Queda T-043: su PR #50 trae todo menos el enlace a la demo, que se agrega al README cuando esté publicada (T-058: en este fork no se puede activar GitHub Pages).
+Completa. Falta publicar `v0.2.0`, después de `v0.1.0`: pasos en [`releases/v0.2.0.md`](releases/v0.2.0.md).
 
 `v0.1.0` se publica sobre el commit que indican [sus notas](releases/v0.1.0.md), anterior a esta iteración: estas tareas no esperan al tag, y sus cambios van en una sección nueva de `CHANGELOG.md`, no en la de `0.1.0`.
 
@@ -39,7 +38,7 @@ Queda T-043: su PR #50 trae todo menos el enlace a la demo, que se agrega al REA
 
 ## Bloqueadas
 
-- 👤 Publicar la demo: falta que el dueño decida si crea un repositorio aparte, `clonair-demo`. Pasos y workflow en [`demo-repo/`](demo-repo/README.md).
+Nada.
 
 ## Backlog (sin refinar, después de la iteración 4 salvo decisión del dueño)
 
@@ -96,4 +95,4 @@ Queda T-043: su PR #50 trae todo menos el enlace a la demo, que se agrega al REA
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054, T-055, T-056 y T-057, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-043, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054, T-055, T-056, T-057 y T-058, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
