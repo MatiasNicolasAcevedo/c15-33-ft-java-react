@@ -1,12 +1,13 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-054**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-057**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-052](tasks/T-052-jjwt.md) · jjwt 0.11.5 → 0.13.0 · [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58).
 - [T-053](tasks/T-053-rest-test-client.md) · Tests del back con `RestTestClient` · [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59), después de #58.
+- [T-055](tasks/T-055-on-demand-dialogs.md) · Diálogos y menú que se descargan al abrirlos, y detalles de T-047 y T-049.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -53,7 +54,6 @@ Nada por ahora.
 
 **De T-047**
 - Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
-- El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
@@ -78,11 +78,6 @@ Nada por ahora.
 - El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
 - Para Flyway: la clave única de `property.location_id` se llama `UKsn1…` en una base nueva y `UK_sn1…` en una anterior.
 - Un `PUT` `x-www-form-urlencoded` con un `%` mal formado da 500 en lugar de 400; ya pasaba antes.
-
-**De T-049**
-- Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
-- Si falla la descarga de una pantalla y se elige «Volver a Inicio», abrirla otra vez da error hasta recargar: React Router guarda la promesa rechazada de `lazy` (opcional de su revisión).
-- «0.999» en el filtro de precio se lee como 999 (opcional de su revisión).
 
 **De T-050**
 - jjwt 0.13 todavía usa Jackson 2, que queda en el proyecto solo para eso y para springdoc.

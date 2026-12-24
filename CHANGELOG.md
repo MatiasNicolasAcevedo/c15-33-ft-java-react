@@ -22,7 +22,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 
 ### Cambiado
 - Publicar pide la ciudad, usa el mismo formulario que la edición y termina en el detalle de la propiedad, con un aviso.
-- La app descarga cada pantalla recién al abrirla: la carga inicial baja de 308 a 267 kB comprimidos. Si una pantalla demora, la anterior sigue a la vista con un aviso.
+- La app descarga cada pantalla, los diálogos y el menú recién al abrirlos: la carga inicial baja de 308 a 174 kB comprimidos. Si algo demora, lo avisa; si no llega, se puede reintentar sin recargar la página.
 - El registro y los formularios de propiedades muestran en cada campo por qué no es válido.
 - «Propiedades» marca las inactivas y permite publicar otra.
 - El panel de ADMIN está en español, sin identificadores, busca por nombre, apellido o mail y en celular usa tarjetas.
