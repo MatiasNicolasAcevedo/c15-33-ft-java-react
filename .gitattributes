@@ -1,0 +1,10 @@
+# Finales de línea LF en todos los sistemas: con CRLF, los scripts y backend/mvnw no corren en Linux ni en Docker.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.jar binary
+*.gif binary
+*.jpg binary
+*.png binary
+*.webp binary

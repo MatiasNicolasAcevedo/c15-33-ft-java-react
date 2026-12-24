@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@material-tailwind/react";
-import { getImageUrl } from "../../../services/config";
 import { placeText } from "../../countries/countryNames";
+import { PropertyPhoto } from "../../shared";
 import { formatDate, formatStay } from "../../reservation/reservationDates";
 import { formatPrice, guestsText, nightsText } from "../../reservation/reservationText";
 
@@ -12,7 +12,7 @@ export const TripCard = ({ trip, tag, onCancel }) => {
   return (
     <li className="flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-white sm:flex-row">
       {imageId
-        ? <img src={getImageUrl(imageId)} alt="" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
+        ? <PropertyPhoto id={imageId} active={propertyActive} alt="" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
         : <div className="h-44 w-full bg-gray-200 sm:h-auto sm:w-56" />}
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1 p-4">
         {tag && <p className="rounded-full bg-gray-200 px-3 py-0.5 text-sm text-gray-900">{tag}</p>}

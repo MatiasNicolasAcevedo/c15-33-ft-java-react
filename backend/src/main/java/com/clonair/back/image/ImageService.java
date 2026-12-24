@@ -10,6 +10,9 @@ public interface ImageService {
        
     public Image getOne(String id) throws Exception;
     
+    /** Una foto se ve si se ve su propiedad, o si quien pide tiene un viaje ahí. Si no, NotFoundException. */
+    public Image getVisible(String id);
+
     public Image saveOne(MultipartFile input) throws Exception;
     
     public Image updateOne(MultipartFile input, String id) throws Exception;

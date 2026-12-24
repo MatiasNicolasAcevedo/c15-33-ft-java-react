@@ -10,3 +10,4 @@ export * from "./ConfirmDeleteDialog";
 export * from "./Logo";
 export * from "./PropertyGrid";
 export * from "./FieldError";
+export * from "./PropertyPhoto";

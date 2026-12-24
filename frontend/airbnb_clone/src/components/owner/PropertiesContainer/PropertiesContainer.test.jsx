@@ -9,6 +9,7 @@ import { API_URL } from '../../../services/config'
 import { findFocusedDialog } from '../../../test/dialog'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
+import { privatePhotoHandler } from '../../../test/photos'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 
 const token = tokenFor(ana.username)
@@ -76,10 +77,11 @@ describe('Propiedades del dueño', () => {
 
   it('marca solo las inactivas y ofrece publicar otra, sin fallas graves de axe', async () => {
     openAsOwner(http.get(ownPropertiesUrl, () =>
-      HttpResponse.json([property('1', 'Casa'), property('2', 'Cabaña', { active: false })])))
+      HttpResponse.json([property('1', 'Casa'), property('2', 'Cabaña', { active: false })])), privatePhotoHandler(token))
 
     expect(await screen.findByRole('link', { name: /Cabaña Mar del Plata, Argentina.*Inactiva/ })).toBeVisible()
     expect(screen.getAllByText('Inactiva')).toHaveLength(1)
+    await waitFor(() => expect(screen.getByRole('img', { name: 'Foto de Cabaña' })).toHaveAttribute('src', expect.stringMatching(/^blob:/)))
     expect(screen.getByRole('heading', { name: 'Propiedades' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Publicar una propiedad' })).toHaveAttribute('href', '/property-register')
     expect(await seriousViolations()).toEqual([])

@@ -83,7 +83,7 @@ export const DetailContainerCard = () => {
               city={location.city}
               country={location.country}
             />
-            <DetailGallery title={title} imageIds={imageIds} />
+            <DetailGallery title={title} imageIds={imageIds} active={active} />
             <div 
               className="
                 grid 

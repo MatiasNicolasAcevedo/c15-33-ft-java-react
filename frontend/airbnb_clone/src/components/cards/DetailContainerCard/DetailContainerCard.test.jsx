@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -8,7 +8,8 @@ import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
-import { problem } from '../../../test/session'
+import { privatePhotoHandler } from '../../../test/photos'
+import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 
 const property = {
   id: 'property-test-1',
@@ -212,6 +213,16 @@ describe('Detalle abierto desde un enlace', () => {
     openDetail()
 
     expect(await screen.findByText('No disponible')).toBeVisible()
+  })
+
+  it('al dueño le muestra las fotos de su propiedad inactiva', async () => {
+    const token = tokenFor(ana.username)
+    localStorage.setItem('token', token)
+    server.use(profileHandler(ana, token), privatePhotoHandler(token))
+    renderDetail({ active: false })
+
+    const photo = await screen.findByRole('img', { name: 'Foto de Casa de prueba' })
+    await waitFor(() => expect(photo).toHaveAttribute('src', expect.stringMatching(/^blob:/)))
   })
 
   it('muestra una propiedad pública aunque el token guardado haya vencido', async () => {

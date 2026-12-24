@@ -8,6 +8,7 @@ import { AuthProvider } from '../../../context/authContext'
 import { API_URL } from '../../../services/config'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
+import { privatePhotoHandler } from '../../../test/photos'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 import { uploadRequired } from '../../../test/upload'
 import { NavBar } from '../../navbar/NavBar'
@@ -87,6 +88,13 @@ describe('editar una propiedad', () => {
     expect(screen.getAllByRole('checkbox', { checked: true }).map((box) => box.labels[0].textContent))
       .toEqual(['Wi-Fi', 'Estacionamiento', 'Publicada: la ven todos. Si la desmarcás, solo la ves vos.'])
     expect(screen.getByRole('img', { name: 'Foto actual 1' })).toHaveAttribute('src', `${API_URL}/img/foto-vieja`)
+  })
+
+  it('muestra las fotos actuales de una propiedad inactiva', async () => {
+    openAsOwner(...ownProperties([{ ...stored, active: false }]), privatePhotoHandler(token))
+
+    const photo = await screen.findByRole('img', { name: 'Foto actual 1' })
+    await waitFor(() => expect(photo).toHaveAttribute('src', expect.stringMatching(/^blob:/)))
   })
 
   it('«Guardar cambios» manda todos los campos con PUT y muestra lo que quedó guardado', async () => {

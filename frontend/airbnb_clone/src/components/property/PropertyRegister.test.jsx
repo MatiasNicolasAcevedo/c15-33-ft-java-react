@@ -7,6 +7,7 @@ import { AuthProvider } from '../../context/authContext'
 import { API_URL } from '../../services/config'
 import { seriousViolations } from '../../test/axe'
 import { server } from '../../test/msw/server'
+import { privatePhotoHandler } from '../../test/photos'
 import { ana, problem, profileHandler, tokenFor } from '../../test/session'
 import { uploadRequired } from '../../test/upload'
 import { NavBar } from '../navbar/NavBar'
@@ -102,6 +103,7 @@ describe('alta de propiedad', () => {
   it('si se guarda sin publicar, el aviso dice que quedó inactiva', async () => {
     const user = userEvent.setup()
     const sent = openForm(created, { ...cabin, active: false })
+    server.use(privatePhotoHandler(tokenFor(ana.username)))
 
     await fillForm(user)
     await user.click(screen.getByLabelText(/^Publicada/))

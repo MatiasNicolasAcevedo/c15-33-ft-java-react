@@ -30,6 +30,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -253,6 +254,33 @@ class ImageOwnershipIntegrationTest {
         assertThat(served.getBody()).isEqualTo(PNG);
     }
 
+    @Test
+    void read_whenPropertyIsInactive_isHiddenLikeTheProperty() {
+        StoredImage image = createPropertyWithImage(createUser(Role.OWNER));
+        deactivate(image);
+
+        for (HttpHeaders viewer : List.of(new HttpHeaders(),
+                login(createUser(Role.USER)), login(createUser(Role.OWNER)))) {
+            assertProblem(read(IMAGES + "/" + image.id(), viewer), HttpStatus.NOT_FOUND);
+            assertProblem(read(IMAGES + "/" + image.id() + "/url", viewer), HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @Test
+    void read_whenPropertyIsInactive_isVisibleToOwnerAdminAndItsGuests() {
+        User owner = createUser(Role.OWNER);
+        User guest = createUser(Role.USER);
+        StoredImage image = createPropertyWithImage(owner);
+        insertReservation(guest, image.propertyId());
+        deactivate(image);
+
+        for (User viewer : List.of(owner, createUser(Role.ADMIN), guest)) {
+            HttpHeaders auth = login(viewer);
+            assertThat(read(IMAGES + "/" + image.id(), auth).getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(read(IMAGES + "/" + image.id() + "/url", auth).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+    }
+
     private record StoredImage(String id, String propertyId) { }
 
     private StoredImage createPropertyWithImage(User owner) {
@@ -275,6 +303,21 @@ class ImageOwnershipIntegrationTest {
         jdbcTemplate.update("insert into image (id, name, mime, content) values (?, 'suelta', ?, ?)",
                 id, mime, content);
         return id;
+    }
+
+    private void deactivate(StoredImage image) {
+        jdbcTemplate.update("update property set active = false where id = ?", image.propertyId());
+    }
+
+    private void insertReservation(User guest, String propertyId) {
+        jdbcTemplate.update("""
+                insert into reservation (id, guest_id, property_id, check_in, check_out, guests, nightly_price, total, status, created_at)
+                values (?, ?, ?, '2026-01-01', '2026-01-02', 1, 100, 100, 'CANCELLED', now())""",
+                UUID.randomUUID().toString(), guest.getId(), propertyId);
+    }
+
+    private ResponseEntity<String> read(String path, HttpHeaders auth) {
+        return restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(auth), String.class);
     }
 
     private ResponseEntity<String> replace(String id, HttpHeaders auth, byte[] content, String type) {

@@ -22,7 +22,10 @@ cleanup() {
   for g in "${PGIDS[@]}"; do kill -KILL -- "-$g" 2>/dev/null; done
   echo "listo. La DB sigue corriendo: ./scripts/dev.sh --down para apagarla."
 }
-trap cleanup INT TERM EXIT
+# Sin exit, bash corre el trap y sigue con el script: esperaría al back y sembraría datos.
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Arranca un comando en su propio grupo de procesos (para cortar todo el árbol: npm → sh → node, mvnw → java).
 start_group() { # dir log cmd...

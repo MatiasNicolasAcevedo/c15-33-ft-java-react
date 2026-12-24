@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import { getImageUrl } from "../../../services/config";
+import { PropertyPhoto } from "../../shared";
 
 // Distancia mínima en píxeles para que un gesto cuente como pasar de foto.
 const SWIPE_DISTANCE = 50;
@@ -18,7 +18,7 @@ const ArrowButton = ({ label, icon, side, onClick }) => (
 );
 
 /** Foto elegida con flechas, teclado o gesto; en escritorio, también con miniaturas. */
-export const DetailGallery = ({ title, imageIds }) => {
+export const DetailGallery = ({ title, imageIds, active }) => {
   const [current, setCurrent] = useState(0);
   const touchStart = useRef(null);
 
@@ -51,11 +51,12 @@ export const DetailGallery = ({ title, imageIds }) => {
 
   const cover = (
     <div className="w-full h-[60vh] overflow-hidden rounded-xl bg-gray-200 relative">
-      {total > 0 && <img
+      {total > 0 && <PropertyPhoto
         // Con otra key no queda a la vista la foto anterior mientras carga la nueva.
         key={imageIds[current]}
         className="h-full w-full object-cover object-center"
-        src={getImageUrl(imageIds[current])}
+        id={imageIds[current]}
+        active={active}
         alt={`Foto de ${title}`}
       />}
       {hasMany && <>
@@ -92,7 +93,7 @@ export const DetailGallery = ({ title, imageIds }) => {
                 index === current ? "ring-2 ring-gray-900 ring-offset-2" : "opacity-80 hover:opacity-100"}`}
             >
               {/* lazy: en celular las miniaturas están ocultas y no se descargan. */}
-              <img src={getImageUrl(id)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <PropertyPhoto id={id} active={active} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
           </li>
         ))}

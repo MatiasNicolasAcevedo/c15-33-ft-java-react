@@ -42,6 +42,6 @@ Los formularios guardan lo que piden, dicen qué corregir y dejan cambiar una so
 - Demo: dos fotos idénticas tienen el mismo id, porque el id es la imagen; quitar una quita las dos. En la API real no pasa.
 
 ## Resultado
-- `verify.sh` en verde: 420 tests del back (95,26 % de líneas) y 376 del front (94,36 %).
-- Punta a punta contra `dev.sh`: 44 pruebas en verde, en 1280 y 375 px. Demo online: 10 en verde.
+- `verify.sh` en verde, con T-045 y T-047 incorporadas: 430 tests del back (95,61 % de líneas) y 404 del front (95,25 %).
+- Punta a punta contra `dev.sh`: 46 pruebas en verde, en 1280 y 375 px. Demo online: 12 en verde.
 - Capturas a 375 y 1280 px en `etapa4/T-046/` de los archivos del proyecto.

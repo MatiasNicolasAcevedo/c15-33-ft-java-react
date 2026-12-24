@@ -6,7 +6,7 @@ export const PropertieCard = ({ id, title, location, value, imageIds, active, on
   return (
     <div className="flex flex-col gap-4 w-full">
       <Link to={`/property-detail/${id}`} className="relative">
-        <HostCardItem title={title} location={location} value={value} imageIds={imageIds} />
+        <HostCardItem title={title} location={location} value={value} imageIds={imageIds} active={active} />
         {!active && (
           <span className="absolute left-3 top-3 rounded-full bg-gray-900 px-3 py-1 text-xs font-bold text-white">
             Inactiva

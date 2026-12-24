@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Button } from "@material-tailwind/react";
 import { categories, services, subcategories } from "./propertyOptions";
 import { countryOptions } from "../countries/countryNames";
-import { FieldError } from "../shared/FieldError";
 import { useAuth } from "../../context/authContext";
 import { useInvalidFocus } from "../../hooks/useInvalidFocus";
 import { getErrorMessage } from "../../services/apiErrors";
-import { getImageUrl } from "../../services/config";
+import { FieldError, PropertyPhoto } from "../shared";
 
 const MAX_PHOTOS = 10;
 const PHOTO_LIMITS = "en JPEG, PNG o WebP, de hasta 10 MB cada una";
@@ -27,15 +26,16 @@ const Field = ({ label, name, error, children }) => (
   </div>
 );
 
-/** Fotos guardadas. Quitar una no la borra hasta guardar: el botón queda para arrepentirse y no pierde el foco. */
-const CurrentPhotos = ({ ids, removedIds, onToggle }) => (
+/** Fotos guardadas; `active`, como está guardada la propiedad. Quitar una no la borra hasta guardar: el botón queda para arrepentirse y no pierde el foco. */
+const CurrentPhotos = ({ ids, active, removedIds, onToggle }) => (
   <ul aria-label="Fotos actuales" className="flex flex-wrap gap-3">
     {ids.map((id, index) => {
       const removed = removedIds.includes(id);
       return (
         <li key={id} className="flex w-24 flex-col gap-1">
-          <img
-            src={getImageUrl(id)}
+          <PropertyPhoto
+            id={id}
+            active={active}
             alt={`Foto actual ${index + 1}${removed ? ", se quita al guardar" : ""}`}
             className={`h-24 w-24 rounded-lg object-cover ${removed ? "opacity-30 grayscale" : ""}`}
           />
@@ -139,7 +139,7 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
 
       <div className="flex flex-col gap-2">
         {currentImageIds?.length > 0 && (
-          <CurrentPhotos ids={currentImageIds} removedIds={removedIds} onToggle={togglePhoto} />
+          <CurrentPhotos ids={currentImageIds} active={initialData.active} removedIds={removedIds} onToggle={togglePhoto} />
         )}
         <Field label={isNew ? "Fotos" : "Agregar fotos"} {...fieldProps("images")}>
           <input

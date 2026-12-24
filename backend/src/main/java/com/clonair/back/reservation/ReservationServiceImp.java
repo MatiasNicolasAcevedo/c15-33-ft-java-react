@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static com.clonair.back.security.utils.Utils.obtenerUsuarioActual;
@@ -52,7 +54,8 @@ public class ReservationServiceImp implements ReservationService {
         // Tiene que ser la primera lectura de la transacción: con REPEATABLE READ, una lectura anterior
         // fijaría la foto de los datos y existsOverlap no vería la reserva que otro acaba de confirmar.
         Property property = propertyRepository.findByIdForUpdate(request.propertyId())
-                .filter(Property::isActive)
+                // La app no crea propiedades sin dueño; si hay una, nadie puede recibir al huésped.
+                .filter(found -> found.isActive() && found.getUser() != null)
                 .orElseThrow(() -> new NotFoundException("Property not found"));
 
         if (property.getUser().getId().equals(guest.getId())) {
@@ -77,7 +80,18 @@ public class ReservationServiceImp implements ReservationService {
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation.setCreatedAt(clock.instant());
 
-        return toResponses(List.of(reservationRepository.save(reservation)), today).get(0);
+        return toResponses(List.of(store(reservation)), today).get(0);
+    }
+
+    /** Un ADMIN puede borrar al huésped mientras reserva: a partir de ahí su sesión ya no vale. */
+    private Reservation store(Reservation reservation) {
+        try {
+            // Con flush la base responde acá y no al confirmar la transacción, fuera de este método.
+            return reservationRepository.saveAndFlush(reservation);
+        } catch (DataIntegrityViolationException exception) {
+            // La propiedad está bloqueada y los demás datos, validados: solo puede faltar el huésped.
+            throw new BadCredentialsException("The guest no longer exists", exception);
+        }
     }
 
     @Override

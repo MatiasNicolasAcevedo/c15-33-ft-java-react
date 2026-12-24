@@ -1,7 +1,7 @@
+import { PropertyPhoto } from "../PropertyPhoto";
 import { placeText } from "../../countries/countryNames";
-import { getImageUrl } from "../../../services/config";
 
-export const HostCardItem = ({title, location, value, imageIds}) => {
+export const HostCardItem = ({title, location, value, imageIds, active}) => {
   return (
     <div
       className="col-span-1 cursor-pointer group"
@@ -17,8 +17,9 @@ export const HostCardItem = ({title, location, value, imageIds}) => {
             bg-gray-200
           "
         >
-          {imageIds.length > 0 && <img
-            src={getImageUrl(imageIds[0])}
+          {imageIds.length > 0 && <PropertyPhoto
+            id={imageIds[0]}
+            active={active}
             alt={`Foto de ${title}`}
             className="
               object-cover 
