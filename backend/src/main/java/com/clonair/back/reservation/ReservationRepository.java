@@ -16,6 +16,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, String
             and r.checkIn < :checkOut and r.checkOut > :checkIn""")
     boolean existsOverlap(String propertyId, LocalDate checkIn, LocalDate checkOut);
 
+    boolean existsByGuestIdAndPropertyId(String guestId, String propertyId);
+
     @Query("""
             select new com.clonair.back.reservation.ReservedDatesResponse(r.checkIn, r.checkOut) from Reservation r
             where r.property.id = :propertyId and r.status = ReservationStatus.CONFIRMED

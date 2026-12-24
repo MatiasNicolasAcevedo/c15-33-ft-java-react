@@ -4,7 +4,7 @@ import { categories, services, subcategories } from "./propertyOptions";
 import { countryOptions } from "../countries/countryNames";
 import { useAuth } from "../../context/authContext";
 import { getErrorMessage } from "../../services/apiErrors";
-import { getImageUrl } from "../../services/config";
+import { PropertyPhoto } from "../shared";
 
 const PHOTO_LIMITS = "en JPEG, PNG o WebP, de hasta 10 MB cada una";
 
@@ -83,7 +83,7 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
           <ul aria-label="Fotos actuales" className="flex flex-wrap gap-2">
             {currentImageIds.map((id, index) => (
               <li key={id}>
-                <img src={getImageUrl(id)} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
+                <PropertyPhoto id={id} active={initialData.active} alt={`Foto actual ${index + 1}`} className="h-24 w-24 rounded-lg object-cover" />
               </li>
             ))}
           </ul>

@@ -103,14 +103,14 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | 200 con el perfil actualizado; solo el propio, tampoco ADMIN. Reglas en `UserRequest`: reemplaza los cinco campos, así que un opcional que no llega queda vacío. Ignora mail, contraseña y rol |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
-| `GET img/{id}`, `GET img/{id}/url` | `<img>` en cards | Público. El front arma la URL con cada id de `imageIds` de la propiedad |
+| `GET img/{id}`, `GET img/{id}/url` | `shared/PropertyPhoto` | Público si la propiedad está activa: el front arma la URL con cada id de `imageIds`. Inactiva: 404, salvo para su dueño, ADMIN y quien tiene un viaje ahí (la portada de «Mis viajes»); el front la pide con el token |
 | `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
-| `POST reservation` | `reservation/ReservationCard` | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva: 404 |
+| `POST reservation` | `reservation/ReservationCard` | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva o sin dueño: 404; huésped borrado mientras reserva: 401 |
 | `GET reservation/mine` | `user/Trips` | 200, por fecha de llegada; con `propertyActive`, `cancellable` y la primera foto (`imageId`) |
 | `DELETE reservation/{id}` | `user/Trips` | 204 y pasa a `CANCELLED`, también si se repite; solo su huésped. Viaje ya empezado: 409 |
 | `GET property/{id}/reserved-dates` | `reservation/ReservationCard` | Público (sin token). Solo `checkIn` y `checkOut` de las confirmadas que no terminaron. Inactiva: 404, como el detalle |
 
-Los GET de propiedades e imágenes son públicos; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
+Los GET de propiedades e imágenes son públicos, salvo los de una propiedad inactiva; las escrituras requieren autenticación y conservan las reglas de servicio existentes. El antiguo permiso `/v1/api/render/*` se quitó. CORS permite solo los orígenes configurados en `CORS_ALLOWED_ORIGINS` y procesa preflight antes de autenticar. Los errores de rol de registro son 400 y username duplicado 409.
 
 ## Matriz de permisos
 
@@ -128,7 +128,8 @@ Los GET de propiedades e imágenes son públicos; las escrituras requieren auten
 | `POST property` | 401 | 403 | ✅ | ✅ | 403 |
 | `PUT property/{id}` | 401 | 403 | 403 | ✅ | 403 |
 | `DELETE property/{id}` | 401 | 403 | 403 | ✅ | ✅ |
-| `GET img/{id}`, `GET img/{id}/url` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `GET img/{id}`, `GET img/{id}/url` (propiedad activa) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Las mismas, propiedad inactiva (T-047) | 404 | solo con un viaje ahí | solo con un viaje ahí | ✅ | ✅ |
 | `PUT img/{id}`, `DELETE img/{id}` | 401 | 403 | 403 | ✅ | 403 |
 | `GET user` | 401 | 403 | 403 | 403 | ✅ |
 | `GET user/{id}`, `GET user/username/{u}` | 401 | solo el propio | 403 | ✅ | ✅ |
@@ -151,7 +152,7 @@ Mientras se restaura la sesión se muestra «Cargando…». Si la sesión vence 
 
 `GlobalExceptionHandler` extiende `ResponseEntityExceptionHandler` para conservar los códigos MVC (JSON inválido 400, método 405, media type 415) y mapear excepciones de dominio a 400/403/404/409. Seguridad usa `SecurityProblemHandler` tanto en `AuthenticationEntryPoint`/`AccessDeniedHandler` como en el filtro JWT. Credenciales malas y usuario desconocido devuelven el mismo 401 y challenge `WWW-Authenticate: Bearer`. Un Bearer inválido produce 401 también en rutas públicas; no se cambia su acceso anónimo.
 
-La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest`, `PropertyRequest` y `UserRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. Un JSON con un valor que no se puede convertir, como una fecha imposible, responde igual con el primer campo que falla. Las reglas que comprueba un servicio usan el mismo formato: `new BadRequestException(Map.of("guests", "admite hasta 3"))`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
+La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginRequest`, `PropertyRequest` y `UserRequest`, con las reglas propias en `common/validation`. Un dato inválido devuelve 400 con un mensaje por campo en `errors`: `{"detail":"Hay datos inválidos","errors":{"value":"debe ser mayor a 0"}}`. Un JSON con un valor que no se puede convertir, como una fecha imposible, un decimal en un campo entero o un número fuera de rango, responde igual con el primer campo que falla. Las reglas que comprueba un servicio usan el mismo formato: `new BadRequestException(Map.of("guests", "admite hasta 3"))`. El login solo exige que los datos estén, porque hay cuentas anteriores a la regla de contraseñas. Una subida de más de 50 MB en total se corta antes con 413; una mal formada o con más archivos de los que admite Tomcat, con 400 y sin `errors`.
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 

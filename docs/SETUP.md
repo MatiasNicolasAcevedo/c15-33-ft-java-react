@@ -6,8 +6,9 @@ Complementa el [README](../README.md) (que tiene el paso a paso); acá va solo l
 
 | Nombre | Para qué | Valor local | Obligatoria | Dónde se define en prod |
 |---|---|---|---|---|
-| `APP_PORT` | Puerto HTTP del back (`application.properties:2`) | `8080` | sí (no tiene default: X-2) | variable de entorno del servicio |
-| `DB_PORT` | Puerto de MySQL en `localhost` (`application.properties:3`) | `3306` | sí | variable de entorno |
+| `APP_PORT` | Puerto HTTP del back (`application.properties`) | `8080` | no; default `8080` | variable de entorno del servicio |
+| `SHOW_SQL` | Muestra en la consola cada consulta SQL | `true` | no; default `false` | no definirla |
+| `DB_PORT` | Puerto de MySQL en `localhost` (`application.properties`) | `3306` | sí | variable de entorno |
 | `DB_NAME` | Nombre de la base | `clonair` | sí | variable de entorno |
 | `DB_USER` | Usuario de la base | `clonair` | sí | variable de entorno / secreto |
 | `DB_PASS` | Contraseña de la base | `clonair_local_only` (inventada) | sí | **secreto** del proveedor |
@@ -57,7 +58,7 @@ Con un MySQL 8 propio: crear usuario y base con los valores de `env.properties` 
 
 ## Debugging
 
-- Back: `./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"` y "Attach to remote JVM" al puerto 5005 (⚠️ no probado). SQL ya se loguea (`show-sql=true`).
+- Back: `./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"` y "Attach to remote JVM" al puerto 5005 (⚠️ no probado). Con `SHOW_SQL=true` en `env.properties` (viene así en el `.example`), la consola muestra cada consulta.
 - Front: React DevTools; las llamadas están todas en `src/services/apiRequests.jsx`.
 - Logs del harness: `.verify-logs/` (verify) y `.dev-logs/` (dev.sh).
 

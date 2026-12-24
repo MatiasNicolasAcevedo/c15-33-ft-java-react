@@ -3,6 +3,7 @@ package com.clonair.back.property;
 
 import com.clonair.back.image.Image;
 import com.clonair.back.location.Location;
+import com.clonair.back.user.Role;
 import com.clonair.back.user.User;
 import jakarta.persistence.*;
 import java.util.List;
@@ -58,5 +59,11 @@ public class Property {
     @ElementCollection
     @Enumerated(EnumType.STRING)
     private List<ServiceType> serviceTypes;
+
+    /** Las inactivas solo las ven su dueño y un ADMIN. {@code viewer} es null si no hay sesión. */
+    public boolean isVisibleTo(User viewer) {
+        return active || viewer != null
+                && (viewer.getRole() == Role.ADMIN || user != null && viewer.getId().equals(user.getId()));
+    }
 
 }

@@ -27,11 +27,14 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - El buscador ofrece, en español, solo los países con alojamientos, y conserva la búsqueda al reabrirlo.
 - La barra de ambientes ocupa todo el ancho, marca el elegido y en celular muestra que hay más.
 - El detalle solo avisa la disponibilidad cuando la propiedad está inactiva.
+- Las consultas SQL solo se muestran en la consola con `SHOW_SQL=true`, que viene activado en local. `APP_PORT` es opcional: 8080.
+- Git usa finales de línea LF en todos los sistemas, y `package.json` declara las versiones de Node que admite.
 - Un dato con formato inválido en un JSON indica qué campo es.
 - Las tarjetas del catálogo muestran la ciudad además del país.
 - La confirmación para borrar una propiedad o un usuario avisa que también se borran sus reservas.
 
 ### Quitado
+- Restos del despliegue como WAR, la dependencia `swagger-models` repetida y las propiedades del pool de conexiones que Spring ignoraba.
 - El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
@@ -41,6 +44,10 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.
 - Un ambiente desconocido en la URL ya no queda cargando para siempre.
 - Un error de JavaScript, sin efecto a la vista, al salir de una pantalla con la barra de ambientes.
+- Las fotos de una propiedad inactiva ya no se ven con solo conocer su dirección: las ven su dueño, un ADMIN y quien tiene un viaje ahí.
+- Reservar con una cuenta que se borra en ese momento da 401, y una propiedad sin dueño, 404; antes daban 500.
+- Reservar para «1.9» huéspedes da 400 en lugar de guardar 1, y un número fuera de rango dice qué campo es.
+- `dev.sh` termina al cortarlo mientras espera al back.
 - Al abrir una pantalla se empieza desde arriba, también al escribir su dirección, y al volver atrás la lista recupera la posición.
 - Los países se leen en español en las tarjetas, el detalle, los viajes y los formularios.
 - El filtro de precio acepta un mínimo mayor que 1000, y los valores inválidos en la URL no filtran.

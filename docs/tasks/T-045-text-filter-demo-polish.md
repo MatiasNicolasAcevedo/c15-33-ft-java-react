@@ -1,5 +1,5 @@
 # T-045 · Pulir textos, filtros y demo
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #51 mergeado) · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-xocf6p`, asignada por el entorno (desde `main` actualizado) · Depende de: T-037, T-041, T-042, T-044 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
