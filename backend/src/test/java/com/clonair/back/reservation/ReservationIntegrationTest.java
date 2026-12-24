@@ -140,6 +140,22 @@ class ReservationIntegrationTest {
         assertThat(count("property_id = ?", property.getId())).isOne();
     }
 
+    /** El borrado queda sin confirmar hasta que la reserva espera por la fila del huésped. */
+    @Test
+    void create_whenTheGuestIsDeletedMeanwhile_returns401() {
+        CompletableFuture<ResponseEntity<JsonNode>> request = transactionTemplate.execute(transaction -> {
+            jdbcTemplate.update("delete from user where id = ?", guest.getId());
+            CompletableFuture<ResponseEntity<JsonNode>> sent =
+                    CompletableFuture.supplyAsync(() -> reserve(guest, START, START.plusDays(2)));
+            pause(1500);
+            assertThat(sent).isNotDone();
+            return sent;
+        });
+
+        assertProblem(request.join(), 401);
+        assertThat(count("property_id = ?", property.getId())).isZero();
+    }
+
     static Stream<Arguments> invalidRequests() {
         String in = START.toString();
         String out = START.plusDays(2).toString();
@@ -154,6 +170,8 @@ class ReservationIntegrationTest {
                 Arguments.of("guests", 0, "guests", "debe ser mayor a 0"),
                 Arguments.of("guests", 4, "guests", "admite hasta 3"),
                 Arguments.of("guests", "dos", "guests", "no tiene un formato válido"),
+                Arguments.of("guests", 1.9, "guests", "no tiene un formato válido"),
+                Arguments.of("guests", 99_999_999_999L, "guests", "no tiene un formato válido"),
                 Arguments.of("guests", null, "guests", "es obligatorio"),
                 Arguments.of("propertyId", " ", "propertyId", "es obligatorio"));
     }
@@ -187,6 +205,11 @@ class ReservationIntegrationTest {
         assertProblem(reserve(guest, "missing", START, START.plusDays(2), 1), 404);
         deactivate(property);
         assertProblem(reserve(guest, START, START.plusDays(2)), 404);
+    }
+
+    @Test
+    void create_whenPropertyHasNoOwner_returns404() {
+        assertProblem(reserve(guest, createProperty(null).getId(), START, START.plusDays(2), 1), 404);
     }
 
     @Test
