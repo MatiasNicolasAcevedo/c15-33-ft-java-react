@@ -40,4 +40,4 @@ Los textos, los filtros y la demo online no muestran esas fallas.
 - «Ciudad» coincide con la opción «Ciudad del Vaticano» de la lista de países: dos pruebas de punta a punta pasaron a buscarla exacta.
 
 ## Resultado
-- PR: _(al abrirlo)_ · Qué cambió: textos, países, filtros y demo sin las fallas de arriba · Pendientes → ninguno
+- PR: [PR #51](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/51) · Qué cambió: textos, países, filtros y demo sin las fallas de arriba · Pendientes → ninguno

@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-045](tasks/T-045-text-filter-demo-polish.md) · Detalles de textos, filtros y demo online · PR #NN.
+- [T-045](tasks/T-045-text-filter-demo-polish.md) · Detalles de textos, filtros y demo online · [PR #51](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/51).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
