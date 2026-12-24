@@ -110,6 +110,8 @@ T-050 pasa los tests a los paquetes de Boot 4. Los JSON se leen con Jackson 3 (`
 
 T-053 reemplaza `TestRestTemplate`, marcado para quitar, por [ApiClient](../backend/src/test/java/com/clonair/back/ApiClient.java), que envuelve `RestTestClient`. Una clase de integración nueva pide el puerto con `@LocalServerPort` y crea `new ApiClient(port)` en su `@BeforeEach`. Usa el cliente HTTP del JDK porque `HttpURLConnection` pierde el cuerpo del 401 de un POST y descarta `Origin`, lo que impediría probar CORS.
 
+T-054 suma a `ErrorHandlingIntegrationTest` un token sin vencimiento y formularios mal codificados en PUT, PATCH y DELETE, y a `PropertyLifecycleIntegrationTest` una propiedad sin dueño, que solo se puede armar cambiando la fila en la base.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

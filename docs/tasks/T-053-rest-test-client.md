@@ -1,5 +1,5 @@
 # T-053 · Pasar los tests del back a RestTestClient
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecho · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/rest-test-client-179810197124847`, nombre que acepta el entorno (apilada sobre T-052) · Depende de: T-052 · Spec/ADR: [0002](../adr/0002-migration-path.md)
 - Revisa: 🧠 sesión nueva
