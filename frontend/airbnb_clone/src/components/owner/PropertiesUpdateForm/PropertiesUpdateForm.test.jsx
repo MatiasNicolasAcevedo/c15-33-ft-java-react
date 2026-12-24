@@ -181,7 +181,7 @@ describe('editar una propiedad', () => {
     await user.keyboard('{Enter}')
     expect(shownPhotos()).toEqual([['Foto actual 1', 'b'], ['Foto actual 2', 'a'], ['Foto actual 3', 'c']])
     expect(screen.getByRole('button', { name: 'Mover foto 2 después' })).toHaveFocus()
-    expect(screen.getByText('La foto pasó al lugar 2 de 3.')).toBeInTheDocument()
+    expect(screen.getByText('La foto 1 pasó al lugar 2 de 3.')).toBeInTheDocument()
     await user.keyboard(' ')
     expect(shownPhotos().map(([, id]) => id)).toEqual(['b', 'c', 'a'])
     // En la punta el botón no hace nada, pero conserva el foco.
@@ -194,7 +194,7 @@ describe('editar una propiedad', () => {
     expect(await screen.findByRole('img', { name: 'Foto nueva 5' })).toHaveAttribute('src', expect.stringMatching(/^blob:/))
     await user.click(screen.getByRole('button', { name: 'Usar como portada: foto 5' }))
     expect(screen.getByRole('button', { name: 'Portada: foto 1' })).toHaveFocus()
-    expect(screen.getByText('La foto es ahora la portada.')).toBeInTheDocument()
+    expect(screen.getByText('La foto 5 es ahora la portada.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Mover foto 5 antes' }))
     expect(shownPhotos().map(([name]) => name))
       .toEqual(['Foto nueva 1', 'Foto actual 2', 'Foto actual 3', 'Foto nueva 4', 'Foto actual 5'])

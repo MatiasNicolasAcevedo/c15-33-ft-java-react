@@ -70,6 +70,32 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await page.getByLabel('Agregar fotos').setInputFiles([{ ...photo, name: 'dos.png' }, { ...photo, name: 'tres.png' }])
     await expect(photos).toHaveCount(3)
     await expect(photos.nth(2)).toHaveJSProperty('naturalWidth', 1)
+    await test.step('el botón enfocado sigue a la vista cuando la foto cambia de fila', async () => {
+      const inView = async (name: string) => {
+        const button = page.getByRole('button', { name })
+        await expect(button).toBeFocused()
+        await expect(button).toBeInViewport({ ratio: 1 })
+        // El encabezado es fijo: estar en la pantalla no alcanza si queda detrás.
+        expect(await button.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect()
+          return element.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        })).toBe(true)
+      }
+      await page.getByLabel('Agregar fotos').setInputFiles(['dos', 'tres', 'cuatro', 'cinco', 'seis'].map((name) => ({ ...photo, name: `${name}.png` })))
+      await expect(photos).toHaveCount(6)
+      await page.getByRole('button', { name: 'Mover foto 1 después' }).focus()
+      for (let place = 2; place <= 6; place++) {
+        await page.keyboard.press('Enter')
+        await inView(`Mover foto ${place} después`)
+      }
+      await page.keyboard.press('Shift+Tab')
+      for (let place = 5; place >= 1; place--) {
+        await page.keyboard.press('Enter')
+        await inView(`Mover foto ${place} antes`)
+      }
+    })
+    await page.getByLabel('Agregar fotos').setInputFiles([{ ...photo, name: 'dos.png' }, { ...photo, name: 'tres.png' }])
+    await expect(photos).toHaveCount(3)
     await page.getByRole('button', { name: 'Usar como portada: foto 3' }).click()
     await expect(photos.nth(1)).toHaveAttribute('src', previous!)
     await page.getByRole('button', { name: 'Mover foto 2 después' }).press('Enter')

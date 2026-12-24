@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PropertyPhoto } from "../shared";
 
 /** Foto elegida que todavía no se subió: se muestra desde la memoria del navegador. */
@@ -14,7 +14,8 @@ const FilePhoto = ({ file, alt, ...props }) => {
   return <img {...props} src={url} alt={alt} />;
 };
 
-const buttonClass = "min-h-[2.75rem] rounded-lg border text-sm";
+// El margen los deja debajo del encabezado fijo cuando la página los sigue.
+const buttonClass = "min-h-[2.75rem] scroll-mb-4 scroll-mt-60 rounded-lg border text-sm";
 const usableClass = "border-gray-400 aria-disabled:cursor-default aria-disabled:border-gray-200 aria-disabled:text-gray-600";
 const coverClass = "cursor-default border-gray-900 bg-gray-900 font-semibold text-white";
 
@@ -37,8 +38,17 @@ const OrderButton = ({ label, disabled, isCover, onClick, children }) => (
  * quitada sigue en la lista, para arrepentirse. `active`, como está guardada la propiedad.
  */
 export const PhotoOrder = ({ photos, active, onChange }) => {
-  const [notice, setNotice] = useState("");
+  const list = useRef(null);
+  const [notice, setNotice] = useState({ count: 0, text: "" });
   const kept = photos.filter(({ removed }) => !removed);
+
+  // Al cambiar de fila, el botón que se está usando puede salir de la pantalla: la página lo sigue.
+  useEffect(() => {
+    if (list.current?.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: "nearest" });
+  }, [photos]);
+
+  // La cuenta cambia el elemento: así un aviso igual al anterior también se lee.
+  const announce = (text) => setNotice(({ count }) => ({ count: count + 1, text }));
 
   /** Lleva la foto al lugar `place` de las que quedan. Las quitadas no cuentan como lugar. */
   const moveTo = (photo, place) => {
@@ -46,18 +56,19 @@ export const PhotoOrder = ({ photos, active, onChange }) => {
     const next = kept.filter((other) => other !== photo)[place];
     const index = next ? others.indexOf(next) : others.length;
     onChange([...others.slice(0, index), photo, ...others.slice(index)]);
-    setNotice(place === 0 ? "La foto es ahora la portada." : `La foto pasó al lugar ${place + 1} de ${kept.length}.`);
+    const number = photos.indexOf(photo) + 1;
+    announce(place === 0 ? `La foto ${number} es ahora la portada.` : `La foto ${number} pasó al lugar ${place + 1} de ${kept.length}.`);
   };
 
   const toggle = (photo) => {
     onChange(photos.map((other) => (other === photo ? { ...photo, removed: !photo.removed } : other)));
-    setNotice("");
+    announce("");
   };
 
   return (
     <>
       {photos.length > 0 && (
-        <ol aria-label="Fotos en orden" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ol ref={list} aria-label="Fotos en orden" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {photos.map((photo, index) => {
             const { id, file, removed } = photo;
             const number = index + 1;
@@ -99,7 +110,7 @@ export const PhotoOrder = ({ photos, active, onChange }) => {
           })}
         </ol>
       )}
-      <p role="status" className="sr-only">{notice}</p>
+      <p role="status" className="sr-only"><span key={notice.count}>{notice.text}</span></p>
     </>
   );
 };
