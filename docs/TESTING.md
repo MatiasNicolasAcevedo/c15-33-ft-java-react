@@ -106,7 +106,7 @@ T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar foto
 
 T-049 agrega [loading.spec.ts](../e2e/tests/loading.spec.ts), que retiene o corta la descarga del código de una pantalla, y `scrollPosition.test.js`. `openPage` crea un router por llamada, como al abrir la página: con uno compartido, la pantalla anterior seguiría a la vista y haría sus pedidos.
 
-T-055 suma a `loading.spec.ts` los diálogos y el menú que se descargan al abrirlos y el reintento de una pantalla, y agrega `OnDemandDialog.test.jsx` y `LateScreen.test.jsx`, que reciben la descarga como función y la hacen fallar. Al abrir un diálogo en un test, esperalo con `findByRole`: la primera vez llega después del clic.
+T-055 suma a `loading.spec.ts` los diálogos y el menú que se descargan al abrirlos y el reintento de una pantalla, y agrega `OnDemandDialog.test.jsx` y `LateScreen.test.jsx`, que reciben la descarga como función y la hacen fallar. Al abrir un diálogo en un test, esperalo con `findByRole`: la primera vez llega después del clic. Los reintentos dependen del navegador y del build: probalos contra el build normal servido con `nginx.conf` y, en la nube, con `CHROMIUM_HEADLESS_SHELL=playwright`, que usa el mismo Chrome que GitHub en lugar de uno más nuevo.
 
 T-050 pasa los tests a los paquetes de Boot 4. Los JSON se leen con Jackson 3 (`tools.jackson`, `asString()` en lugar de `asText()`). `frameworkErrors_haveTheSameFieldsAsOurs`, en `ErrorHandlingIntegrationTest`, comprueba el formato de los errores que arma Spring.
 

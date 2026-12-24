@@ -17,7 +17,7 @@ export const Filters = () => {
                 <FontAwesomeIcon icon={faFilter}/>
                 Filtrar
             </Button>
-            <OnDemandDialog load={loadDialog} open={open} onClose={close} onFail={close}/>
+            <OnDemandDialog load={loadDialog} open={open} onClose={close} onCancel={close}/>
         </>
     );
 };

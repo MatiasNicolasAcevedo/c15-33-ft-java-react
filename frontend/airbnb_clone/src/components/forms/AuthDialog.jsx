@@ -10,8 +10,8 @@ export const AuthDialog = (props) => {
     <OnDemandDialog
       {...props}
       load={loadForms}
-      open={openLogin || openSignUp}
-      onFail={() => (openLogin ? handleOpenLogin() : handleOpenSignUp())}
+      open={openSignUp ? "sign-up" : openLogin && "login"}
+      onCancel={() => (openLogin ? handleOpenLogin() : handleOpenSignUp())}
     />
   );
 };

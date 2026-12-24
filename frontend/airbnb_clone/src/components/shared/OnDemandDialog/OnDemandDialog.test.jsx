@@ -14,7 +14,7 @@ const Page = ({ load }) => {
     <>
       <button onClick={() => setOpen(true)}>Abrir</button>
       <button onClick={close}>Listo</button>
-      <OnDemandDialog load={load} open={open} onFail={close} text="Contenido" />
+      <OnDemandDialog load={load} open={open} onCancel={close} text="Contenido" />
     </>
   )
 }
@@ -54,6 +54,20 @@ describe('diálogo que se descarga al abrirlo', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(load).toHaveBeenCalledTimes(1)
+  })
+
+  it('no se abre si, mientras llegaba, la persona pasó a otra cosa', async () => {
+    let arrive
+    const user = renderPage(() => new Promise((resolve) => { arrive = () => resolve(Dialog) }))
+
+    await user.click(open())
+    screen.getByRole('button', { name: 'Listo' }).focus()
+    arrive()
+
+    expect(await screen.findByText('Montado y cerrado')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Listo' })).toHaveFocus()
+    await user.click(open())
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('si no llega lo avisa, y el mismo botón lo descarga otra vez', async () => {

@@ -11,7 +11,7 @@ export const AccountMenu = forwardRef(function AccountMenu(_props, button) {
   const { Component: Menu, isLoading, failed, dismiss } = useOnDemand(loadMenu, wanted, () => setWanted(false));
   const clickDetail = useRef(0);
 
-  if (Menu) return <Menu ref={button} openingDetail={clickDetail.current} />;
+  if (Menu) return <Menu ref={button} opensOnArrival={wanted} openingDetail={clickDetail.current} />;
 
   const open = ({ detail }) => {
     clickDetail.current = detail;
