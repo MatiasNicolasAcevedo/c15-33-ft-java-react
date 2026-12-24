@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI" src="https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-green"></a>
-  <img alt="Java" src="https://img.shields.io/badge/Java-17-blue">
-  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F">
+  <img alt="Java" src="https://img.shields.io/badge/Java-21-blue">
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F">
   <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB">
 </p>
 
