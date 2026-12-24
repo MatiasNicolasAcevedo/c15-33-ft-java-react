@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { seededProperty } from './support'
+import { loginAsDemoOwner, seededProperty } from './support'
 
 /** El archivo del detalle, tanto en el build como en `dev.sh`. */
 const DETAIL_CODE = /DetailContainerCard[^/]*\.jsx?(\?.*)?$/
 
 const FORMS_CODE = /\/Forms[^/]*\.jsx?(\?.*)?$/
+const MENU_CODE = /\/AccountMenuList[^/]*\.jsx?(\?.*)?$/
 const FILTERS_CODE = /\/FiltersDialog[^/]*\.jsx?(\?.*)?$/
 
 /** Retiene el código del detalle hasta llamar a la función que devuelve. */
@@ -49,7 +50,7 @@ test('al abrir una pantalla por su dirección, el encabezado aparece antes que s
   expect(await header.boundingBox()).toEqual(before)
 })
 
-test('si el código de una pantalla no llega, se puede reintentar sin recargar o recargar', async ({ page }) => {
+test('si el código de una pantalla no llega, se puede reintentar sin recargar la página', async ({ page }) => {
   await page.goto('/')
   await expect(card(page)).toBeVisible()
   await page.evaluate(() => { document.body.dataset.sameDocument = 'yes' })
@@ -114,4 +115,24 @@ test('si un diálogo no llega, hay un aviso y al volver a tocar el botón se abr
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(open).toBeFocused()
+})
+
+test('el menú de la cuenta se descarga y se abre con el primer clic, aunque la descarga falle antes', async ({ page }) => {
+  await page.route(MENU_CODE, (route) => route.abort())
+  await loginAsDemoOwner(page)
+  const button = page.getByRole('button', { name: 'Menu', exact: true })
+  await button.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'No pudimos abrir' })).toBeVisible()
+
+  await page.unroute(MENU_CODE)
+  await button.click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(button).toBeFocused()
+  await button.click()
+  await page.getByRole('menuitem', { name: 'Cuenta' }).click()
+  await expect(page).toHaveURL(/\/account-settings$/)
 })

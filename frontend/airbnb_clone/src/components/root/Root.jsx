@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef } from 'react';
 import { AuthProvider } from '../../context/authContext.jsx';
 import { Footer } from '../footer';
 import { Header } from '../header/Header';
+import { LoadingBar } from '../shared/LoadingBar';
 import { IS_DEMO } from '../../services/config';
 import { SCROLL_POSITIONS, scrollKey } from '../../routes/scrollPosition';
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router-dom';
@@ -13,13 +14,7 @@ const DemoBanner = IS_DEMO
 /** Al cambiar de pantalla, la anterior sigue a la vista hasta que llega el código de la nueva. Si demora, lo avisa. */
 const NavigationNotice = () => {
   const { state } = useNavigation();
-  if (state !== 'loading') return null;
-
-  return (
-    <div role="status" className="navigation-notice fixed inset-x-0 top-0 z-[60] h-1 bg-red-500">
-      <span className="sr-only">Cargando…</span>
-    </div>
-  );
+  return state === 'loading' ? <LoadingBar/> : null;
 };
 
 const Root = () => {
