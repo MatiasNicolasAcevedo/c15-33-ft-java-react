@@ -48,6 +48,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 ### Corregido
 - Las fotos se muestran en el orden en que se subieron: la primera es la portada.
 - Al guardar los cambios de una propiedad en la demo online, el formulario podía quedar en «Guardando…» para siempre (visto en WebKit).
+- En WebKit, el motor de Safari, la confirmación de una reserva podía quedar fuera de la vista.
 - El teléfono que el registro pide a los propietarios se perdía.
 - Las propiedades nuevas se guardaban con «ciudad» como ciudad.
 - El panel de ADMIN avisa cuando falla la carga y permite reintentar.

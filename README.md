@@ -281,7 +281,7 @@ Las pruebas de punta a punta usan Playwright en 1280 y 375 px de ancho y necesit
 ./scripts/e2e.sh
 ```
 
-**Resultado esperado:** `68 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
+**Resultado esperado:** `70 passed`. El script levanta la app en contenedores con una base propia, crea los datos de demo y al terminar borra todo eso; tus datos de desarrollo no se tocan. Los puertos 8080 y 8081 tienen que estar libres. El reporte queda en `e2e/playwright-report/index.html`.
 
 Corren en Chromium. Para otro navegador: `E2E_BROWSER=firefox ./scripts/e2e.sh` o `E2E_BROWSER=webkit ./scripts/e2e.sh`. WebKit es el motor de Safari, pero no reemplaza probar en un Safari real.
 

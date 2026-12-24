@@ -16,6 +16,7 @@ Los recorridos de punta a punta y los de la demo pasan en Firefox y WebKit, y ca
 
 ## Tests
 - Primero, el que reproduce la falla: `PropertiesUpdateForm.test.jsx`, «si los datos nuevos llegan antes de que se redibuje la pantalla…».
+- `reservation.spec.ts`, «la confirmación queda a la vista aunque la página se acorte al reservar»: sin el arreglo falla en WebKit.
 - Los recorridos que ya había, en los dos navegadores nuevos.
 
 ## Criterios de aceptación
@@ -28,6 +29,9 @@ Los recorridos de punta a punta y los de la demo pasan en Firefox y WebKit, y ca
 ## Notas de implementación
 - **Falla de la app:** al guardar una propiedad en la demo con WebKit, el formulario quedaba en «Guardando…» para siempre, con las fotos viejas. Se rearmaba solo porque «Cargando…» lo desmontaba, y si los datos llegan antes de que React dibuje, ese paso no ocurre. Ahora se rearma con una clave que cambia al guardar. Con la API real no se vio: hay una red de por medio, pero el código es el mismo.
 - Para reproducirla en jsdom hay que dejar `window.event` vacío: `user-event` lo deja puesto y React dibuja enseguida.
+- **Otra falla de la app, en WebKit:** al reservar con la página cerca del final, la confirmación quedaba fuera de la vista. La página se acorta, el navegador recorta la posición y se pierde el desplazamiento de `focus()`, que en WebKit llega después. Pasó en 86 de 150 intentos a 375 px; medir la página antes de enfocar la ocultaba. `focusNotice` enfoca y desplaza en el acto; lo usan también los avisos de borrar, cancelar un viaje y guardar, que siguen el mismo patrón, aunque ahí no se la reprodujo.
+- La encontró la CI: una de dos ejecuciones de WebKit falló en un commit que solo cambiaba docs.
+- Con mucha carga, una prueba escribía la contraseña en «Mail» (1 de 70): el diálogo toma el foco un cuadro después de abrirse. Las pruebas ahora lo esperan con `expectDialogReady`, como `findFocusedDialog` en los tests del front.
 - **Falla de la prueba, no de la app:** la demo recargaba la página con código todavía en camino; Firefox y WebKit anotan esa cancelación como error. Ahora se espera al catálogo.
 - Reintento de T-055: ante un `import()` que falló, Firefox 155 y WebKit 26.6 lo vuelven a pedir; Chromium 153 no. `retry.vite.js` hace falta por Chromium y funciona en los tres.
 - Orden de fotos de T-056: sin fallas propias en ninguno.
@@ -37,6 +41,6 @@ Los recorridos de punta a punta y los de la demo pasan en Firefox y WebKit, y ca
 - Sin placa de video, WebKit abre los diálogos en 0,6 a 2,7 s porque dibuja unos 4 cuadros por segundo con el fondo desenfocado. No se comprobó en una Mac.
 
 ## Resultado
-- `verify.sh` en verde: 465 tests del back (96,01 % de líneas) y 445 del front (95,57 %; antes, 444 y 95,57 %).
-- Punta a punta contra el build normal servido con `nginx.conf`: 68 en verde en cada navegador. Demo online: 12 en verde en cada uno; antes del arreglo fallaban 4 en Firefox y 4 en WebKit.
+- `verify.sh` en verde: 465 tests del back (96,01 % de líneas) y 445 del front (95,58 %; antes, 444 y 95,57 %).
+- Punta a punta contra el build normal servido con `nginx.conf`: 70 en verde en cada navegador. Demo online: 12 en verde en cada uno; antes del arreglo fallaban 4 en Firefox y 4 en WebKit.
 - PR: [PR #63](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/63) · Pendientes → ninguno

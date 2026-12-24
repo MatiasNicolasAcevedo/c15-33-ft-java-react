@@ -116,7 +116,7 @@ T-054 suma a `ErrorHandlingIntegrationTest` un token sin vencimiento y formulari
 
 T-056 agrega a `PropertiesUpdateForm.test.jsx` ordenar las fotos con el teclado y elegir la portada, y a `PropertyLifecycleIntegrationTest` los lugares de las fotos nuevas y dos borrados simultáneos. Las fotos recién elegidas se muestran con una dirección `blob:`.
 
-T-057 corre los recorridos y los de la demo también en Firefox y WebKit. Para saber si la pantalla es angosta usá `isNarrow(page)`, no `isMobile`, que Playwright no admite en Firefox. En la demo, esperá al catálogo antes de cambiar de página: cancelar una descarga cuenta como error en esos dos.
+T-057 corre los recorridos y los de la demo también en Firefox y WebKit. Para saber si la pantalla es angosta usá `isNarrow(page)`, no `isMobile`, que Playwright no admite en Firefox. En la demo, esperá al catálogo antes de cambiar de página: cancelar una descarga cuenta como error en esos dos. Al abrir un diálogo, usá `expectDialogReady` antes de escribir. Si un aviso recibe el foco, comprobá que se lea y no solo `toBeVisible`, que acepta lo que quedó fuera de la pantalla: en la app, enfocalo con `focusNotice`.
 
 **Infra E2E (T-013)**
 
