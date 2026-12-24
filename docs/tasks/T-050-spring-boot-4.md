@@ -45,4 +45,4 @@ El back corre sobre una versión con soporte gratuito, sin cambios para quien us
 - Punta a punta contra `dev.sh`: 54 pruebas en verde, en 1280 y 375 px.
 - Base creada y sembrada con 3.5.16: al arrancar con 4.2.1, el esquema y los datos (105 filas) quedaron idénticos. Dos bases vacías, una con cada versión, dan el mismo esquema.
 - Los mismos 280 pedidos contra las dos versiones, sin sesión, con un token inválido y con cada rol: iguales salvo las dos diferencias aceptadas. `/v3/api-docs` es idéntico.
-- PR: PR_LINK · Pendientes → `RestTestClient` y jjwt (Backlog)
+- PR: [PR #56](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/56) · Pendientes → `RestTestClient` y jjwt (Backlog)
