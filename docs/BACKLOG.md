@@ -6,7 +6,7 @@
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-046](tasks/T-046-form-errors-photos.md) · Errores por campo, teléfono del registro y fotos de a una · [PR #52](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/52).
-- [T-049](tasks/T-049-initial-load.md) · Código por pantalla y detalles del front (F-6).
+- [T-049](tasks/T-049-initial-load.md) · Código por pantalla y detalles del front (F-6) · [PR #55](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/55).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

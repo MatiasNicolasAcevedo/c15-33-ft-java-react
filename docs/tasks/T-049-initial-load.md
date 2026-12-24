@@ -43,4 +43,4 @@ La carga inicial trae solo lo que usa la portada, sin saltos ni pantallas en bla
 - Se quitó `src/components/index.js`, que ya nadie usaba.
 
 ## Resultado
-- PR: @@PR@@ · Qué cambió: carga inicial más chica y cuatro detalles corregidos · Pendientes → diálogos aparte, en el Backlog
+- PR: [PR #55](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/55) · Qué cambió: carga inicial más chica y cuatro detalles corregidos · Pendientes → diálogos aparte, en el Backlog
