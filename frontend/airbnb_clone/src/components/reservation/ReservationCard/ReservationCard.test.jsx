@@ -136,6 +136,28 @@ describe('fechas que no sirven', () => {
     expect(screen.getByText('Total')).toBeVisible()
   })
 
+  it('pide las fechas ocupadas con el token, para que el dueño vea las de su propiedad inactiva', async () => {
+    signInAs('USER')
+    server.use(http.get(`${API_URL}/property/casa-1/reserved-dates`, ({ request }) =>
+      request.headers.get('Authorization') === `Bearer ${token}`
+        ? HttpResponse.json([{ checkIn: day(2), checkOut: day(4) }])
+        : problem(404)))
+
+    renderCard()
+
+    expect(await screen.findByRole('list', { name: 'Fechas ocupadas' })).toBeInTheDocument()
+  })
+
+  it('muestra las fechas ocupadas aunque el token guardado haya vencido', async () => {
+    localStorage.setItem('token', 'vencido')
+    server.use(http.get(`${API_URL}/property/casa-1/reserved-dates`, ({ request }) =>
+      request.headers.has('Authorization') ? problem(401) : HttpResponse.json([{ checkIn: day(2), checkOut: day(4) }])))
+
+    renderCard()
+
+    expect(await screen.findByRole('list', { name: 'Fechas ocupadas' })).toBeInTheDocument()
+  })
+
   it('si no se pueden cargar las ocupadas, lo dice y deja reservar', async () => {
     signInAs('USER')
     server.use(http.get(`${API_URL}/property/casa-1/reserved-dates`, () => problem(500)))
