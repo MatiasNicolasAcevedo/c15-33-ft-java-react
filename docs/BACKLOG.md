@@ -6,12 +6,12 @@
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-051](tasks/T-051-java-21.md) · Java 17 → 21 · [PR #57](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/57).
+- [T-052](tasks/T-052-jjwt.md) · jjwt 0.11.5 → 0.13.0 · [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58).
 
 ## Lista para tomar
 
 | Tarea | Qué resuelve | Depende de |
 |---|---|---|
-| [T-052](tasks/T-052-jjwt.md) | 🧠 jjwt 0.11.5 → 0.13.0 | T-051 |
 | [T-053](tasks/T-053-rest-test-client.md) | 🧠 Tests del back con `RestTestClient` en lugar de `TestRestTemplate`, marcado para quitar | T-052 |
 
 ## Iteración 1 · Usable en local y sin fallas graves
@@ -92,6 +92,9 @@ Nada por ahora.
 
 **De T-050**
 - jjwt 0.13 todavía usa Jackson 2, que queda en el proyecto solo para eso y para springdoc.
+
+**De T-052**
+- Un token firmado con la clave del back pero sin `exp` da 500 en lugar de 401; ya pasaba antes. La app siempre lo pone (opcional).
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Java 21 → 25

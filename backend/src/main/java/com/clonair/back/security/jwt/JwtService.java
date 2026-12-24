@@ -2,19 +2,18 @@ package com.clonair.back.security.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import javax.crypto.SecretKey;
 
 /**
  * Se encarga de manejar la creación, validación y extracción de información de los tokens JWT.
@@ -23,7 +22,7 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private final Key signingKey;
+    private final SecretKey signingKey;
     private final long expirationMillis;
 
     public JwtService(@Value("${jwt.secret}") String secret,
@@ -60,11 +59,11 @@ public class JwtService {
         long issuedAt = System.currentTimeMillis();
         return Jwts
                 .builder()
-                .setClaims(extraClaims) // Establece los Claims adicionales proporcionados.
-                .setSubject(user.getUsername()) // Establece el sujeto del token como el nombre de usuario del objeto UserDetails.
-                .setIssuedAt(new Date(issuedAt)) // Establece la fecha de emisión del token como el momento actual.
-                .setExpiration(new Date(issuedAt + expirationMillis)) // Duración configurable en milisegundos; por defecto 24 horas.
-                .signWith(signingKey, SignatureAlgorithm.HS256) // Firma el token con el algoritmo de hash HS256 utilizando la clave secreta.
+                .claims(extraClaims) // Establece los Claims adicionales proporcionados.
+                .subject(user.getUsername()) // Establece el sujeto del token como el nombre de usuario del objeto UserDetails.
+                .issuedAt(new Date(issuedAt)) // Establece la fecha de emisión del token como el momento actual.
+                .expiration(new Date(issuedAt + expirationMillis)) // Duración configurable en milisegundos; por defecto 24 horas.
+                .signWith(signingKey, Jwts.SIG.HS256) // Firma el token con el algoritmo de hash HS256 utilizando la clave secreta.
                 .compact(); // Devuelve el token JWT compactado como una cadena.
     }
 
@@ -104,16 +103,16 @@ public class JwtService {
      * Este método devuelve todos los Claims almacenados en el token JWT.
      * Utiliza la librería io.jsonwebtoken para analizar el token,
      * verifica la firma con la clave correspondiente
-     * y devuelve el cuerpo (body) del token, que contiene todos los Claims.
+     * y devuelve el contenido (payload) del token, que contiene todos los Claims.
      * */
     private Claims getAllClaims(String token) {
         if (StringUtils.hasText(token)) {
             return Jwts
-                    .parserBuilder()
-                    .setSigningKey(signingKey)
+                    .parser()
+                    .verifyWith(signingKey)
                     .build()
-                    .parseClaimsJws(token)
-                    .getBody();
+                    .parseSignedClaims(token)
+                    .getPayload();
         }
         return null;
     }

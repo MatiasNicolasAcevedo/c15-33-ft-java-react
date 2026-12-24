@@ -4,8 +4,10 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.core.userdetails.User;
@@ -14,7 +16,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -104,10 +109,60 @@ class JwtServiceTest {
 
         String token = service.getToken(user("owner@example.test"));
 
-        String algorithm = Jwts.parserBuilder()
-                .setSigningKey(Base64.getDecoder().decode(secret))
-                .build().parseClaimsJws(token).getHeader().getAlgorithm();
+        String algorithm = Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret)))
+                .build().parseSignedClaims(token).getHeader().getAlgorithm();
         assertThat(algorithm).isEqualTo("HS256");
+    }
+
+    /** Emitido por jjwt 0.11.5 con la clave de secret(32, 1): las sesiones abiertas siguen valiendo al actualizar la librería. */
+    @Test
+    void isTokenValid_whenIssuedByJjwt011_returnsTrue() {
+        JwtService service = new JwtService(secret(32, (byte) 1), ONE_DAY_MILLIS);
+        String token = "eyJhbGciOiJIUzI1NiJ9"
+                + ".eyJzdWIiOiJvd25lckBleGFtcGxlLnRlc3QiLCJpYXQiOjE3OTgwOTkyMDAsImV4cCI6NDEwMjQ0NDgwMH0"
+                + ".-Zqg-nnXmL-jgn3VTVc7O7JlmhGKCLYsKXEnCye4mcA";
+
+        assertThat(service.isTokenValid(token, user("owner@example.test"))).isTrue();
+    }
+
+    /** Se firman a mano, sin jjwt: cada uno tiene una firma correcta para su contenido, salvo «none». */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "none sin firma       | {\"alg\":\"none\"}                 | {\"sub\":\"owner@example.test\",\"exp\":4102444800} | ",
+            "sin algoritmo        | {\"typ\":\"JWT\"}                  | {\"sub\":\"owner@example.test\",\"exp\":4102444800} | HmacSHA256",
+            "algoritmo inventado  | {\"alg\":\"HS999\"}                | {\"sub\":\"owner@example.test\",\"exp\":4102444800} | HmacSHA256",
+            "clave corta en HS512 | {\"alg\":\"HS512\"}                | {\"sub\":\"owner@example.test\",\"exp\":4102444800} | HmacSHA512",
+            "firma asimétrica     | {\"alg\":\"RS256\"}                | {\"sub\":\"owner@example.test\",\"exp\":4102444800} | HmacSHA256",
+            "todavía no vale      | {\"alg\":\"HS256\"}                | {\"sub\":\"owner@example.test\",\"nbf\":4102444800} | HmacSHA256",
+            "vencido              | {\"alg\":\"HS256\"}                | {\"sub\":\"owner@example.test\",\"exp\":1}          | HmacSHA256"
+    })
+    void isTokenValid_whenForged_throwsJwtException(String kind, String header, String claims, String algorithm)
+            throws Exception {
+        String secret = secret(32, (byte) 1);
+        JwtService service = new JwtService(secret, ONE_DAY_MILLIS);
+        String content = base64Url(header.getBytes(UTF_8)) + "." + base64Url(claims.getBytes(UTF_8));
+        String signature = "";
+        if (algorithm != null) {
+            Mac mac = Mac.getInstance(algorithm);
+            mac.init(new SecretKeySpec(Base64.getDecoder().decode(secret), algorithm));
+            signature = base64Url(mac.doFinal(content.getBytes(UTF_8)));
+        }
+        String token = content + "." + signature;
+
+        assertThatThrownBy(() -> service.isTokenValid(token, user("owner@example.test")))
+                .isInstanceOf(JwtException.class);
+    }
+
+    @Test
+    void isTokenValid_whenContentWasChanged_throwsJwtException() {
+        JwtService service = new JwtService(secret(32, (byte) 1), ONE_DAY_MILLIS);
+        String[] parts = service.getToken(user("owner@example.test")).split("\\.");
+        String[] other = service.getToken(user("other@example.test")).split("\\.");
+        String token = parts[0] + "." + other[1] + "." + parts[2];
+
+        assertThatThrownBy(() -> service.isTokenValid(token, user("other@example.test")))
+                .isInstanceOf(JwtException.class);
     }
 
     @ParameterizedTest
@@ -145,6 +200,10 @@ class JwtServiceTest {
 
         assertThat(service.isTokenValid(token, user("owner@example.test"))).isFalse();
         assertThat(service.getUsernameFromToken(token)).isNull();
+    }
+
+    private static String base64Url(byte[] bytes) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     private static UserDetails user(String username) {
