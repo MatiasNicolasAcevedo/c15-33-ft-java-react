@@ -165,19 +165,42 @@ class ErrorHandlingIntegrationTest {
         assertThat(output).doesNotContain("ClaveSecreta");
     }
 
+    /** Ningún PUT, PATCH ni DELETE lee formularios: el cuerpo no se interpreta, esté bien o mal codificado. */
+    @ParameterizedTest
+    @ValueSource(strings = {"title=ClaveSecreta", "title=ClaveSecreta%", "title=ClaveSecreta%ZZ", "title=ClaveSecreta%F1"})
+    void formBody_whenTheMethodIsNotPost_isRejectedWithoutReadingIt(String body, CapturedOutput output) throws Exception {
+        String property = "/v1/api/property/missing";
+        HttpHeaders form = new HttpHeaders();
+        form.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        HttpHeaders owner = new HttpHeaders();
+        owner.putAll(authenticated(registration("OWNER")).getHeaders());
+        owner.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        assertProblem(api.exchange(property, HttpMethod.PUT, new HttpEntity<>(body, form), String.class), 401, property);
+        assertProblem(api.exchange(property, HttpMethod.PUT, new HttpEntity<>(body, owner), String.class), 415, property);
+        assertProblem(api.exchange(property, HttpMethod.PATCH, new HttpEntity<>(body, owner), String.class), 405, property);
+        assertProblem(api.exchange(property, HttpMethod.DELETE, new HttpEntity<>(body, owner), String.class), 404, property);
+        String user = "/v1/api/user/missing";
+        assertProblem(api.exchange(user, HttpMethod.PUT, new HttpEntity<>(body, owner), String.class), 415, user);
+        String image = "/v1/api/img/missing";
+        assertProblem(api.exchange(image, HttpMethod.PUT, new HttpEntity<>(body, owner), String.class), 400, image);
+        assertThat(output).doesNotContain("ClaveSecreta");
+    }
+
     @Test
     void errorEndpoint_whenAnonymous_isNotMaskedBySecurity() throws Exception {
         assertProblem(api.get("/error", String.class), 500, "/error");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"expired", "unknown", "no-subject", "wrong-signature"})
+    @ValueSource(strings = {"expired", "no-expiration", "unknown", "no-subject", "wrong-signature"})
     void token_whenUnusable_returns401(String kind) throws Exception {
         String secret = kind.equals("wrong-signature")
                 ? "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="
                 : "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
-        var builder = Jwts.builder().expiration(new Date(kind.equals("expired") ? 1000 : 4102444800000L));
-        if (!kind.equals("no-subject")) builder.subject("missing@token.test");
+        var builder = Jwts.builder();
+        if (!kind.equals("no-expiration")) builder.expiration(new Date(kind.equals("expired") ? 1000 : 4102444800000L));
+        if (!kind.equals("no-subject")) builder.subject(kind.equals("no-expiration") ? registeredUser() : "missing@token.test");
         String token = builder.signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret))).compact();
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
@@ -236,6 +259,12 @@ class ErrorHandlingIntegrationTest {
             @Override public String getFilename() { return "test.jpg"; }
         });
         return form;
+    }
+
+    private String registeredUser() {
+        RegisterRequest request = registration("USER");
+        api.post("/v1/api/auth/register", request, AuthResponse.class);
+        return request.getUsername();
     }
 
     private HttpEntity<Void> authenticated(RegisterRequest request) {
