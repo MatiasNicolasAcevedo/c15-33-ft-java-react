@@ -9,7 +9,8 @@ test.beforeEach(async ({ page, baseURL }) => {
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
   page.on('request', (request) => {
-    const isLocal = request.url().startsWith(baseURL!) || request.url().startsWith('data:')
+    // data: y blob: son fotos que ya están en el navegador.
+    const isLocal = [baseURL!, 'data:', 'blob:'].some((start) => request.url().startsWith(start))
     if (!isLocal || request.method() !== 'GET') problems.push(`${request.method()} ${request.url()}`)
   })
   await page.goto('./')
@@ -84,6 +85,22 @@ test('un anfitrión publica con su foto, que sigue después de recargar', async 
 
   await page.goto('properties')
   await expect(propertyCard(page, 'Cabaña de prueba').getByRole('img')).toHaveJSProperty('naturalWidth', 1)
+
+  await test.step('agrega una foto idéntica, la pone de portada y quita la otra', async () => {
+    const photos = page.getByRole('list', { name: 'Fotos en orden' }).getByRole('img')
+    await page.getByRole('link', { name: 'Editar Cabaña de prueba' }).click()
+    await page.getByLabel('Agregar fotos').setInputFiles(photo)
+    await page.getByRole('button', { name: 'Usar como portada: foto 2' }).click()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Guardamos los cambios.')).toBeVisible()
+    await expect(photos).toHaveCount(2)
+    const cover = await photos.first().getAttribute('src')
+    await page.getByRole('button', { name: 'Quitar foto 2' }).click()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(photos).toHaveCount(1)
+    await expect(photos).toHaveAttribute('src', cover!)
+    await expect(photos).toHaveJSProperty('naturalWidth', 1)
+  })
 
   await page.getByRole('button', { name: 'Reiniciar datos' }).click()
   await expect(page.getByRole('button', { name: 'Iniciar Sesión', exact: true })).toBeVisible()

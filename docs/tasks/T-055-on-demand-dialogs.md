@@ -1,5 +1,5 @@
 # T-055 · Descargar los diálogos y el menú al abrirlos
-- Estado: En revisión · Prioridad: P3 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha · Prioridad: P3 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/project-thread-qts945`, la que asigna el entorno (desde `main` actualizado) · Depende de: T-049 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -45,4 +45,4 @@ La portada descarga solo lo que muestra, y una descarga que falla se puede repet
 - Contra el código anterior fallaban 5 tests del front y 4 de los 7 recorridos de `loading.spec.ts`. Uno de esos 5 esperaba mal el texto de un precio ínfimo y se corrigió.
 
 ## Resultado
-- PR: [PR #61](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/61) · Qué cambió: carga inicial un 35 % más chica, reintentos sin recargar y dos detalles corregidos · Pendientes → ninguno
+- PR: [PR #61](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/61) · Qué cambió: carga inicial un 35 % más chica, reintentos sin recargar y dos detalles corregidos · Pendientes → test del menú al cambiar de pantalla, en el Backlog

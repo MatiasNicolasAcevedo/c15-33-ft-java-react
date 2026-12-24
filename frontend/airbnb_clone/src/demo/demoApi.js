@@ -183,7 +183,11 @@ const readProperty = async (form, isNew) => {
   })
   let photos
   try {
-    photos = await Promise.all(files.map(async (file) => (await isPhoto(file)) ? toStoredPhoto(file) : reject(400)))
+    photos = await Promise.all(files.map(async (file) => {
+      if (!(await isPhoto(file))) reject(400)
+      // Lo que sigue a # no es parte de la imagen: distingue dos fotos idénticas.
+      return `${await toStoredPhoto(file)}#${newId()}`
+    }))
   } catch {
     reject(400, { images: 'solo admite fotos JPEG, PNG o WebP' })
   }
@@ -203,16 +207,24 @@ const readProperty = async (form, isNew) => {
   }
 }
 
-/** Fotos que quedan al editar: las que se conservan, en su orden, y las nuevas. Sin `keptImageIds`, las nuevas reemplazan. */
+/** Fotos que quedan al editar: las de `keptImageIds`, en ese orden, y las nuevas en sus lugares o al final. Sin ese campo, las nuevas reemplazan. */
 const mergePhotos = (current, form, added = []) => {
   if (!form.has('keptImageIds')) return added.length > 0 ? added : current
-  const kept = form.getAll('keptImageIds').filter(Boolean)
+  const kept = [...new Set(form.getAll('keptImageIds').filter(Boolean))]
   if (!kept.every((id) => current.includes(id))) {
     reject(400, { images: 'alguna de las fotos que querés conservar ya no está' })
   }
-  const imageIds = [...current.filter((id) => kept.includes(id)), ...added]
-  check({ images: (imageIds.length === 0 || imageIds.length > 10) && PHOTO_LIMITS })
-  return imageIds
+  const total = kept.length + added.length
+  check({ images: (total === 0 || total > 10) && PHOTO_LIMITS })
+  if (!form.has('newImagePositions')) return [...kept, ...added]
+  const positions = form.getAll('newImagePositions').map(Number)
+  const places = Array.from({ length: total }, (_, place) => place)
+  check({
+    newImagePositions: (new Set(positions).size !== added.length || positions.length !== added.length
+      || !positions.every((position) => places.includes(position))) && 'debe dar un lugar distinto a cada foto nueva',
+  })
+  const rest = [...kept]
+  return places.map((place) => (positions.includes(place) ? added[positions.indexOf(place)] : rest.shift()))
 }
 
 const withoutProperties = (state, isDeleted) => {

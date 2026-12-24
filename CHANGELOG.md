@@ -19,6 +19,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - «Mis viajes»: próximos, pasados y cancelados, con cancelación. El huésped de demo ya tiene un viaje.
 - «Información personal» se puede editar: nombre, apellido, país, teléfono y descripción. Cada usuario edita solo su perfil; el mail, la contraseña y el rol no se cambian por ahí.
 - Al editar una propiedad se puede quitar o agregar una sola foto.
+- Al publicar y al editar se elige la portada y el orden de las fotos, con vista previa de las nuevas. Funciona con teclado y en celular.
 
 ### Cambiado
 - Publicar pide la ciudad, usa el mismo formulario que la edición y termina en el detalle de la propiedad, con un aviso.
@@ -65,6 +66,8 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - El dueño ve las fechas ocupadas de su propiedad inactiva: antes la app las pedía sin su sesión y la API respondía 404.
 - Si una foto se borró desde otra pestaña, la edición dice cuál es. Un error en los servicios también recibe el foco.
 - El filtro de precio acepta un mínimo mayor que 1000, y los valores inválidos en la URL no filtran.
+- La API no deja borrar la última foto de una propiedad: responde 409.
+- En la demo online, quitar una de dos fotos idénticas ya no quita las dos.
 
 ## [0.1.0] - 2026-12-23
 

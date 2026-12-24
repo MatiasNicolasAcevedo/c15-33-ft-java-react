@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-055](tasks/T-055-on-demand-dialogs.md) · Diálogos y menú que se descargan al abrirlos, y detalles de T-047 y T-049 · [PR #61](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/61).
+- [T-056](tasks/T-056-photo-order.md) · Elegir la portada y ordenar las fotos · [PR #62](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/62).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -59,11 +59,6 @@ Nada por ahora.
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
 
-**De T-046**
-- Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
-- En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
-- `DELETE img/{id}` permite borrar la última foto de una propiedad; ninguna pantalla lo usa.
-
 **De T-048** (de su revisión)
 - El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
 - Para Flyway: la clave única de `property.location_id` se llama `UKsn1…` en una base nueva y `UK_sn1…` en una anterior.
@@ -73,6 +68,9 @@ Nada por ahora.
 
 **De T-053** (opcional de su revisión)
 - `RestTestClient` no manda `Accept` y `TestRestTemplate` sí lo mandaba: los tests ya no prueban la API con un `Accept` explícito.
+
+**De T-055** (opcional de su revisión)
+- Ningún test cubre que el menú no se abra si se cambió de pantalla mientras llegaba.
 
 **De T-054** (opcional de su revisión)
 - Ningún test cubre las fotos de una propiedad sin dueño.
@@ -98,4 +96,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053 y T-054, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054 y T-055, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

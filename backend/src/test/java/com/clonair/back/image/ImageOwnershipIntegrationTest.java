@@ -103,12 +103,26 @@ class ImageOwnershipIntegrationTest {
         assertThat(jdbcTemplate.queryForObject("select property_id from image where id = ?",
                 String.class, image.id())).isEqualTo(image.propertyId());
 
+        insertImage(image.propertyId());
         ResponseEntity<String> deleted = delete(image.id(), auth);
 
         assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(deleted.getBody()).isNull();
         assertThat(count("image where id = ?", image.id())).isZero();
         assertThat(count("property where id = ?", image.propertyId())).isOne();
+    }
+
+    @Test
+    void delete_whenItIsTheLastPhoto_returns409AndKeepsIt() {
+        User owner = createUser(Role.OWNER);
+        StoredImage image = createPropertyWithImage(owner);
+        HttpHeaders auth = login(owner);
+        String second = insertImage(image.propertyId());
+
+        assertThat(delete(second, auth).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertProblem(delete(image.id(), auth), HttpStatus.CONFLICT);
+
+        assertUnchanged(image);
     }
 
     @ParameterizedTest
@@ -302,6 +316,12 @@ class ImageOwnershipIntegrationTest {
         String id = UUID.randomUUID().toString();
         jdbcTemplate.update("insert into image (id, name, mime, content) values (?, 'suelta', ?, ?)",
                 id, mime, content);
+        return id;
+    }
+
+    private String insertImage(String propertyId) {
+        String id = insertImage("image/jpeg", JPEG);
+        jdbcTemplate.update("update image set property_id = ? where id = ?", propertyId, id);
         return id;
     }
 

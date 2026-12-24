@@ -44,8 +44,12 @@ public record PropertyRequest(
         @UploadedImages
         List<MultipartFile> images,
 
-        // Solo para editar: ids de las fotos que se conservan; las de `images` se agregan. Si falta, `images` reemplaza a todas.
+        // Solo para editar: ids de las fotos que se conservan, en su orden nuevo; las de `images` se agregan.
+        // Si falta, `images` reemplaza a todas.
         List<String> keptImageIds,
+
+        // Solo con `keptImageIds`: lugar final de cada foto de `images`, desde 0. Si falta, van al final.
+        List<Integer> newImagePositions,
 
         @NotBlank(message = "es obligatorio")
         @Size(max = 255, message = "admite hasta {max} caracteres")

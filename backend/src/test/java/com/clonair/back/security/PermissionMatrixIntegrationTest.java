@@ -128,6 +128,7 @@ class PermissionMatrixIntegrationTest {
         User owner = createUser(Role.OWNER);
         Property property = createProperty(owner);
         Image image = createImage(property);
+        createImage(property); // La última foto de una propiedad no se puede borrar.
         String[] methodAndPath = endpoint.split(" ");
         String id = methodAndPath[1].startsWith("/v1/api/img") ? image.getId()
                 : methodAndPath[1].matches("/v1/api/(user|property/user)/.*") ? owner.getId()

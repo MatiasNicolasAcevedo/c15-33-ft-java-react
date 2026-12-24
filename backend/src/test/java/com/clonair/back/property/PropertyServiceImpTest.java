@@ -113,6 +113,7 @@ class PropertyServiceImpTest {
                 true,
                 List.of(),
                 null,
+                null,
                 "Argentina",
                 "Buenos Aires",
                 1,
@@ -230,7 +231,7 @@ class PropertyServiceImpTest {
             MultipartFile mockFile2 = mock(MultipartFile.class);
             PropertyRequest request = new PropertyRequest(
                     "Test Property", "APARTMENT", "URBAN", "Test description",
-                    100.0, true, List.of(mockFile1, mockFile2), null,
+                    100.0, true, List.of(mockFile1, mockFile2), null, null,
                     "Argentina", "Buenos Aires", 1, 2, 1, List.of("WIFI")
             );
 
@@ -356,7 +357,7 @@ class PropertyServiceImpTest {
             // Request with values DIFFERENT from the existing property
             PropertyRequest request = new PropertyRequest(
                     "Updated Title", "HOUSE", "BEACH", "Updated description",
-                    250.0, false, List.of(), null,
+                    250.0, false, List.of(), null, null,
                     "Spain", "Madrid", 3, 5, 4, List.of("SWIMMING_POOL", "PARKING_LOT")
             );
 

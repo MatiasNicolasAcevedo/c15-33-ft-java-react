@@ -18,6 +18,8 @@ const enter = (name) => login({ username: `demo-${name}@clonair.local`, password
 const stay = (from, to, more) => ({
   propertyId: 'loft-con-terraza', checkIn: addDays(today(), from), checkOut: addDays(today(), to), guests: 2, ...more,
 })
+/** Id de una foto subida: la imagen y, después de #, lo que la distingue de otra idéntica. */
+const storedAs = (name) => expect.stringMatching(new RegExp(`^data:image/jpeg;base64,${name}#\\w+$`))
 const png = (name) => ({ file: new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], name, { type: 'image/png' }) })
 const listing = (more) => ({
   title: 'Casa nueva', description: 'Recién publicada', value: '99', active: 'true', country: 'Perú', city: 'Lima',
@@ -89,7 +91,7 @@ describe('API simulada de la demo online', () => {
 
       expect(created).toMatchObject({
         category: 'HOUSE', value: 99, bed: 2, services: ['WIFI', 'GRILL'], location: { country: 'Perú', city: 'Lima' },
-        imageIds: ['data:image/jpeg;base64,frente.png', 'data:image/jpeg;base64,fondo.png'],
+        imageIds: [storedAs('frente.png'), storedAs('fondo.png')],
       })
 
       expect(answer).toEqual(created)
@@ -101,18 +103,18 @@ describe('API simulada de la demo online', () => {
       await expect(getProperty(created.id)).rejects.toMatchObject({ status: 404 })
     })
 
-    it('al editar conserva las fotos elegidas en su orden y agrega las nuevas al final', async () => {
+    it('al editar deja las fotos elegidas en el orden pedido y agrega las nuevas al final', async () => {
       await enter('owner')
       const { id, imageIds: [front, back] } = await submitProperty(listing())
       const edit = (keptImageIds, ...images) => updateProperty(id, listing({ keptImageIds, images }))
       const stored = async () => (await getProperty(id)).imageIds
 
       await edit([back, front], png('nueva.png'))
-      expect(await stored()).toEqual([front, back, 'data:image/jpeg;base64,nueva.png'])
+      expect(await stored()).toEqual([back, front, storedAs('nueva.png')])
       await edit([back])
       expect(await stored()).toEqual([back])
       await edit([], png('otra.png'))
-      expect(await stored()).toEqual(['data:image/jpeg;base64,otra.png'])
+      expect(await stored()).toEqual([storedAs('otra.png')])
 
       const [current] = await stored()
       const tenMore = Array.from({ length: 10 }, (_, index) => png(`${index}.png`))
@@ -120,6 +122,32 @@ describe('API simulada de la demo online', () => {
         await expect(rejected).rejects.toMatchObject({ status: 400, errors: { images: expect.any(String) } })
       }
       expect(await stored()).toEqual([current])
+    })
+
+    it('pone cada foto nueva en su lugar, y rechaza lugares repetidos, de más o fuera de rango', async () => {
+      await enter('owner')
+      const { id, imageIds: [front, back] } = await submitProperty(listing())
+      const place = (...newImagePositions) => updateProperty(id, listing({
+        keptImageIds: [back, front], images: [png('a.png'), png('b.png')], newImagePositions,
+      }))
+
+      for (const rejected of [place(0), place(1, 1), place(0, 4), place(0, 1, 2)]) {
+        await expect(rejected).rejects.toMatchObject({ status: 400, errors: { newImagePositions: expect.any(String) } })
+      }
+      expect((await getProperty(id)).imageIds).toEqual([front, back])
+
+      await place(2, 0)
+      expect((await getProperty(id)).imageIds).toEqual([storedAs('b.png'), back, storedAs('a.png'), front])
+    })
+
+    it('dos fotos idénticas se quitan por separado', async () => {
+      await enter('owner')
+      const { id, imageIds } = await submitProperty(listing({ images: [png('igual.png'), png('igual.png')] }))
+      expect(new Set(imageIds).size).toBe(2)
+
+      await updateProperty(id, listing({ keptImageIds: [imageIds[1]], images: [] }))
+
+      expect((await getProperty(id)).imageIds).toEqual([imageIds[1]])
     })
 
     it('rechaza un alta sin fotos, con un archivo que no es una foto o con datos inválidos', async () => {

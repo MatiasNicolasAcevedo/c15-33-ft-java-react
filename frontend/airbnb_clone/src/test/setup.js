@@ -16,6 +16,8 @@ window.ResizeObserver ??= class {
   disconnect() {}
 }
 window.scrollTo = () => {}
+// Ni scrollIntoView, que sigue a la foto que se mueve: se comprueba en owner-property.spec.ts.
+Element.prototype.scrollIntoView ??= () => {}
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 
