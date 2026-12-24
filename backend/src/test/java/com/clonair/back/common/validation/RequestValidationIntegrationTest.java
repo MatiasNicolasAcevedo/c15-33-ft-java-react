@@ -249,6 +249,32 @@ class RequestValidationIntegrationTest {
         assertInvalid(create(form), "services");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"services[1]", "services[]", "services[300]", "services[", "services[x]", "services[-1]", "keptImageIds[0]"})
+    void property_whenAListNameHasAnyIndex_returns400WithThatField(String name) {
+        HttpHeaders auth = authenticate(createOwner());
+        String title = "Índice " + UUID.randomUUID();
+        assertThat(send(HttpMethod.POST, PROPERTIES, auth, propertyForm(title)).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+        String id = jdbcTemplate.queryForObject("select id from property where title = ?", String.class, title);
+        MultiValueMap<String, Object> form = propertyForm("Índice " + UUID.randomUUID());
+        String field = name.substring(0, name.indexOf('['));
+        form.remove(field);
+        form.add(name, "WIFI");
+
+        assertInvalid(send(HttpMethod.POST, PROPERTIES, auth, form), field);
+        assertInvalid(send(HttpMethod.PUT, PROPERTIES + "/" + id, auth, form), field);
+    }
+
+    @Test
+    void createProperty_whenImagesUseIndexedNames_returns400WithThatField() {
+        MultiValueMap<String, Object> form = propertyForm("Fotos " + UUID.randomUUID());
+        form.remove("images");
+        form.add("images[0]", file(jpeg(10)));
+
+        assertInvalid(create(form), "images");
+    }
+
     @Test
     void createProperty_whenThereAreFarTooManyImages_returns400() {
         // Según la versión, Tomcat corta en 50 partes antes de llegar a la validación.

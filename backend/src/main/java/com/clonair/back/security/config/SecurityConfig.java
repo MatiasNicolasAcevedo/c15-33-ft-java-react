@@ -5,6 +5,7 @@ import com.clonair.back.security.jwt.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,7 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
@@ -45,9 +46,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(publicEndpoints()).permitAll()
                         .requestMatchers(
-                                new AntPathRequestMatcher("/v1/api/user", "GET"),
-                                new AntPathRequestMatcher("/v1/api/user/", "GET"),
-                                new AntPathRequestMatcher("/v1/api/user/**", "DELETE"))
+                                path(HttpMethod.GET, "/v1/api/user"),
+                                path(HttpMethod.GET, "/v1/api/user/"),
+                                path(HttpMethod.DELETE, "/v1/api/user/**"))
                         .hasAuthority("ADMIN")
                         .anyRequest().authenticated())
                 .sessionManagement(sessionManager->
@@ -61,14 +62,19 @@ public class SecurityConfig {
     private RequestMatcher publicEndpoints() {
         return new OrRequestMatcher(
                 // Esto cambia según los endpoints que usemos nosotros
-                new AntPathRequestMatcher("/v1/api/auth/*"),
-                new AntPathRequestMatcher("/error"),
-                new AntPathRequestMatcher("/actuator/health", "GET"),
-                new AntPathRequestMatcher("/swagger-ui/**"),
-                new AntPathRequestMatcher("/v3/api-docs/**"),
-                new AntPathRequestMatcher("/v1/api/property/**", "GET"),
-                new AntPathRequestMatcher("/v1/api/img/**", "GET")
+                path(null, "/v1/api/auth/*"),
+                path(null, "/error"),
+                path(HttpMethod.GET, "/actuator/health"),
+                path(null, "/swagger-ui/**"),
+                path(null, "/v3/api-docs/**"),
+                path(HttpMethod.GET, "/v1/api/property/**"),
+                path(HttpMethod.GET, "/v1/api/img/**")
         );
+    }
+
+    /** Sin método ({@code null}), vale para todos. */
+    private static RequestMatcher path(HttpMethod method, String pattern) {
+        return PathPatternRequestMatcher.withDefaults().matcher(method, pattern);
     }
 
 }

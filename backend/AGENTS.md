@@ -12,7 +12,7 @@ Solo lo específico del back. Lo general está en el [AGENTS.md raíz](../AGENTS
 
 - Paquete por feature bajo `com.clonair.back`: `user/`, `property/`, `image/`, `location/`, `reservation/`, `security/{auth,config,jwt,request,utils}`.
 - Controller (`@RestController`, `@RequestMapping("v1/api/<recurso>")`, `@RequiredArgsConstructor`) → interfaz `XService` → `XServiceImp` (`@Service`) → `XRepository extends JpaRepository<X, String>`.
-- IDs `String` UUID (`@GenericGenerator(strategy = "uuid2")`). Enums como `@Enumerated(EnumType.STRING)`.
+- IDs `String` UUID (`@UuidGenerator`). Enums como `@Enumerated(EnumType.STRING)`.
 - DTOs de salida y entrada como `record` (`PropertyResponse`, `UserResponse`, `PropertyRequest`); los de auth son clases Lombok `@Data @Builder`.
 - Validación: anotaciones en el DTO de entrada y `@Valid` en el controller; las reglas propias van en `common/validation`. Referencia: `property/PropertyRequest.java`.
 - Indentación 4 espacios (tabs solo en `pom.xml` y archivos generados por Initializr). Comentarios en español.

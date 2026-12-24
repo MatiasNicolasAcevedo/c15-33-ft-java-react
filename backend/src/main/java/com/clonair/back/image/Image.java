@@ -4,15 +4,14 @@ package com.clonair.back.image;
 import com.clonair.back.property.Property;
 import jakarta.persistence.*;
 import lombok.Data;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 @Data
 @Entity
 public class Image {
     
     @Id
-    @GeneratedValue (generator= "uuid")
-    @GenericGenerator (name= "uuid", strategy = "uuid2")
+    @UuidGenerator
     private String id;
 
     private String mime;

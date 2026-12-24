@@ -10,15 +10,14 @@ import java.util.List;
 import lombok.Data;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 
 @Data
 @Entity
 public class Property {
     
     @Id
-    @GeneratedValue (generator= "uuid")
-    @GenericGenerator (name= "uuid", strategy = "uuid2")
+    @UuidGenerator
     @Column(name = "id", updatable = false, nullable = false)
     private String id;
 

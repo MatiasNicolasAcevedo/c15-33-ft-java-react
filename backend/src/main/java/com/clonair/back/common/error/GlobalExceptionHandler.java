@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.fileupload.impl.FileCountLimitExceededException;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -90,7 +93,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
-        exception.getAllValidationResults().forEach(result -> result.getResolvableErrors().forEach(
+        exception.getParameterValidationResults().forEach(result -> result.getResolvableErrors().forEach(
                 error -> addError(errors, result.getMethodParameter().getParameterName(), error.getDefaultMessage())));
         return invalidFields(errors, headers, request);
     }
@@ -109,11 +112,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * Subida mal formada o con más partes de las que admite Tomcat, que corta antes de la validación.
-     * Si lo que se pasa es el peso, MaxUploadSizeExceededException conserva su 413.
      */
     @ExceptionHandler(MultipartException.class)
     public ResponseEntity<ProblemDetail> invalidMultipart(MultipartException exception, HttpServletRequest request) {
         return problem(HttpStatus.BAD_REQUEST, "No se pudo leer la subida: está mal formada o tiene demasiados archivos", request);
+    }
+
+    /** Si lo que se pasa es el peso, 413. Spring usa la misma excepción cuando sobran partes: eso es un 400. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException exception,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        if (NestedExceptionUtils.getRootCause(exception) instanceof FileCountLimitExceededException) {
+            ResponseEntity<ProblemDetail> response =
+                    invalidMultipart(exception, ((ServletWebRequest) request).getRequest());
+            return ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders()).body(response.getBody());
+        }
+        return super.handleMaxUploadSizeExceededException(exception, headers, status, request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
