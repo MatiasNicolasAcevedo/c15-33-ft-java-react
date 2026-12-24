@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { dayFromToday, demoGuest, expectSession, propertyCard, seededProperty } from './support'
+import { dayFromToday, demoGuest, expectSession, isNarrow, propertyCard, seededProperty } from './support'
 
-test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y lo cancela', async ({ page, isMobile }) => {
+test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y lo cancela', async ({ page }) => {
   const { title } = seededProperty()
   // Los dos anchos corren a la vez sobre la misma propiedad: cada uno usa sus fechas.
-  const start = isMobile ? 60 : 20
+  const start = isNarrow(page) ? 60 : 20
   const checkIn = page.getByLabel('Llegada')
   const checkOut = page.getByLabel('Salida')
   const reserve = page.getByRole('button', { name: 'Reservar' })

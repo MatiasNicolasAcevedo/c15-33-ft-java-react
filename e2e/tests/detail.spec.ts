@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { seededProperty } from './support'
+import { isNarrow, seededProperty } from './support'
 
-test('el detalle empieza arriba y al volver la lista recupera la posición', async ({ page, isMobile }) => {
+test('el detalle empieza arriba y al volver la lista recupera la posición', async ({ page }) => {
   // En escritorio, el catálogo de demo entra casi completo en la pantalla.
-  if (!isMobile) await page.setViewportSize({ width: 1280, height: 400 })
+  if (!isNarrow(page)) await page.setViewportSize({ width: 1280, height: 400 })
   await page.goto('/')
   const card = page.locator('a[href^="/property-detail/"]').last()
   await expect(card).toBeVisible()

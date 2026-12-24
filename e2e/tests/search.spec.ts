@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { expectAccessible, propertyCard, seededProperty } from './support'
+import { expectAccessible, isNarrow, propertyCard, seededProperty } from './support'
 
-test('la barra de ambientes muestra que hay más, marca el elegido y lleva a sus resultados', async ({ page, isMobile }) => {
+test('la barra de ambientes muestra que hay más, marca el elegido y lleva a sus resultados', async ({ page }) => {
   const { title } = seededProperty()
   await page.goto('/filtered-properties/Camping')
   const bar = page.getByRole('navigation', { name: 'Ambientes' })
@@ -9,7 +9,7 @@ test('la barra de ambientes muestra que hay más, marca el elegido y lleva a sus
   await expect(camping).toHaveAttribute('aria-current', 'page')
   // Es el último: en celular solo se ve si la barra se desplaza hasta él.
   await expect(camping).toBeInViewport({ ratio: 0.9 })
-  await expect(bar.locator('button')).toHaveCount(isMobile ? 1 : 0)
+  await expect(bar.locator('button')).toHaveCount(isNarrow(page) ? 1 : 0)
 
   await bar.getByRole('link', { name: 'Playa' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /^Playa · \d+ alojamientos?$/ })).toBeVisible()

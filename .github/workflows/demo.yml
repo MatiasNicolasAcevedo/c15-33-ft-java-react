@@ -40,6 +40,14 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
           npm run test:demo
+      - name: Test demo in Firefox and WebKit
+        working-directory: e2e
+        run: |
+          npx playwright install --with-deps firefox webkit
+          for browser in firefox webkit; do
+            echo "== $browser"
+            E2E_BROWSER="$browser" npm run test:demo
+          done
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

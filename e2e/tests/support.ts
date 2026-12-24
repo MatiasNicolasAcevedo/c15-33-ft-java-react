@@ -38,6 +38,9 @@ export const seededProperty = () => ({
 export const propertyCard = (page: Page, title: string) =>
   page.getByRole('link', { name: title }).filter({ hasText: title })
 
+/** Ancho de celular. No sirve `isMobile`: Playwright no lo admite en Firefox. */
+export const isNarrow = (page: Page) => page.viewportSize()!.width < 768
+
 /** Fecha local AAAA-MM-DD, `days` días después de hoy. */
 export function dayFromToday(days: number) {
   const date = new Date()
