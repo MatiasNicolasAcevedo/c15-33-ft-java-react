@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-054](tasks/T-054-remaining-500s.md) · Errores 500 que quedaban en el back · PR_LINK.
+- [T-054](tasks/T-054-remaining-500s.md) · Errores 500 que quedaban en el back · [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

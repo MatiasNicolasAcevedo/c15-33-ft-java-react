@@ -32,4 +32,4 @@ Ninguno de esos casos da 500 ni acepta un dato inválido.
 
 ## Resultado
 - `verify.sh --server` en verde: 460 tests, 95,91 % de líneas (antes, 452 y 95,78 %). El front no cambió.
-- PR: PR_LINK · Pendientes → ninguno
+- PR: [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60) · Pendientes → ninguno
