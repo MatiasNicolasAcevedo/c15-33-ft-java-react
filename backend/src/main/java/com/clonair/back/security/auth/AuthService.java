@@ -17,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * Esta clase Maneja la lógica de autenticación y registro de usuarios.
@@ -69,6 +70,7 @@ public class AuthService {
                 .firstname(request.getFirstname())
                 .lastname(request.getLastname())
                 .country(request.getCountry())
+                .contact(StringUtils.hasText(request.getContact()) ? request.getContact() : null)
                 .role(role)
                 .build();
 

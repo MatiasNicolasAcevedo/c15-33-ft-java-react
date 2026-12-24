@@ -7,6 +7,8 @@ import com.clonair.back.security.request.RegisterRequest;
 import com.clonair.back.user.Role;
 import com.clonair.back.user.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -81,11 +85,25 @@ class AuthFlowIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"+54 11 5555 1234, +54 11 5555 1234", "' ', null", "'', null", "null, null"})
+    void register_whenContactIsSent_storesItAndTreatsBlankAsMissing(String sent, String stored) {
+        String username = UUID.randomUUID() + "@contact.test";
+        RegisterRequest request = owner(username).contact(sent).build();
+
+        assertThat(restTemplate.postForEntity("/v1/api/auth/register", request, AuthResponse.class).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+
+        assertThat(userRepository.findByUsername(username).orElseThrow().getContact()).isEqualTo(stored);
+    }
+
     private ResponseEntity<AuthResponse> registerOwner(String username) {
-        RegisterRequest request = RegisterRequest.builder()
+        return restTemplate.postForEntity("/v1/api/auth/register", owner(username).build(), AuthResponse.class);
+    }
+
+    private RegisterRequest.RegisterRequestBuilder owner(String username) {
+        return RegisterRequest.builder()
                 .username(username).password("Test1234!")
-                .firstname("Test").lastname("Owner").country("Argentina").role("OWNER")
-                .build();
-        return restTemplate.postForEntity("/v1/api/auth/register", request, AuthResponse.class);
+                .firstname("Test").lastname("Owner").country("Argentina").role("OWNER");
     }
 }

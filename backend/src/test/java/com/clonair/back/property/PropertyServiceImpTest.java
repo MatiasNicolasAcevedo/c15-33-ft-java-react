@@ -112,6 +112,7 @@ class PropertyServiceImpTest {
                 100.0,
                 true,
                 List.of(),
+                null,
                 "Argentina",
                 "Buenos Aires",
                 1,
@@ -229,11 +230,14 @@ class PropertyServiceImpTest {
             MultipartFile mockFile2 = mock(MultipartFile.class);
             PropertyRequest request = new PropertyRequest(
                     "Test Property", "APARTMENT", "URBAN", "Test description",
-                    100.0, true, List.of(mockFile1, mockFile2),
+                    100.0, true, List.of(mockFile1, mockFile2), null,
                     "Argentina", "Buenos Aires", 1, 2, 1, List.of("WIFI")
             );
 
-            propertyService.save("Bearer token", request);
+            PropertyResponse response = propertyService.save("Bearer token", request);
+
+            assertThat(response.id()).isEqualTo("new-prop-id");
+            assertThat(response.imageIds()).containsExactly("img-1", "img-2");
 
             // Verify imageService.saveMulti was called with the uploaded files
             verify(imageService).saveMulti(argThat(files ->
@@ -306,7 +310,7 @@ class PropertyServiceImpTest {
             setSecurityContext(ownerUser);
             when(jwtService.isTokenValid(anyString(), any())).thenReturn(true);
             when(userService.findByUsername("owner@example.test")).thenReturn(Optional.of(ownerUser));
-            when(propertyRepository.findById("missing-id")).thenReturn(Optional.empty());
+            when(propertyRepository.findByIdForUpdate("missing-id")).thenReturn(Optional.empty());
             PropertyRequest request = createRequest();
 
             assertThatThrownBy(() -> propertyService.update("missing-id", "Bearer token", request))
@@ -327,7 +331,7 @@ class PropertyServiceImpTest {
             when(userService.findByUsername("other@example.test")).thenReturn(Optional.of(otherOwner));
 
             Property existingProperty = createProperty("prop-1", ownerUser);
-            when(propertyRepository.findById("prop-1")).thenReturn(Optional.of(existingProperty));
+            when(propertyRepository.findByIdForUpdate("prop-1")).thenReturn(Optional.of(existingProperty));
             PropertyRequest request = createRequest();
 
             assertThatThrownBy(() -> propertyService.update("prop-1", "Bearer token", request))
@@ -344,7 +348,7 @@ class PropertyServiceImpTest {
             when(userService.findByUsername("owner@example.test")).thenReturn(Optional.of(ownerUser));
 
             Property existingProperty = createProperty("prop-1", ownerUser);
-            when(propertyRepository.findById("prop-1")).thenReturn(Optional.of(existingProperty));
+            when(propertyRepository.findByIdForUpdate("prop-1")).thenReturn(Optional.of(existingProperty));
             when(imageService.updatePropertyImages(any(Property.class), any(List.class)))
                     .thenReturn(List.of());
             when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -352,7 +356,7 @@ class PropertyServiceImpTest {
             // Request with values DIFFERENT from the existing property
             PropertyRequest request = new PropertyRequest(
                     "Updated Title", "HOUSE", "BEACH", "Updated description",
-                    250.0, false, List.of(),
+                    250.0, false, List.of(), null,
                     "Spain", "Madrid", 3, 5, 4, List.of("SWIMMING_POOL", "PARKING_LOT")
             );
 

@@ -50,11 +50,11 @@ public class PropertyController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public void register(
+    public PropertyResponse register(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION) String token,
             @Validated(PropertyRequest.OnCreate.class) @ModelAttribute PropertyRequest request
     ) throws Exception {
-        propertyService.save(token, request);
+        return propertyService.save(token, request);
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

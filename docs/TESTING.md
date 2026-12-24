@@ -102,6 +102,8 @@ T-043 agrega `src/test/dialog.js`: abrí los diálogos con `findFocusedDialog(no
 
 T-045 agrega `scripts/check-demo-build.sh`, que falla si el build normal contiene la demo, y dos pruebas de punta a punta: la posición al abrir un detalle por su dirección y la banda de la demo. Los países de los formularios están en español: buscá «Ciudad» con `exact`, porque también coincide con «Ciudad del Vaticano».
 
+T-046 suma a `PropertyLifecycleIntegrationTest` conservar, quitar y agregar fotos, y a `ImageOwnershipIntegrationTest` una foto válida junto a una inválida. En el front, `problem(400, { campo: motivo })` de `src/test/session.js` responde como la API cuando nombra los campos.
+
 **Infra E2E (T-013)**
 
 `./scripts/e2e.sh` construye y levanta la app con `docker compose --profile app`, crea el usuario demo y corre los recorridos en 1280 y 375 px. Usa un proyecto de compose aparte (`clonair-e2e`) con su propio volumen y la DB en el puerto 3307 (`E2E_DB_PORT` lo cambia): no toca los datos de desarrollo y los suyos los borra al terminar. Los puertos 8080 y 8081 tienen que estar libres.

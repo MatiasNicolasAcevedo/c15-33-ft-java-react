@@ -126,6 +126,54 @@ describe('registro', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Revisá los datos')
   })
 
+  it('muestra en cada campo el motivo de la API y lo saca al corregirlo, sin mover el foco', async () => {
+    server.use(http.post(`${API_URL}/auth/register`, () => problem(400, {
+      password: 'debe ocupar hasta 72 bytes', firstname: 'es obligatorio', country: 'admite hasta 255 caracteres',
+    })))
+    const user = renderNavBar()
+
+    await submitRegister(user)
+
+    await waitFor(() => expect(field('Contraseña')).toHaveFocus())
+    expect(field('Contraseña')).toHaveAccessibleDescription('debe ocupar hasta 72 bytes')
+    expect(field('Nombre/s')).toHaveAccessibleDescription('es obligatorio')
+    expect(screen.getByRole('combobox', { name: 'País' })).toHaveAccessibleDescription('admite hasta 255 caracteres')
+    expect(field('Mail')).toBeValid()
+    expect(await seriousViolations(screen.getByRole('dialog'))).toEqual([])
+
+    await user.type(field('Contraseña'), '5')
+
+    expect(field('Contraseña')).toHaveFocus()
+    expect(field('Contraseña')).toBeValid()
+    expect(field('Contraseña')).not.toHaveAccessibleDescription()
+    expect(field('Nombre/s')).toBeInvalid()
+  })
+
+  it('no manda un teléfono que quedó escrito al desmarcar «Soy propietario», aunque esté incompleto', async () => {
+    let sent
+    server.use(http.post(`${API_URL}/auth/register`, async ({ request }) => {
+      sent = await request.json()
+      return problem(409)
+    }))
+    const user = renderNavBar()
+
+    await user.click(screen.getByRole('button', { name: 'Registrarse' }))
+    await screen.findByRole('dialog')
+    const owner = screen.getByRole('checkbox', { name: 'Soy propietario' })
+    await user.click(owner)
+    await user.type(field('Teléfono'), '+54 11')
+    await user.click(owner)
+    await user.type(field('Mail'), ana.username)
+    await user.type(field('Contraseña'), 'Clave1234')
+    await user.type(field('Apellido/s'), ana.lastname)
+    await user.type(field('Nombre/s'), ana.firstname)
+    await user.selectOptions(screen.getByRole('combobox', { name: 'País' }), 'Argentina')
+    await user.click(screen.getByRole('button', { name: 'Registrarse' }))
+
+    await screen.findByText(/Ya existe una cuenta con ese mail/)
+    expect(sent).toMatchObject({ role: 'USER', contact: null })
+  })
+
   it('deja la sesión iniciada después de registrarse', async () => {
     const token = tokenFor(ana.username)
     let sent
@@ -236,11 +284,11 @@ describe('accesibilidad de los formularios', () => {
     await user.keyboard(' ')
     await user.tab()
     expect(field('Teléfono')).toHaveFocus()
-    await user.keyboard('1122334455{Enter}')
+    await user.keyboard('+54 11 2233-4455{Enter}')
 
     expect(await screen.findByText('Bienvenido: Ana')).toBeInTheDocument()
     expect(sent).toMatchObject({
-      username: ana.username, country: 'Argentina', role: 'OWNER', contact: '1122334455',
+      username: ana.username, country: 'Argentina', role: 'OWNER', contact: '+54 11 2233-4455',
     })
   })
 

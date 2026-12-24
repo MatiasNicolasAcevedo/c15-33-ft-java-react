@@ -5,12 +5,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.clonair.back.common.error.BadRequestException;
 import com.clonair.back.common.error.ForbiddenException;
 import com.clonair.back.common.error.NotFoundException;
+import com.clonair.back.common.validation.UploadedImages;
 import com.clonair.back.property.Property;
 import com.clonair.back.reservation.ReservationRepository;
 import com.clonair.back.user.Role;
@@ -207,7 +211,7 @@ public class ImageServiceImp implements ImageService{
     // Único lugar que copia un archivo subido: el tipo sale del contenido, no de lo que declara el cliente.
     private void applyFile(Image image, MultipartFile input) throws IOException {
         byte[] content = input.getBytes();
-        image.setMime(ImageFormat.detect(content).getMime());
+        image.setMime(ImageFormat.detect(content, input.getName()).getMime());
         image.setName(input.getOriginalFilename());
         image.setContent(content);
     }
@@ -263,6 +267,38 @@ public class ImageServiceImp implements ImageService{
 
         imageRepository.deleteAll(replacedImages);
         return updatedImages;
+    }
+
+    @Override
+    @Transactional
+    public List<Image> keepAndAddPropertyImages(Property existingProperty, List<String> keptIds,
+            List<MultipartFile> newImages) throws Exception {
+        Set<String> kept = Set.copyOf(keptIds);
+        List<Image> images = new ArrayList<>();
+        List<Image> removedImages = new ArrayList<>();
+        existingProperty.getImages().forEach(image ->
+                (kept.contains(image.getId()) ? images : removedImages).add(image));
+        if (images.size() != kept.size()) {
+            throw new BadRequestException(Map.of("images", "alguna de las fotos que querés conservar ya no está"));
+        }
+
+        List<MultipartFile> files = newImages.stream().filter(file -> !file.isEmpty()).toList();
+        int total = images.size() + files.size();
+        if (total == 0 || total > UploadedImages.MAX_COUNT) {
+            throw new BadRequestException(Map.of("images", UploadedImages.MESSAGE));
+        }
+
+        for (MultipartFile file : files) {
+            Image added = saveOne(file);
+            added.setProperty(existingProperty);
+            images.add(added);
+        }
+        for (int position = 0; position < total; position++) {
+            images.get(position).setPosition(position);
+        }
+
+        imageRepository.deleteAll(removedImages);
+        return images;
     }
 
 }

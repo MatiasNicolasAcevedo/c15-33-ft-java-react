@@ -16,7 +16,9 @@ import { getErrorMessage } from '../../services/apiErrors'
 
 import passwordIcon from '../../assets/password_icon.svg'
 import { CountriesSelect } from '../countries/CountryList'
+import { FieldError as ApiFieldError } from '../shared/FieldError'
 import { useAuth } from '../../context/authContext.jsx'
+import { useInvalidFocus } from '../../hooks/useInvalidFocus'
 
 const LOGIN_ERRORS = {
     400: 'Revisá los datos: el mail o la contraseña no son válidos.',
@@ -27,6 +29,8 @@ const REGISTER_ERRORS = {
     400: 'Revisá los datos: falta alguno o no es válido.',
     409: 'Ya existe una cuenta con ese mail. Iniciá sesión o usá otro.',
 }
+
+const NOT_REJECTED = { errors: {}, sent: {} }
 
 /** Campo de texto con su etiqueta asociada; `describedBy` es el id del mensaje de error visible, si hay. */
 const TextField = ({ id, label, error, describedBy, ...props }) => (
@@ -69,6 +73,9 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
 
     const [isSending, setIsSending] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
+    // Último registro que rechazó la API: el motivo de cada campo y lo que se había mandado.
+    const [rejected, setRejected] = useState(NOT_REJECTED)
+    const signUpFormRef = useInvalidFocus(rejected.errors)
 
     const switchRef = useRef()
     const [registerButtonPressed, setRegisterButtonPressed] = useState(false)
@@ -168,7 +175,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
             setInvalidPassword(false);
         }
 
-        if(!validateNumberFormat(userData.contact)){
+        if(switchRef.current.checked && !validateNumberFormat(userData.contact)){
             setInputArray(prevState => ({
                 ...prevState,
                 contact: true,
@@ -232,6 +239,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         setInvalidContact(false)
         setShowContactInput(false)
         setErrorMessage('')
+        setRejected(NOT_REJECTED)
         setShowPassword(false)
     }
 
@@ -286,8 +294,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     }
 
     const validateNumberFormat = (number) => {
-        const numberString = number.toString();
-        return numberString.length >= 8;
+        return number.replace(/\D/g, '').length >= 8;
     }
     
 
@@ -344,12 +351,14 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         setIsSending(true)
         setErrorMessage('')
         try {
-            await register(userData)
+            // Si se escribió un teléfono y después se desmarcó «Soy propietario», no se manda un dato que no se ve.
+            await register({ ...userData, contact: userData.role === 'OWNER' ? userData.contact : null })
             isRegistered = true
             await startSession()
             handleOpenSignUp()
             resetData()
         } catch (error) {
+            setRejected({ errors: error.errors ?? {}, sent: userData })
             setErrorMessage(isRegistered
                 ? 'Tu cuenta ya está creada, pero no pudimos iniciar la sesión. Probá con «Iniciar Sesión».'
                 : getErrorMessage(error, REGISTER_ERRORS))
@@ -364,6 +373,17 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
         </Typography>
     )
 
+
+    // Al corregir un campo se va su motivo, sin esperar otro envío.
+    const getFieldError = (name) => userData[name] === rejected.sent[name] ? rejected.errors[name] : undefined
+    const signUpProps = (name, visibleErrorId) => ({
+        id: `signup-${name}`,
+        name,
+        error: inputArray[name] || Boolean(getFieldError(name)),
+        describedBy: [visibleErrorId, getFieldError(name) && `signup-${name}-api-error`].filter(Boolean).join(' ') || undefined,
+        onChange: handleInputChange,
+    })
+    const apiError = (name) => <ApiFieldError id={`signup-${name}-api-error`}>{getFieldError(name)}</ApiFieldError>
 
     const loginForm = (
         <form key="login" noValidate onSubmit={handleSubmit}>
@@ -406,7 +426,7 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
     )
 
     const signUpForm = (
-        <form key="sign-up" noValidate onSubmit={handleSubmit}>
+        <form key="sign-up" ref={signUpFormRef} noValidate onSubmit={handleSubmit}>
             <CardBody className="flex flex-col gap-3">
                 <Typography className='-mb-2' variant="h4" color="blue-gray">
                 Registrarse
@@ -427,38 +447,55 @@ const Forms = ({openLogin, handleOpenLogin, openSignUp, handleOpenSignUp}) => {
                     </Typography>
                     {invalidEmail && <FieldError id="username-error">* Formato de mail inválido (ejemplo@ejemplo.com)</FieldError>}
                 </div>
-                <TextField id="signup-username" name="username" label="Mail" autoComplete="username" inputRef={mailInput} error={inputArray.username} describedBy={invalidEmail ? "username-error" : undefined} onChange={handleInputChange}/>
+                <div>
+                    <TextField {...signUpProps('username', invalidEmail && 'username-error')} label="Mail" autoComplete="username" inputRef={mailInput}/>
+                    {apiError('username')}
+                </div>
                 <div className='flex flex-wrap gap-x-2 items-baseline'>
                     <Typography as="p" className="-mb-2" variant="h6">
                     Tu contraseña
                     </Typography>
                     {invalidPassword && <FieldError id="password-error">* Mín. 8 caracteres, 1 mayúscula y 1 número</FieldError>}
                 </div>
-                <PasswordField id="signup-password" name="password" label="Contraseña" autoComplete="new-password" error={inputArray.password} describedBy={invalidPassword ? "password-error" : undefined} isVisible={showPassword} onToggle={handleShowPassword} onChange={handleInputChange}/>
+                <div>
+                    <PasswordField {...signUpProps('password', invalidPassword && 'password-error')} label="Contraseña" autoComplete="new-password" isVisible={showPassword} onToggle={handleShowPassword}/>
+                    {apiError('password')}
+                </div>
                 <Typography as="p" className="-mb-2" variant="h6">
                 Apellido/s
                 </Typography>
-                <TextField id="signup-lastname" name="lastname" label="Apellido/s" autoComplete="family-name" error={inputArray.lastname} onChange={handleInputChange}/>
+                <div>
+                    <TextField {...signUpProps('lastname')} label="Apellido/s" autoComplete="family-name"/>
+                    {apiError('lastname')}
+                </div>
                 <Typography as="p" className="-mb-2" variant="h6">
                 Nombre/s
                 </Typography>
-                <TextField id="signup-firstname" name="firstname" label="Nombre/s" autoComplete="given-name" error={inputArray.firstname} onChange={handleInputChange}/>
+                <div>
+                    <TextField {...signUpProps('firstname')} label="Nombre/s" autoComplete="given-name"/>
+                    {apiError('firstname')}
+                </div>
                 <Typography as="p" className="-mb-2" variant="h6">
                 País
                 </Typography>
-                <CountriesSelect
-                    id="signup-country"
-                    error={inputArray.country}
-                    value={userData.country}
-                    onChange={(value) => handleInputChange({ target: { name: 'country', value } })}
-                />
+                <div>
+                    <CountriesSelect
+                        {...signUpProps('country')}
+                        value={userData.country}
+                        onChange={(value) => handleInputChange({ target: { name: 'country', value } })}
+                    />
+                    {apiError('country')}
+                </div>
                 <div className='-mb-3 flex flex-wrap items-center justify-between gap-2 w-full min-h-[2.5rem]'>
                     <Switch label="Soy propietario" inputRef={switchRef} onChange={handleSwitch}/>
                     {showContactInput && <div className='flex w-full items-center gap-2 sm:w-auto'>
                         <Typography as="p" variant="h6">
                             Contacto:
                         </Typography>
-                        <TextField id="signup-contact" name="contact" type="number" label="Teléfono" containerProps={{ className: "!min-w-0" }} autoComplete="tel" error={inputArray.contact} describedBy={invalidContact ? "contact-error" : undefined} onChange={handleInputChange}/>
+                        <div>
+                            <TextField {...signUpProps('contact', invalidContact && 'contact-error')} type="tel" maxLength={30} label="Teléfono" containerProps={{ className: "!min-w-0" }} autoComplete="tel"/>
+                            {apiError('contact')}
+                        </div>
                     </div>}
                 </div>
             </CardBody>

@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Input } from "@material-tailwind/react";
 import { countries } from "countries-list";
 import { useAuth } from "../../../context/authContext";
+import { useInvalidFocus } from "../../../hooks/useInvalidFocus";
 import { useTitle } from "../../../hooks/useTitle";
 import { getErrorMessage } from "../../../services/apiErrors";
 import { updateProfile } from "../../../services/apiRequests";
 import { CountriesSelect } from "../../countries/CountryList";
+import { FieldError } from "../../shared/FieldError";
 
 const saveErrors = {
   400: "Hay algún dato inválido. Revisalo y volvé a guardar.",
@@ -14,8 +16,6 @@ const saveErrors = {
   404: "Esta cuenta ya no existe.",
 };
 
-/** Los campos, en el orden en que se ven. */
-const fieldNames = ["firstname", "lastname", "country", "contact", "description"];
 const requiredFields = ["firstname", "lastname", "country"];
 
 const fieldId = (name) => `personal-info-${name}`;
@@ -35,10 +35,6 @@ const withoutOuterSpaces = (formData) =>
 
 const findMissing = (formData) =>
   Object.fromEntries(requiredFields.filter((name) => !formData[name]).map((name) => [name, "es obligatorio"]));
-
-const FieldError = ({ name, children }) => children
-  ? <p id={errorId(name)} className="mt-1 text-sm text-red-700 first-letter:uppercase">{children}</p>
-  : null;
 
 /** Con el aspecto de SelectField: el Textarea de Material Tailwind no asocia su etiqueta al campo. */
 const DescriptionField = (props) => (
@@ -66,11 +62,7 @@ const ProfileForm = ({ profile }) => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  // Con errores nuevos, el foco pasa al primer campo que hay que corregir.
-  useEffect(() => {
-    const firstInvalid = fieldNames.find((name) => fieldErrors[name]);
-    if (firstInvalid) document.getElementById(fieldId(firstInvalid))?.focus();
-  }, [fieldErrors]);
+  const form = useInvalidFocus(fieldErrors);
 
   const setField = (name, value) => {
     setFormData((previous) => ({ ...previous, [name]: value }));
@@ -122,14 +114,14 @@ const ProfileForm = ({ profile }) => {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <form ref={form} noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
       <div>
         <Input {...textProps("firstname", "Nombre")} size="lg" maxLength={255} autoComplete="given-name" />
-        <FieldError name="firstname">{fieldErrors.firstname}</FieldError>
+        <FieldError id={errorId("firstname")}>{fieldErrors.firstname}</FieldError>
       </div>
       <div>
         <Input {...textProps("lastname", "Apellido")} size="lg" maxLength={255} autoComplete="family-name" />
-        <FieldError name="lastname">{fieldErrors.lastname}</FieldError>
+        <FieldError id={errorId("lastname")}>{fieldErrors.lastname}</FieldError>
       </div>
       <div>
         <CountriesSelect
@@ -137,11 +129,11 @@ const ProfileForm = ({ profile }) => {
           describedBy={fieldErrors.country ? errorId("country") : undefined}
           onChange={(value) => setField("country", value)}
         />
-        <FieldError name="country">{fieldErrors.country}</FieldError>
+        <FieldError id={errorId("country")}>{fieldErrors.country}</FieldError>
       </div>
       <div>
         <Input {...textProps("contact", "Teléfono (opcional)")} size="lg" type="tel" maxLength={30} autoComplete="tel" />
-        <FieldError name="contact">{fieldErrors.contact}</FieldError>
+        <FieldError id={errorId("contact")}>{fieldErrors.contact}</FieldError>
       </div>
       <div>
         <DescriptionField
@@ -152,7 +144,7 @@ const ProfileForm = ({ profile }) => {
           aria-describedby={fieldErrors.description ? errorId("description") : undefined}
           onChange={(event) => setField("description", event.target.value)}
         />
-        <FieldError name="description">{fieldErrors.description}</FieldError>
+        <FieldError id={errorId("description")}>{fieldErrors.description}</FieldError>
       </div>
 
       {errorMessage && <p role="alert" className="text-center text-red-700">{errorMessage}</p>}

@@ -90,6 +90,7 @@ class RequestValidationIntegrationTest {
                 Arguments.of("firstname", "a".repeat(256)),
                 Arguments.of("lastname", "a".repeat(256)),
                 Arguments.of("country", "a".repeat(256)),
+                Arguments.of("contact", "1".repeat(31)),
                 Arguments.of("role", "ADMIN"));
     }
 
@@ -121,6 +122,7 @@ class RequestValidationIntegrationTest {
         Map<String, String> body = registration();
         body.put("password", "Aa1" + "a".repeat(69));
         body.put("firstname", "ñ".repeat(255));
+        body.put("contact", "1".repeat(30));
 
         assertThat(restTemplate.postForEntity(REGISTER, body, JsonNode.class).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);

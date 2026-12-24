@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DetailContainerCard } from './DetailContainerCard'
 import { AuthProvider } from '../../../context/authContext'
@@ -65,6 +65,30 @@ describe('DetailContainerCard', () => {
     expect(screen.getByText('la noche')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Reservar' })).toBeVisible()
     expect(screen.queryByText('Total')).not.toBeInTheDocument()
+  })
+
+  it('el aviso del alta se muestra una sola vez y no vuelve al recargar', async () => {
+    const Location = () => <output>{JSON.stringify(useLocation().state)}</output>
+    server.use(http.get(detailUrl, () => HttpResponse.json(property)))
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/property-detail/property-test-1', state: { justCreated: true } }]}>
+        <AuthProvider>
+          <Routes><Route path="/property-detail/:id" element={<><DetailContainerCard /><Location /></>} /></Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Publicaste «Casa de prueba».')).toHaveFocus()
+    // El navegador conserva el estado de la entrada al recargar: si quedara, el aviso se repetiría.
+    expect(await screen.findByText('null')).toBeInTheDocument()
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('sin venir del alta no muestra el aviso', async () => {
+    renderDetail()
+
+    await screen.findByText('Anfitrión: Ana')
+    expect(screen.queryByText(/^Publicaste/)).not.toBeInTheDocument()
   })
 
   it('muestra en español un país guardado en inglés', async () => {

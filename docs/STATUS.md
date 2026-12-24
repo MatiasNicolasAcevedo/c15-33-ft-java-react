@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-042, T-044 y T-045 hechas; T-043 y T-047 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042, T-044, T-045 y T-047 hechas; T-043 y T-046 en revisión_
 
 ## Próximo paso exacto
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042, T-044 y T-045 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Lo que sigue está sin refinar en el [Backlog](BACKLOG.md). Sobre el Backlog, en revisión: [T-047](tasks/T-047-backend-cleanup.md), limpieza del back. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042, T-044, T-045 y T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Lo que sigue está sin refinar en el [Backlog](BACKLOG.md). Sobre el Backlog, en revisión: [T-046](tasks/T-046-form-errors-photos.md), errores y fotos en los formularios. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
 4. 👤 Activar GitHub Pages para la demo online ([T-044](tasks/T-044-online-demo.md)): Settings → Pages → Source → «GitHub Actions».
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
@@ -15,13 +15,13 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 418 tests del back (95,49 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 393 del front (95,05 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 430 tests del back (95,61 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 404 del front (95,25 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | ✅ | se puede publicar, ver, editar y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
+| Uso en local | ✅ | se puede publicar, ver, editar (con fotos de a una) y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de publicar el back; la demo online no lo incluye) |
 | Dependencias | 🟠 | npm: 0 avisos, también en desarrollo (T-024). Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
-| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 22 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 6 recorridos en los dos anchos (T-044) |
+| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 23 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 6 recorridos en los dos anchos (T-044) |
 | Opción A del README | ✅ | 2026-12-23, desde un clon limpio: los tres contenedores levantan y pasan las pruebas de punta a punta. En la nube hace falta agregar el certificado y el proxy en una copia; GitHub construye las imágenes sin cambios |
 | Opción B del README | ✅ | 2026-12-23, desde un clon limpio, paso a paso |
 

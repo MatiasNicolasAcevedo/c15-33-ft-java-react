@@ -22,7 +22,9 @@ public @interface UploadedImages {
     int MAX_COUNT = 10;
     long MAX_BYTES = 10L * 1024 * 1024;
 
-    String message() default "admite de 1 a " + MAX_COUNT + " fotos de hasta 10 MB cada una";
+    String MESSAGE = "admite de 1 a " + MAX_COUNT + " fotos de hasta 10 MB cada una";
+
+    String message() default MESSAGE;
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 

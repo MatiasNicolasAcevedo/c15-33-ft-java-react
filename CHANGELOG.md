@@ -18,9 +18,11 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Reservar desde el detalle: fechas, huéspedes, noches y total, con las fechas ocupadas a la vista. No hay pagos y la app lo dice antes de confirmar.
 - «Mis viajes»: próximos, pasados y cancelados, con cancelación. El huésped de demo ya tiene un viaje.
 - «Información personal» se puede editar: nombre, apellido, país, teléfono y descripción. Cada usuario edita solo su perfil; el mail, la contraseña y el rol no se cambian por ahí.
+- Al editar una propiedad se puede quitar o agregar una sola foto.
 
 ### Cambiado
-- Publicar pide la ciudad, usa el mismo formulario que la edición y termina en «Propiedades», con un aviso.
+- Publicar pide la ciudad, usa el mismo formulario que la edición y termina en el detalle de la propiedad, con un aviso.
+- El registro y los formularios de propiedades muestran en cada campo por qué no es válido.
 - «Propiedades» marca las inactivas y permite publicar otra.
 - El panel de ADMIN está en español, sin identificadores, busca por nombre, apellido o mail y en celular usa tarjetas.
 - Tipo, ambiente y servicios se leen en español y con los mismos textos en el detalle, los formularios y los filtros.
@@ -39,6 +41,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 
 ### Corregido
 - Las fotos se muestran en el orden en que se subieron: la primera es la portada.
+- El teléfono que el registro pide a los propietarios se perdía.
 - Las propiedades nuevas se guardaban con «ciudad» como ciudad.
 - El panel de ADMIN avisa cuando falla la carga y permite reintentar.
 - Si la API falla, la búsqueda, los filtros y los ambientes muestran un error con «Reintentar» en lugar de decir que no hay alojamientos.

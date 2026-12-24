@@ -142,6 +142,7 @@ class ImageOwnershipIntegrationTest {
         ResponseEntity<String> response = replace(image.id(), login(owner), HTML, declaredType);
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
+        assertRejectedField(response, "file");
         assertUnchanged(image);
     }
 
@@ -158,6 +159,7 @@ class ImageOwnershipIntegrationTest {
                 PROPERTIES, multipart(auth, form), String.class);
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
+        assertRejectedField(response, "images");
         assertThat(count("property where title = ?", title)).isZero();
         assertThat(count("image")).isEqualTo(imagesBefore);
     }
@@ -175,6 +177,30 @@ class ImageOwnershipIntegrationTest {
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
         assertUnchanged(image);
+        assertThat(count("property where title = ?", title)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void updateProperty_whenOnlyOneImageIsHtml_returns400AndKeepsEverything(boolean keepsCurrent) {
+        User owner = createUser(Role.OWNER);
+        StoredImage image = createPropertyWithImage(owner);
+        Integer imagesBefore = count("image");
+        String title = "No aplicada " + UUID.randomUUID();
+        // La válida lleva el nombre de la guardada: si algo se aplicara, cambiaría su contenido.
+        MultiValueMap<String, Object> form = propertyForm(title, filePart(PNG, "foto.jpg", "image/png"));
+        form.add("images", filePart(HTML, "mala.png", "image/png"));
+        if (keepsCurrent) {
+            form.add("keptImageIds", image.id());
+        }
+
+        ResponseEntity<String> response = restTemplate.exchange(PROPERTIES + "/" + image.propertyId(),
+                HttpMethod.PUT, multipart(login(owner), form), String.class);
+
+        assertProblem(response, HttpStatus.BAD_REQUEST);
+        assertRejectedField(response, "images");
+        assertUnchanged(image);
+        assertThat(count("image")).isEqualTo(imagesBefore);
         assertThat(count("property where title = ?", title)).isZero();
     }
 
@@ -313,6 +339,10 @@ class ImageOwnershipIntegrationTest {
     private void assertProblem(ResponseEntity<String> response, HttpStatus status) {
         assertThat(response.getStatusCode()).isEqualTo(status);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    private void assertRejectedField(ResponseEntity<String> response, String field) {
+        assertThat(response.getBody()).contains("\"errors\":{\"" + field + "\":\"solo admite fotos JPEG, PNG o WebP\"}");
     }
 
     private byte[] contentOf(String id) {

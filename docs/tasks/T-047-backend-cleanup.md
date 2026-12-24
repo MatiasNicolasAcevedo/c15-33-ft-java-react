@@ -1,5 +1,5 @@
 # T-047 · Limpiar restos y registros del back
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #53 mergeado) · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: Backlog, después de la 4
 - Rama: `claude/project-thread-rt4pf1`, asignada por el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: [reservas](../specs/reservations.md)
 - Revisa: 🧠 sesión nueva

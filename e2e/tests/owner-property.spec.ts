@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectSession, loginAsDemoOwner, photo, propertyCard, seededProperty } from './support'
+import { expectAccessible, expectSession, loginAsDemoOwner, photo, propertyCard, seededProperty } from './support'
 
 async function openFromMenu(page: Page, item: string) {
   await page.getByRole('button', { name: 'Menu' }).click()
@@ -31,8 +31,12 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await page.getByLabel('Dormitorios').fill('1')
     await page.getByRole('button', { name: 'Publicar', exact: true }).click()
 
-    await expect(page).toHaveURL('/properties')
+    await expect(page).toHaveURL(/\/property-detail\/[^/]+$/)
     await expect(page.getByText(`Publicaste «${title}».`)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Alojamiento' }).getByText('Villa La Angostura, Argentina')).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await expect(page.getByText(/^Publicaste/)).toHaveCount(0)
   })
 
   const card = propertyCard(page, title)
@@ -41,13 +45,32 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
     await openMyProperties(page)
     await expect(card).toBeVisible()
     await expect(card.getByRole('img')).toHaveJSProperty('naturalWidth', 1)
-    await expect(page.getByText(/^Publicaste/)).toHaveCount(0)
   })
 
-  await test.step('el detalle muestra la ciudad escrita', async () => {
-    await card.click()
-    await expect(page.getByRole('region', { name: 'Alojamiento' }).getByText('Villa La Angostura, Argentina')).toBeVisible()
-    await page.goBack()
+  await test.step('agregar una foto y después quitar solo la primera', async () => {
+    const photos = page.getByRole('list', { name: 'Fotos actuales' }).getByRole('img')
+    await page.getByRole('link', { name: `Editar ${title}` }).click()
+    await expect(photos).toHaveCount(1)
+    await page.getByLabel('Agregar fotos').setInputFiles({ ...photo, name: 'otra.png' })
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByText('Guardamos los cambios.')).toBeVisible()
+    await expect(photos).toHaveCount(2)
+    const added = await photos.nth(1).getAttribute('src')
+
+    await page.getByRole('button', { name: 'Quitar foto 1' }).click()
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(photos).toHaveCount(1)
+    await expect(photos).toHaveAttribute('src', added!)
+    await expect(photos).toHaveJSProperty('naturalWidth', 1)
+  })
+
+  await test.step('un archivo que no es una foto se avisa en su campo', async () => {
+    await page.getByLabel('Agregar fotos').setInputFiles({ ...photo, buffer: Buffer.from('no es una foto') })
+    await page.getByRole('button', { name: 'Guardar cambios' }).click()
+    await expect(page.getByLabel('Agregar fotos')).toHaveAccessibleDescription(/^solo admite fotos JPEG, PNG o WebP/)
+    await expect(page.getByLabel('Agregar fotos')).toBeFocused()
+    await expectAccessible(page)
+    await page.goto('/properties')
   })
 
   await test.step('borrarla', async () => {

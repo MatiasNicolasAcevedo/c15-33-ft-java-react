@@ -30,9 +30,8 @@ export const PropertyRegister = () => {
   const navigate = useNavigate();
 
   const handleSubmit = async (formData) => {
-    await submitProperty(formData);
-    // La API no devuelve el id de la propiedad nueva: se muestra en la lista, con un aviso.
-    navigate("/properties", { state: { published: { title: formData.title, active: formData.active === "true" } } });
+    const { id } = await submitProperty(formData);
+    navigate(`/property-detail/${id}`, { state: { justCreated: true } });
   };
 
   return (

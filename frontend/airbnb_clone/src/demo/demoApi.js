@@ -13,6 +13,7 @@ const STORAGE_KEY = 'clonair-demo'
 // Subila al cambiar la forma de los datos o los de seed.js: quien vuelve empieza con los nuevos.
 const STATE_VERSION = 1
 const REQUIRED = 'es obligatorio'
+const PHOTO_LIMITS = 'admite de 1 a 10 fotos de hasta 10 MB cada una'
 
 /** Respuesta de error: se lanza desde cualquier regla. */
 class Problem extends Error {
@@ -178,13 +179,13 @@ const readProperty = async (form, isNew) => {
     bedroom: positive(field('bedroom')),
     services: chosenServices.map((service) => oneOf(services, service)).find(Boolean),
     images: (isNew && files.length === 0 && REQUIRED) || (files.length > 10 || files.some(({ size }) => size > 10 * 1024 * 1024))
-      && 'admite de 1 a 10 fotos de hasta 10 MB cada una',
+      && PHOTO_LIMITS,
   })
   let photos
   try {
     photos = await Promise.all(files.map(async (file) => (await isPhoto(file)) ? toStoredPhoto(file) : reject(400)))
   } catch {
-    reject(400)
+    reject(400, { images: 'solo admite fotos JPEG, PNG o WebP' })
   }
   return {
     title: field('title'),
@@ -200,6 +201,18 @@ const readProperty = async (form, isNew) => {
     services: chosenServices.map((service) => service.toUpperCase()),
     ...(photos.length > 0 && { imageIds: photos }),
   }
+}
+
+/** Fotos que quedan al editar: las que se conservan, en su orden, y las nuevas. Sin `keptImageIds`, las nuevas reemplazan. */
+const mergePhotos = (current, form, added = []) => {
+  if (!form.has('keptImageIds')) return added.length > 0 ? added : current
+  const kept = form.getAll('keptImageIds').filter(Boolean)
+  if (!kept.every((id) => current.includes(id))) {
+    reject(400, { images: 'alguna de las fotos que querés conservar ya no está' })
+  }
+  const imageIds = [...current.filter((id) => kept.includes(id)), ...added]
+  check({ images: (imageIds.length === 0 || imageIds.length > 10) && PHOTO_LIMITS })
+  return imageIds
 }
 
 const withoutProperties = (state, isDeleted) => {
@@ -227,11 +240,12 @@ const routes = [
       firstname: text(body.firstname, 255),
       lastname: text(body.lastname, 255),
       country: text(body.country, 255),
+      contact: text(body.contact, 30, false),
       role: ['USER', 'OWNER'].includes(body.role) ? undefined : 'debe ser USER u OWNER',
     })
-    const { username, firstname, lastname, country, role } = body
+    const { username, firstname, lastname, country, role, contact } = body
     if (state.users.some((user) => user.username.toLowerCase() === username.toLowerCase())) reject(409)
-    const user = { id: newId(), username, firstname, lastname, country, role, contact: null, description: null }
+    const user = { id: newId(), username, firstname, lastname, country, role, contact: contact?.trim() ? contact : null, description: null }
     return [201, { token: tokenFor(user), role: null }, { ...state, users: [...state.users, user] }]
   }],
 
@@ -300,7 +314,7 @@ const routes = [
     requireRole(user, 'OWNER')
     const id = newId()
     const created = { ...property, id, ownerId: user.id, location: { id: `lugar-${id}`, ...property.location } }
-    return [201, null, { ...state, properties: [...state.properties, created] }]
+    return [201, toProperty(state, created), { ...state, properties: [...state.properties, created] }]
   }],
 
   ['PUT', '/property/:id', async ({ state, user, id, body }) => {
@@ -309,7 +323,8 @@ const routes = [
     requireRole(user, 'OWNER')
     const property = findProperty(state, id)
     if (property.ownerId !== user.id) reject(403)
-    const updated = { ...property, ...changes, location: { ...property.location, ...changes.location } }
+    const imageIds = mergePhotos(property.imageIds, body, changes.imageIds)
+    const updated = { ...property, ...changes, imageIds, location: { ...property.location, ...changes.location } }
     return [200, null, { ...state, properties: replace(state.properties, updated) }]
   }],
 
