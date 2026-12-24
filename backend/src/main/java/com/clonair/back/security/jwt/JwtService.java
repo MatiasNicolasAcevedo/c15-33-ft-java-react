@@ -141,10 +141,11 @@ public class JwtService {
      * Este método verifica si el token ha expirado.
      * Utiliza getExpiration para obtener la fecha de expiración del token
      * y compara esa fecha con la fecha actual (new Date()).
-     * Devuelve true si el token ha expirado.
+     * Devuelve true si el token ha expirado, o si no trae vencimiento: valdría para siempre y la app no los emite así.
      * */
     private boolean isTokenExpired(String token){
-        return getExpiration(token).before(new Date());
+        Date expiration = getExpiration(token);
+        return expiration == null || expiration.before(new Date());
     }
 
 }

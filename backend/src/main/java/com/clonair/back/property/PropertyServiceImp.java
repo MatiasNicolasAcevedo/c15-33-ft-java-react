@@ -120,7 +120,7 @@ public class PropertyServiceImp implements PropertyService {
                     Property existingProperty = lockedProperty
                             .orElseThrow(() -> new NotFoundException("Property not found"));
 
-                    if (!existingProperty.getUser().getUsername().equals(userDetails.getUsername())) {
+                    if (!existingProperty.isOwnedBy(userDetails.getUsername())) {
                         throw new ForbiddenException("No tiene permiso para editar esta propiedad");
                     }
 
@@ -172,7 +172,7 @@ public class PropertyServiceImp implements PropertyService {
                             .orElseThrow(() -> new NotFoundException("Property not found"));
 
                     if (user.getRole() == Role.ADMIN
-                            || property.getUser().getUsername().equals(userDetails.getUsername())) {
+                            || property.isOwnedBy(userDetails.getUsername())) {
                         propertyRepository.delete(property);
                     } else {
                         throw new ForbiddenException("No tiene permiso para eliminar esta propiedad");
@@ -193,7 +193,7 @@ public class PropertyServiceImp implements PropertyService {
     }
 
     private String hostName(User owner) {
-        String firstname = owner.getFirstname();
+        String firstname = owner == null ? null : owner.getFirstname();
         return firstname == null || firstname.isBlank() ? "Anfitrión" : firstname;
     }
 
