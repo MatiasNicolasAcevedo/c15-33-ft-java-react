@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-055](tasks/T-055-on-demand-dialogs.md) · Diálogos y menú que se descargan al abrirlos, y detalles de T-047 y T-049.
+- [T-055](tasks/T-055-on-demand-dialogs.md) · Diálogos y menú que se descargan al abrirlos, y detalles de T-047 y T-049 · [PR #61](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/61).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

@@ -43,4 +43,4 @@ La portada descarga solo lo que muestra, y una descarga que falla se puede repet
 - Contra el código anterior fallaban 5 tests del front y 4 de los 7 recorridos de `loading.spec.ts`. Uno de esos 5 esperaba mal el texto de un precio ínfimo y se corrigió.
 
 ## Resultado
-- PR: pendiente · Qué cambió: carga inicial un 35 % más chica, reintentos sin recargar y dos detalles corregidos · Pendientes → ninguno
+- PR: [PR #61](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/61) · Qué cambió: carga inicial un 35 % más chica, reintentos sin recargar y dos detalles corregidos · Pendientes → ninguno
