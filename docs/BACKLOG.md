@@ -6,7 +6,7 @@
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-052](tasks/T-052-jjwt.md) · jjwt 0.11.5 → 0.13.0 · [PR #58](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/58).
-- [T-053](tasks/T-053-rest-test-client.md) · Tests del back con `RestTestClient` · PR_LINK, después de #58.
+- [T-053](tasks/T-053-rest-test-client.md) · Tests del back con `RestTestClient` · [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59), después de #58.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

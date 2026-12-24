@@ -30,4 +30,4 @@ Los tests de integración usan `RestTestClient` y compilan sin avisos, comproban
 ## Resultado
 - `verify.sh --server` en verde: 452 tests, 95,78 % de líneas, con la misma cantidad por clase que antes. Los tests compilan sin avisos.
 - Con tres reglas rotas a la vez (permiso de ADMIN, credenciales obligatorias y `instance` de los errores), los tests viejos y los nuevos fallan en los mismos 56 casos.
-- PR: PR_LINK · Pendientes → ninguno
+- PR: [PR #59](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/59) · Pendientes → ninguno
