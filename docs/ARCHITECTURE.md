@@ -165,7 +165,7 @@ La demo es solo el front, preparada para GitHub Pages y todavía sin publicar: n
 ## Arquitectura objetivo
 
 - Tests con la misma DB que producción vía Testcontainers → [ADR 0001](adr/0001-testcontainers-mysql.md).
-- Migración por escalones protegida por tests (Boot 3.2 → 3.5 → 4.x, Java 17 → 21/25, Vite/React/Router por separado) → [ADR 0002](adr/0002-migration-path.md).
+- Migración por escalones protegida por tests (Boot 3.2 → 3.5 → 4.x, Java 17 → 21 → 25, Vite/React/Router por separado) → [ADR 0002](adr/0002-migration-path.md).
 - Se mantiene JWT stateless, con secreto y expiración por configuración, reglas por rol en `SecurityConfig` y errores `ProblemDetail` → [ADR 0003](adr/0003-jwt-stateless-auth.md).
 - Se mantienen las carpetas `backend/` y `frontend/airbnb_clone/` → [ADR 0004](adr/0004-keep-folder-layout.md).
 - A futuro (P2): DTOs en todas las respuestas, Flyway, imágenes fuera de la DB, paginación.

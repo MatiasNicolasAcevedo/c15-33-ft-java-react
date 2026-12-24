@@ -52,7 +52,7 @@ Con un MySQL 8 propio: crear usuario y base con los valores de `env.properties` 
 
 ## IDE
 
-- **IntelliJ IDEA:** abrir la raíz del repo; importar `backend/pom.xml` como proyecto Maven (SDK 17). Run configuration: `BackApplication` con working directory `backend/`; la config la toma de `src/main/resources/env.properties`. Para el front: `npm run dev` desde la ventana npm o la terminal.
+- **IntelliJ IDEA:** abrir la raíz del repo; importar `backend/pom.xml` como proyecto Maven (SDK 21). Run configuration: `BackApplication` con working directory `backend/`; la config la toma de `src/main/resources/env.properties`. Para el front: `npm run dev` desde la ventana npm o la terminal.
 - **VS Code:** Extension Pack for Java + ESLint. `.vscode/settings.json` ya existe.
 - `.editorconfig` en la raíz define indentación y finales de línea.
 

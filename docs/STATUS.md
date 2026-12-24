@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-049 hechas; T-043 y T-050 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-050 hechas; T-043 y T-051 en revisión_
 
 ## Próximo paso exacto
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, y [T-049](tasks/T-049-initial-load.md), carga inicial, hechas; [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, en revisión. Después conviene Java 21, sin refinar en el [Backlog](BACKLOG.md). Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, y [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, hechas; [T-051](tasks/T-051-java-21.md), Java 21, en revisión. Siguen [T-052](tasks/T-052-jjwt.md) y [T-053](tasks/T-053-rest-test-client.md). Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
 4. 👤 Activar GitHub Pages para la demo online ([T-044](tasks/T-044-online-demo.md)): Settings → Pages → Source → «GitHub Actions».
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
@@ -20,7 +20,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 | Uso en local | ✅ | se puede publicar, ver, editar (con fotos de a una) y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de publicar el back; la demo online no lo incluye) |
-| Dependencias | ✅ | npm: 0 avisos, también en desarrollo (T-024). Back en Spring Boot 4.2.1 y Tomcat 11.0.30 (T-050), con [soporte gratuito hasta el 2027-12-31](https://api.spring.io/projects/spring-boot/generations) |
+| Dependencias | ✅ | npm: 0 avisos, también en desarrollo (T-024). Back en Java 21 (T-051), Spring Boot 4.2.1 y Tomcat 11.0.30 (T-050), con [soporte gratuito hasta el 2027-12-31](https://api.spring.io/projects/spring-boot/generations) |
 | Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 27 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 6 recorridos en los dos anchos (T-044) |
 | Opción A del README | ✅ | 2026-12-23, desde un clon limpio: los tres contenedores levantan y pasan las pruebas de punta a punta. En la nube hace falta agregar el certificado y el proxy en una copia; GitHub construye las imágenes sin cambios |
 | Opción B del README | ✅ | 2026-12-23, desde un clon limpio, paso a paso |
