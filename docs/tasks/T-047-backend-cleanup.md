@@ -49,4 +49,4 @@ El back no tiene configuración sin efecto ni restos, y los casos conocidos que 
 - `engines` sigue lo que pide jsdom 31, el más exigente.
 
 ## Resultado  _(al cerrar)_
-- PR: [PR #NUM](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/NUM) · Capturas: `etapa4/T-047/` de los archivos del proyecto · Pendientes → Backlog «De T-047»
+- PR: [PR #53](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/53) · Capturas: `etapa4/T-047/` de los archivos del proyecto · Pendientes → Backlog «De T-047»

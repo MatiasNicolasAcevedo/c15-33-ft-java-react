@@ -4,7 +4,7 @@
 
 ## En revisión
 
-- [T-047](tasks/T-047-backend-cleanup.md) · Limpiar restos y registros del back.
+- [T-047](tasks/T-047-backend-cleanup.md) · Limpiar restos y registros del back · [PR #53](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/53).
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 
 ## Iteración 1 · Usable en local y sin fallas graves
