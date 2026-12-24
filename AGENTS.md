@@ -24,7 +24,7 @@ Java 21 · Spring Boot 4.2.1 con Tomcat 11 · Spring Security + jjwt 0.13.0 · S
 | Qué | Comando (desde la raíz) |
 |---|---|
 | Control de calidad (build + lint + tests) | `./scripts/verify.sh` · `--server` · `--client`; detalle en `.verify-logs/` |
-| Punta a punta (celular y escritorio) | `./scripts/e2e.sh` · `--keep` deja la app levantada; reporte en `e2e/playwright-report/` |
+| Punta a punta (celular y escritorio) | `./scripts/e2e.sh` · `--keep` deja la app levantada; `E2E_BROWSER=firefox` o `webkit`, otro navegador; reporte en `e2e/playwright-report/` |
 | Umbral de cobertura del front | `cd frontend/airbnb_clone && npm run test:coverage` |
 | Desarrollo (DB + back + front) | `./scripts/dev.sh` (`Ctrl+C` corta; `--down` apaga la DB) |
 | Todo en contenedores | `docker compose --profile app up -d --build --wait` |

@@ -1,5 +1,5 @@
 # T-056 · Elegir la portada y ordenar las fotos
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog (sección de T-046)
 - Rama: `claude/project-thread-ka5j4t`, nombre asignado por el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

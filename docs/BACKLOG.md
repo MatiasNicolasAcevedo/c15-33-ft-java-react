@@ -1,11 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-057** (T-056 ya está asignada).
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-058** (T-057 ya está asignada).
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-056](tasks/T-056-photo-order.md) · Elegir la portada y ordenar las fotos · [PR #62](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/62).
+- [T-057](tasks/T-057-firefox-webkit.md) · Probar la app en Firefox y WebKit · [PR #63](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/63).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -96,4 +96,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054 y T-055, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054, T-055 y T-056, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

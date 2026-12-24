@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthDialog } from "../../forms/AuthDialog";
 import { ButtonLink } from "../../shared";
 import { useAuth } from "../../../context/authContext";
+import { focusNotice } from "../../../hooks/focusNotice";
 import { useLoad } from "../../../hooks/useLoad";
 import { getPropertiesByUserId } from "../../../services/apiRequests";
 import { formatStay } from "../reservationDates";
@@ -14,7 +15,7 @@ const Confirmation = ({ reservation }) => {
   // El botón «Reservar» ya no existe: sin esto el foco vuelve al principio de la página.
   // scroll-mt-60 deja lugar para el encabezado fijo, que en celular ocupa 210 px.
   useEffect(() => {
-    message.current.focus();
+    focusNotice(message.current);
   }, []);
 
   return (

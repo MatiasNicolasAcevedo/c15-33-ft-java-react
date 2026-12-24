@@ -7,6 +7,7 @@ import { DeleteUserDialog } from "./DeleteUserDialog";
 import { UserPropertiesDialog } from "./UserPropertiesDialog";
 import { countryLabel } from "../countries/countryNames";
 import { LoadError, LoadingState, SelectField } from "../shared";
+import { focusNotice } from "../../hooks/focusNotice";
 import { useLoad } from "../../hooks/useLoad";
 import { useRetryFocus } from "../../hooks/useRetryFocus";
 import { useTitle } from "../../hooks/useTitle";
@@ -58,7 +59,7 @@ export const AdminPanel = () => {
 
   // El botón que abrió el diálogo ya no existe: sin esto el foco vuelve al principio de la página.
   useEffect(() => {
-    if (deleted.length > 0) userNotice.current?.focus();
+    if (deleted.length > 0) focusNotice(userNotice.current);
   }, [deleted]);
 
   const handleUserDeleted = (user) => {
@@ -104,7 +105,7 @@ export const AdminPanel = () => {
             <SelectField id="admin-role" label="Tipo de usuario" options={roleOptions} value={role} onChange={setRole} />
           </div>
         </div>
-        <p ref={userNotice} role="status" tabIndex={-1} className="mt-4 outline-none [overflow-wrap:anywhere]">
+        <p ref={userNotice} role="status" tabIndex={-1} className="mt-4 scroll-mt-60 outline-none [overflow-wrap:anywhere]">
           {deleted.length > 0 && `Eliminaste a «${deleted.at(-1).username}».`}
         </p>
         <p role="status" className="mb-4 text-sm text-gray-700">

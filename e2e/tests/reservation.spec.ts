@@ -1,10 +1,19 @@
-import { expect, test } from '@playwright/test'
-import { dayFromToday, demoGuest, expectSession, propertyCard, seededProperty } from './support'
+import { expect, test, type Locator } from '@playwright/test'
+import { API_URL, dayFromToday, demoGuest, expectDialogReady, expectSession, isNarrow, login, propertyCard, seededProperty } from './support'
 
-test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y lo cancela', async ({ page, isMobile }) => {
+/** A la vista de verdad: `toBeVisible` también acepta lo que quedó fuera de la pantalla o detrás del encabezado fijo. */
+const expectReadable = async (message: Locator) => {
+  await expect(message).toBeVisible()
+  await expect.poll(() => message.evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect()
+    return document.elementFromPoint(x + 5, y + 5) === element
+  })).toBe(true)
+}
+
+test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y lo cancela', async ({ page }) => {
   const { title } = seededProperty()
   // Los dos anchos corren a la vez sobre la misma propiedad: cada uno usa sus fechas.
-  const start = isMobile ? 60 : 20
+  const start = isNarrow(page) ? 60 : 20
   const checkIn = page.getByLabel('Llegada')
   const checkOut = page.getByLabel('Salida')
   const reserve = page.getByRole('button', { name: 'Reservar' })
@@ -24,6 +33,7 @@ test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y 
   await test.step('al reservar entra y conserva lo elegido', async () => {
     await reserve.click()
     const dialog = page.getByRole('dialog', { name: 'Iniciar Sesión' })
+    await expectDialogReady(dialog)
     await dialog.getByLabel('Mail').fill(demoGuest.username)
     await dialog.getByLabel('Contraseña', { exact: true }).fill(demoGuest.password)
     await dialog.getByRole('button', { name: 'Iniciar sesión', exact: true }).click()
@@ -38,13 +48,8 @@ test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y 
     // Con el botón apenas debajo del encabezado fijo, la confirmación aparece más arriba, detrás de él.
     await reserve.evaluate((button) => window.scrollBy(0, button.getBoundingClientRect().top - 260))
     await reserve.click()
-    const message = page.getByText('¡Listo! Tu reserva está confirmada.')
-    await expect(message).toBeVisible()
     // La página se acomoda para que se lea.
-    await expect.poll(() => message.evaluate((element) => {
-      const { x, y } = element.getBoundingClientRect()
-      return document.elementFromPoint(x + 5, y + 5) === element
-    })).toBe(true)
+    await expectReadable(page.getByText('¡Listo! Tu reserva está confirmada.'))
   })
 
   await test.step('esas fechas quedan ocupadas', async () => {
@@ -74,4 +79,27 @@ test('un huésped entra al reservar, ve su viaje, no puede repetir las fechas y 
     await expect(ownTrip).toHaveCount(0)
     await expect(trip.filter({ hasText: 'Cancelado' }).first()).toBeVisible()
   })
+})
+
+test('la confirmación queda a la vista aunque la página se acorte al reservar', async ({ page }) => {
+  await page.route(`${API_URL}/reservation`, (route) => (route.request().method() === 'POST'
+    ? route.fulfill({
+      status: 201,
+      json: { id: 'viaje', checkIn: dayFromToday(100), checkOut: dayFromToday(103), nights: 3, guests: 1, total: 360 },
+    })
+    : route.continue()))
+  await login(page, demoGuest)
+
+  // En WebKit el desplazamiento se perdía solo a veces: se repite para no depender de la suerte.
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    await test.step(`intento ${attempt}`, async () => {
+      await page.goto(`/property-detail/${seededProperty().id}`)
+      await page.getByLabel('Llegada').fill(dayFromToday(100))
+      await page.getByLabel('Salida').fill(dayFromToday(103))
+      const reserve = page.getByRole('button', { name: 'Reservar' })
+      await reserve.evaluate((button) => window.scrollBy(0, button.getBoundingClientRect().top - 260))
+      await reserve.click()
+      await expectReadable(page.getByText('¡Listo! Tu reserva está confirmada.'))
+    })
+  }
 })

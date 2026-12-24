@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /** API que usa el front de compose y de dev.sh. */
 export const API_URL = 'http://localhost:8080/v1/api'
@@ -38,6 +38,9 @@ export const seededProperty = () => ({
 export const propertyCard = (page: Page, title: string) =>
   page.getByRole('link', { name: title }).filter({ hasText: title })
 
+/** Ancho de celular. No sirve `isMobile`: Playwright no lo admite en Firefox. */
+export const isNarrow = (page: Page) => page.viewportSize()!.width < 768
+
 /** Fecha local AAAA-MM-DD, `days` días después de hoy. */
 export function dayFromToday(days: number) {
   const date = new Date()
@@ -45,12 +48,16 @@ export function dayFromToday(days: number) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
 }
 
+/** El diálogo toma el foco un cuadro después de abrirse: lo que se escribe antes puede ir a parar a otro campo. */
+export const expectDialogReady = (dialog: Locator) => expect(dialog.locator(':focus')).toHaveCount(1)
+
 /** Inicia sesión desde el formulario, como lo haría una persona. */
 export async function login(page: Page, user: typeof demoOwner) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Iniciar Sesión', exact: true }).click()
 
   const dialog = page.getByRole('dialog')
+  await expectDialogReady(dialog)
   await dialog.locator('input[name="username"]').fill(user.username)
   await dialog.locator('input[name="password"]').fill(user.password)
   await dialog.getByRole('button', { name: 'Iniciar sesión', exact: true }).click()

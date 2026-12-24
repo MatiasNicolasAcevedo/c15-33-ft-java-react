@@ -14,6 +14,8 @@ test.beforeEach(async ({ page, baseURL }) => {
     if (!isLocal || request.method() !== 'GET') problems.push(`${request.method()} ${request.url()}`)
   })
   await page.goto('./')
+  // Cambiar de página con código en camino lo cancela, y Firefox y WebKit lo anotan como error.
+  await expect(propertyCard(page, 'Casa del lago')).toBeVisible()
 })
 
 test.afterEach(() => expect(problems).toEqual([]))

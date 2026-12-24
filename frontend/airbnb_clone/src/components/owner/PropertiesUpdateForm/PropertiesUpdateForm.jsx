@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { EmptyState, LoadError, LoadingState } from "../../shared";
 import { PropertyForm } from "../../property/PropertyForm";
 import { useAuth } from "../../../context/authContext";
+import { focusNotice } from "../../../hooks/focusNotice";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { useTitle } from "../../../hooks/useTitle";
@@ -55,11 +56,12 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
   const { loading, error, data: property, reload } = useLoad(load);
   const [region, retry] = useRetryFocus(reload);
   const [saved, setSaved] = useState(false);
+  const [saveCount, setSaveCount] = useState(0);
   const notice = useRef(null);
 
   // Al guardar se vuelve a pedir la propiedad y el botón desaparece: el foco pasa al aviso.
   useEffect(() => {
-    if (saved) notice.current?.focus();
+    if (saved) focusNotice(notice.current);
   }, [saved]);
 
   const handleSubmit = async (formData, shownIds) => {
@@ -73,6 +75,7 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
       throw images ? new ApiError(error.status, { ...error.errors, images }) : error;
     }
     setSaved(true);
+    setSaveCount((count) => count + 1);
     reload();
   };
 
@@ -103,7 +106,9 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
         />
       )}
       {property && (
+        // La clave lo arma de nuevo al guardar: si los datos llegan muy rápido, «Cargando…» no llega a dibujarse y seguiría el anterior.
         <PropertyForm
+          key={saveCount}
           initialData={toFormData(property)}
           currentImageIds={property.imageIds}
           submitLabel="Guardar cambios"
