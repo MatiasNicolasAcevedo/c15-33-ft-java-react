@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-053 hechas; T-043 y T-054 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 a T-053 hechas; T-043, T-054 y T-056 en revisión_
 
 ## Próximo paso exacto
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, y [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, hechas; [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, en revisión. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 a T-047 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, y [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, hechas; [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, y [T-056](tasks/T-056-photo-order.md), portada y orden de las fotos, en revisión. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
 4. 👤 Activar GitHub Pages para la demo online ([T-044](tasks/T-044-online-demo.md)): Settings → Pages → Source → «GitHub Actions».
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
@@ -15,9 +15,9 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 460 tests del back (95,91 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 424 del front (95,38 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 465 tests del back (96,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 431 del front (95,51 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
-| Uso en local | ✅ | se puede publicar, ver, editar (con fotos de a una) y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
+| Uso en local | ✅ | se puede publicar, ver, editar (con fotos de a una, en el orden que se elija) y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de publicar el back; la demo online no lo incluye) |
 | Dependencias | ✅ | npm: 0 avisos, también en desarrollo (T-024). Back en Java 21 (T-051), Spring Boot 4.2.1 y Tomcat 11.0.30 (T-050), con [soporte gratuito hasta el 2027-12-31](https://api.spring.io/projects/spring-boot/generations) |

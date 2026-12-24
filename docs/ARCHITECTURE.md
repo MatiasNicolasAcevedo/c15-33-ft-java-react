@@ -97,14 +97,14 @@ Prefijo `/v1/api`. Contrato vivo: http://localhost:8080/v3/api-docs (Swagger UI 
 | `GET property/{id}` | `cards/DetailContainerCard` | Público (sin token). Inactiva: 404 para quien no es su dueño ni ADMIN |
 | `GET property/user/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | Público (sin token), con la misma regla para las inactivas |
 | `POST property` (multipart) | `property/PropertyRegister` | 201 con la propiedad, como en su detalle; OWNER. Reglas en `PropertyRequest` |
-| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | 200 sin cuerpo; solo dueño. Mismas reglas que el alta, pero las fotos son opcionales. `keptImageIds` lleva los ids que se conservan (vacío: ninguno) y las de `images` se agregan al final, entre 1 y 10 en total. Sin ese campo, las nuevas reemplazan a todas |
+| `PUT property/{id}` (multipart) | `owner/PropertiesUpdateForm` | 200 sin cuerpo; solo dueño. Mismas reglas que el alta, pero las fotos son opcionales. `keptImageIds` lleva los ids que se conservan (vacío: ninguno), en el orden en que quedan; la primera foto es la portada. Las de `images` se agregan al final o en los lugares de `newImagePositions` (uno por foto nueva, desde 0, entre todas las que quedan), entre 1 y 10 en total. Sin ese campo, las nuevas reemplazan a todas |
 | `DELETE property/{id}` | `owner/PropertiesContainer`, `admin/UserPropertiesDialog` | 204 sin cuerpo; solo dueño o ADMIN. Borra también su ubicación e imágenes, nunca la cuenta |
 | `GET user` | `admin/AdminPanel` | Solo ADMIN (`hasAuthority`, sin prefijo `ROLE_`) |
 | `GET user/{id}`, `GET user/username/{u}` | `user/PersonalInfoForm`, `admin/AdminPanel` | Solo el propio perfil; ADMIN, todos. Ajeno: 403 |
 | `PUT user/{id}` | `user/PersonalInfoForm` | 200 con el perfil actualizado; solo el propio, tampoco ADMIN. Reglas en `UserRequest`: reemplaza los cinco campos, así que un opcional que no llega queda vacío. Ignora mail, contraseña y rol |
 | `DELETE user/{id}` | `admin/AdminPanel` | 204 sin cuerpo; solo ADMIN |
 | `GET img/{id}`, `GET img/{id}/url` | `shared/PropertyPhoto` | Público si la propiedad está activa: el front arma la URL con cada id de `imageIds`. Inactiva: 404, salvo para su dueño, ADMIN y quien tiene un viaje ahí (la portada de «Mis viajes»); el front la pide con el token |
-| `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
+| `PUT img/{id}` (multipart), `DELETE img/{id}` | — | 204 sin cuerpo; solo el dueño de la propiedad. Borrar la última foto da 409. Las imágenes se cargan con su propiedad: JPEG, PNG o WebP según el contenido, de 1 a 10 por propiedad y hasta 10 MB cada una |
 | `POST reservation` | `reservation/ReservationCard` | 201 con la reserva; USER, u OWNER si la propiedad no es suya. Fechas ocupadas: 409; propiedad inactiva o sin dueño: 404; huésped borrado mientras reserva: 401 |
 | `GET reservation/mine` | `user/Trips` | 200, por fecha de llegada; con `propertyActive`, `cancellable` y la primera foto (`imageId`) |
 | `DELETE reservation/{id}` | `user/Trips` | 204 y pasa a `CANCELLED`, también si se repite; solo su huésped. Viaje ya empezado: 409 |
@@ -156,7 +156,7 @@ La validación usa Bean Validation (`@Valid`) en `RegisterRequest`, `LoginReques
 
 Cuerpo: `application/problem+json` con `type`, `title`, `status`, `detail`, `instance`. Errores internos → 500 genérico; no se envían SQL, excepciones ni stack traces. `/error` está permitido y `ProblemErrorController` mantiene ese contrato para el despacho del contenedor.
 
-Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`, en el orden en que se subieron (la primera es la portada): cada imagen se pide en `GET /v1/api/img/{id}`.
+Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es público, devuelve solo `status` y verifica MySQL. Compose y `scripts/dev.sh` esperan ese endpoint. El front usa `response.ok`: registro 201 y deletes 204 conservan su compatibilidad. Login, registro y alta de propiedad lanzan `ApiError` y el formulario muestra el motivo (`services/apiErrors.js`). Al abrir la app, `AuthProvider` recupera al usuario del token guardado: lo borra ante 401 y lo conserva ante cualquier otro error. `PropertyResponse` devuelve `services` (los mismos nombres que acepta el alta) e `imageIds`, en el orden que eligió el dueño (la primera es la portada): cada imagen se pide en `GET /v1/api/img/{id}`.
 
 ## Demo online
 

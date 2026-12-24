@@ -6,6 +6,7 @@
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
 - [T-054](tasks/T-054-remaining-500s.md) · Errores 500 que quedaban en el back · [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60).
+- [T-056](tasks/T-056-photo-order.md) · Elegir la portada y ordenar las fotos · [PR #62](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/62).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -61,11 +62,6 @@ Nada por ahora.
 
 **De T-022**
 - Descripciones de más de 255 caracteres: el formulario permitía 500, pero la columna guarda 255 y la API daba 500. Volver a 500 cambia el esquema.
-
-**De T-046**
-- Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
-- En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
-- `DELETE img/{id}` permite borrar la última foto de una propiedad; ninguna pantalla lo usa.
 
 **De T-048** (de su revisión)
 - El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
