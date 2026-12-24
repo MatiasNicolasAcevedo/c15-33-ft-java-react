@@ -1,5 +1,6 @@
 package com.clonair.back.security.auth;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.security.request.LoginRequest;
@@ -10,11 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,14 +23,14 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
 class AuthFlowIntegrationTest {
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    @LocalServerPort
+    private int port;
+    private ApiClient api;
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -40,9 +39,8 @@ class AuthFlowIntegrationTest {
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
-    void useHttpClientThatCanRead401Bodies() {
-        // HttpURLConnection intenta reintentar POST con challenge y pierde el cuerpo del 401.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
@@ -66,7 +64,7 @@ class AuthFlowIntegrationTest {
         String username = "login-owner@example.test";
         assertThat(registerOwner(username).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        ResponseEntity<AuthResponse> response = restTemplate.postForEntity("/v1/api/auth/login",
+        ResponseEntity<AuthResponse> response = api.post("/v1/api/auth/login",
                 new LoginRequest(username, "Test1234!"), AuthResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -81,7 +79,7 @@ class AuthFlowIntegrationTest {
         String username = "bad-password-owner@example.test";
         assertThat(registerOwner(username).getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        ResponseEntity<String> response = restTemplate.postForEntity("/v1/api/auth/login",
+        ResponseEntity<String> response = api.post("/v1/api/auth/login",
                 new LoginRequest(username, "wrong-password"), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -93,14 +91,14 @@ class AuthFlowIntegrationTest {
         String username = UUID.randomUUID() + "@contact.test";
         RegisterRequest request = owner(username).contact(sent).build();
 
-        assertThat(restTemplate.postForEntity("/v1/api/auth/register", request, AuthResponse.class).getStatusCode())
+        assertThat(api.post("/v1/api/auth/register", request, AuthResponse.class).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
 
         assertThat(userRepository.findByUsername(username).orElseThrow().getContact()).isEqualTo(stored);
     }
 
     private ResponseEntity<AuthResponse> registerOwner(String username) {
-        return restTemplate.postForEntity("/v1/api/auth/register", owner(username).build(), AuthResponse.class);
+        return api.post("/v1/api/auth/register", owner(username).build(), AuthResponse.class);
     }
 
     private RegisterRequest.RegisterRequestBuilder owner(String username) {

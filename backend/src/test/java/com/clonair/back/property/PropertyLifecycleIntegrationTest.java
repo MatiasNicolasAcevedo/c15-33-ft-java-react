@@ -1,5 +1,6 @@
 package com.clonair.back.property;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.auth.AuthResponse;
 import com.clonair.back.security.request.LoginRequest;
@@ -13,8 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -24,7 +24,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,7 +39,6 @@ import java.util.stream.StreamSupport;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Efectos en la base de crear, editar y borrar propiedades y usuarios por HTTP. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -49,16 +47,16 @@ class PropertyLifecycleIntegrationTest {
     private static final String PASSWORD = "Test1234!";
     private static final String PROPERTIES = "/v1/api/property";
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private TransactionTemplate transactionTemplate;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
@@ -68,14 +66,14 @@ class PropertyLifecycleIntegrationTest {
         PropertyRow deleted = createProperty(auth, "Borrada");
         PropertyRow kept = createProperty(auth, "Conservada");
 
-        ResponseEntity<String> response = restTemplate.exchange(PROPERTIES + "/" + deleted.id(),
+        ResponseEntity<String> response = api.exchange(PROPERTIES + "/" + deleted.id(),
                 HttpMethod.DELETE, new HttpEntity<>(auth), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(attemptLogin(owner).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertRemoved(deleted);
         assertStored(kept, owner);
-        assertThat(restTemplate.getForEntity(PROPERTIES, String.class).getBody())
+        assertThat(api.get(PROPERTIES, String.class).getBody())
                 .contains(kept.id()).doesNotContain(deleted.id());
     }
 
@@ -88,7 +86,7 @@ class PropertyLifecycleIntegrationTest {
         PropertyRow second = createProperty(auth, "Segunda");
         PropertyRow foreign = createProperty(login(otherOwner), "Ajena");
 
-        ResponseEntity<String> response = restTemplate.exchange("/v1/api/user/" + owner.getId(),
+        ResponseEntity<String> response = api.exchange("/v1/api/user/" + owner.getId(),
                 HttpMethod.DELETE, new HttpEntity<>(login(createUser(Role.ADMIN))), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
@@ -105,7 +103,7 @@ class PropertyLifecycleIntegrationTest {
         PropertyRow edited = createProperty(auth, "Original");
         PropertyRow other = createProperty(auth, "Otra");
 
-        ResponseEntity<String> response = restTemplate.exchange(PROPERTIES + "/" + edited.id(),
+        ResponseEntity<String> response = api.exchange(PROPERTIES + "/" + edited.id(),
                 HttpMethod.PUT, form(auth, "Editada"), String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -152,7 +150,7 @@ class PropertyLifecycleIntegrationTest {
         HttpHeaders auth = login(createUser(Role.OWNER));
         String title = "Orden " + UUID.randomUUID();
         // Los ids son aleatorios: con seis fotos es muy improbable que el orden salga bien de casualidad.
-        assertThat(restTemplate.postForEntity(PROPERTIES, form(auth, title, files(1, 2, 3, 4, 5, 6)), String.class)
+        assertThat(api.post(PROPERTIES, form(auth, title, files(1, 2, 3, 4, 5, 6)), String.class)
                 .getStatusCode()).isEqualTo(HttpStatus.CREATED);
         PropertyRow edited = findByTitle(title);
         assertThat(photos(edited)).containsExactly(jpeg(1), jpeg(2), jpeg(3), jpeg(4), jpeg(5), jpeg(6));
@@ -167,7 +165,7 @@ class PropertyLifecycleIntegrationTest {
     void photos_withoutPosition_areKeptAtTheEnd() {
         HttpHeaders auth = login(createUser(Role.OWNER));
         String title = "Sin posición " + UUID.randomUUID();
-        restTemplate.postForEntity(PROPERTIES, form(auth, title, files(1, 2, 3, 4)), String.class);
+        api.post(PROPERTIES, form(auth, title, files(1, 2, 3, 4)), String.class);
         PropertyRow row = findByTitle(title);
 
         // Así quedan las fotos guardadas antes de que existiera la columna.
@@ -204,7 +202,7 @@ class PropertyLifecycleIntegrationTest {
         HttpHeaders auth = login(createUser(Role.OWNER));
         String title = "Devuelta " + UUID.randomUUID();
 
-        ResponseEntity<JsonNode> response = restTemplate.postForEntity(
+        ResponseEntity<JsonNode> response = api.post(
                 PROPERTIES, form(auth, title, files(1, 2, 3)), JsonNode.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -312,7 +310,7 @@ class PropertyLifecycleIntegrationTest {
 
     private PropertyRow createWithPhotos(HttpHeaders auth, int... numbers) {
         String title = "Con fotos " + UUID.randomUUID();
-        assertThat(restTemplate.postForEntity(PROPERTIES, form(auth, title, files(numbers)), String.class)
+        assertThat(api.post(PROPERTIES, form(auth, title, files(numbers)), String.class)
                 .getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return findByTitle(title);
     }
@@ -329,15 +327,15 @@ class PropertyLifecycleIntegrationTest {
     }
 
     private ResponseEntity<String> update(PropertyRow row, HttpEntity<MultiValueMap<String, Object>> request) {
-        return restTemplate.exchange(PROPERTIES + "/" + row.id(), HttpMethod.PUT, request, String.class);
+        return api.exchange(PROPERTIES + "/" + row.id(), HttpMethod.PUT, request, String.class);
     }
 
     private JsonNode detail(PropertyRow row) {
-        return restTemplate.getForObject(PROPERTIES + "/" + row.id(), JsonNode.class);
+        return api.get(PROPERTIES + "/" + row.id(), JsonNode.class).getBody();
     }
 
     private byte[] photo(String id) {
-        return restTemplate.getForObject("/v1/api/img/" + id, byte[].class);
+        return api.get("/v1/api/img/" + id, byte[].class).getBody();
     }
 
     private List<byte[]> photos(PropertyRow row) {
@@ -372,7 +370,7 @@ class PropertyLifecycleIntegrationTest {
 
     private PropertyRow createProperty(HttpHeaders auth, String title) {
         String uniqueTitle = title + " " + UUID.randomUUID();
-        ResponseEntity<String> response = restTemplate.postForEntity(
+        ResponseEntity<String> response = api.post(
                 PROPERTIES, form(auth, uniqueTitle), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return findByTitle(uniqueTitle);
@@ -445,7 +443,7 @@ class PropertyLifecycleIntegrationTest {
     }
 
     private ResponseEntity<AuthResponse> attemptLogin(User user) {
-        return restTemplate.postForEntity("/v1/api/auth/login",
+        return api.post("/v1/api/auth/login",
                 new LoginRequest(user.getUsername(), PASSWORD), AuthResponse.class);
     }
 }

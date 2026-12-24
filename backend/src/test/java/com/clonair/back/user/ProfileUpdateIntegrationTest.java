@@ -1,5 +1,6 @@
 package com.clonair.back.user;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.jwt.JwtService;
 import tools.jackson.databind.JsonNode;
@@ -11,8 +12,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -20,7 +20,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.HashMap;
@@ -31,21 +30,20 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** PUT /user/{id} por HTTP y contra la base: quién edita, qué se guarda y qué no se puede tocar. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
 class ProfileUpdateIntegrationTest {
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private JwtService jwtService;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @ParameterizedTest
@@ -169,7 +167,7 @@ class ProfileUpdateIntegrationTest {
     private ResponseEntity<JsonNode> update(User caller, User target, Map<String, Object> body) {
         HttpHeaders headers = new HttpHeaders();
         if (caller != null) headers.setBearerAuth(jwtService.getToken(caller));
-        return restTemplate.exchange("/v1/api/user/" + target.getId(), HttpMethod.PUT,
+        return api.exchange("/v1/api/user/" + target.getId(), HttpMethod.PUT,
                 new HttpEntity<>(body, headers), JsonNode.class);
     }
 

@@ -30,9 +30,10 @@ jjwt 0.13.0, sin métodos obsoletos, y las sesiones abiertas siguen valiendo.
 ## Notas de implementación
 - 0.13.0 es la última publicada; 0.14 todavía no salió.
 - El algoritmo sigue fijo en HS256 al emitir. Los tests nuevos pasaban ya con 0.11.5: fijan el comportamiento antes de actualizar.
-- Un pedido con cada uno de 61 tokens, casi todos raros, contra las dos versiones: 49 responden igual. Las otras 12 solo aparecen en tokens firmados con la clave del back, así que nadie de afuera puede armarlos:
+- Un pedido con cada uno de 61 tokens, casi todos raros, contra las dos versiones: 49 responden igual. Las otras 12 son de tokens firmados con la clave del back, así que nadie de afuera puede armarlos:
   - 11 pasan a dar 401, 10 que antes valían y uno que daba 500: campos repetidos, `crit` desconocido y tipos equivocados, entre otros.
   - Uno con texto después del JSON de los claims daba 401 y ahora vale.
+- La revisión encontró una diferencia que no necesita la clave: un encabezado que es JSON pero no un objeto (`[]`, `"a"` o `1`) daba 500 y ahora da 401.
 
 ## Resultado
 - `verify.sh --server` en verde: 452 tests, 95,78 % de líneas. El front no cambió.

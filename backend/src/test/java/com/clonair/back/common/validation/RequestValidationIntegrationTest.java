@@ -1,5 +1,6 @@
 package com.clonair.back.common.validation;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.jwt.JwtService;
 import com.clonair.back.user.Role;
@@ -15,8 +16,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -25,7 +25,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -41,7 +40,6 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Datos inválidos por HTTP: 400 con el campo en `errors` y nada guardado. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -52,24 +50,24 @@ class RequestValidationIntegrationTest {
     private static final String PROPERTIES = "/v1/api/property";
     private static final int MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private JwtService jwtService;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
     void register_whenEverythingIsMissing_returns400WithEveryFieldAndStoresNothing() {
         Integer before = count("user");
 
-        assertInvalid(restTemplate.postForEntity(REGISTER, Map.of(), JsonNode.class),
+        assertInvalid(api.post(REGISTER, Map.of(), JsonNode.class),
                 "username", "password", "firstname", "lastname", "country", "role");
-        assertInvalid(restTemplate.postForEntity(REGISTER, Map.of("username", "", "password", "", "firstname", "",
+        assertInvalid(api.post(REGISTER, Map.of("username", "", "password", "", "firstname", "",
                 "lastname", "", "country", "", "role", ""), JsonNode.class),
                 "username", "password", "firstname", "lastname", "country", "role");
         assertThat(count("user")).isEqualTo(before);
@@ -102,7 +100,7 @@ class RequestValidationIntegrationTest {
         Map<String, String> body = registration();
         body.put(field, value);
 
-        ResponseEntity<JsonNode> response = restTemplate.postForEntity(REGISTER, body, JsonNode.class);
+        ResponseEntity<JsonNode> response = api.post(REGISTER, body, JsonNode.class);
 
         assertInvalid(response, field);
         assertThat(count("user where username = ?", body.get("username"))).isZero();
@@ -113,7 +111,7 @@ class RequestValidationIntegrationTest {
         Map<String, String> body = registration();
         body.put("password", "secretito");
 
-        ResponseEntity<JsonNode> response = restTemplate.postForEntity(REGISTER, body, JsonNode.class);
+        ResponseEntity<JsonNode> response = api.post(REGISTER, body, JsonNode.class);
 
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().toString()).doesNotContain("secretito");
@@ -126,17 +124,17 @@ class RequestValidationIntegrationTest {
         body.put("firstname", "ñ".repeat(255));
         body.put("contact", "1".repeat(30));
 
-        assertThat(restTemplate.postForEntity(REGISTER, body, JsonNode.class).getStatusCode())
+        assertThat(api.post(REGISTER, body, JsonNode.class).getStatusCode())
                 .isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
     void login_whenCredentialsAreMissing_returns400AndOldWeakPasswordsStillGet401() {
-        assertInvalid(restTemplate.postForEntity(LOGIN, Map.of(), JsonNode.class), "username", "password");
-        assertInvalid(restTemplate.postForEntity(LOGIN, Map.of("username", " ", "password", ""), JsonNode.class),
+        assertInvalid(api.post(LOGIN, Map.of(), JsonNode.class), "username", "password");
+        assertInvalid(api.post(LOGIN, Map.of("username", " ", "password", ""), JsonNode.class),
                 "username", "password");
         // El login no aplica el formato del registro: hay cuentas anteriores a esta regla.
-        assertThat(restTemplate.postForEntity(LOGIN, Map.of("username", "viejo", "password", "corta"), JsonNode.class)
+        assertThat(api.post(LOGIN, Map.of("username", "viejo", "password", "corta"), JsonNode.class)
                 .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
@@ -293,7 +291,7 @@ class RequestValidationIntegrationTest {
         HttpHeaders headers = authenticate(createOwner());
         headers.set(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA_VALUE);
 
-        assertBadRequest(restTemplate.exchange(PROPERTIES, HttpMethod.POST,
+        assertBadRequest(api.exchange(PROPERTIES, HttpMethod.POST,
                 new HttpEntity<>("sin boundary".getBytes(), headers), JsonNode.class));
     }
 
@@ -369,7 +367,7 @@ class RequestValidationIntegrationTest {
         HttpHeaders headers = new HttpHeaders();
         headers.putAll(auth);
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        return restTemplate.exchange(path, method, new HttpEntity<>(form, headers), JsonNode.class);
+        return api.exchange(path, method, new HttpEntity<>(form, headers), JsonNode.class);
     }
 
     private User createOwner() {

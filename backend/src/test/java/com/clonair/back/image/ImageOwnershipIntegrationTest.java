@@ -1,5 +1,6 @@
 package com.clonair.back.image;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.auth.AuthResponse;
 import com.clonair.back.security.request.LoginRequest;
@@ -14,8 +15,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -24,7 +24,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.LinkedMultiValueMap;
@@ -38,7 +37,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Permisos, formatos aceptados y datos expuestos de las imágenes, por HTTP y contra la base. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -52,15 +50,15 @@ class ImageOwnershipIntegrationTest {
     private static final byte[] HTML = "<html><body>no es una imagen</body></html>"
             .getBytes(StandardCharsets.UTF_8);
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @ParameterizedTest
@@ -99,7 +97,7 @@ class ImageOwnershipIntegrationTest {
         // Sin cuerpo: ninguna respuesta puede llevar datos del usuario, de la propiedad ni de su credencial.
         assertThat(replaced.getBody()).isNull();
         assertThat(replaced.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        ResponseEntity<byte[]> served = restTemplate.getForEntity(IMAGES + "/" + image.id(), byte[].class);
+        ResponseEntity<byte[]> served = api.get(IMAGES + "/" + image.id(), byte[].class);
         assertThat(served.getBody()).isEqualTo(PNG);
         assertThat(served.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
         assertThat(jdbcTemplate.queryForObject("select property_id from image where id = ?",
@@ -127,7 +125,7 @@ class ImageOwnershipIntegrationTest {
             form.add("file", filePart(JPEG, "suelta.jpg", "image/jpeg"));
             form.add("files", filePart(JPEG, "suelta.jpg", "image/jpeg"));
 
-            ResponseEntity<String> response = restTemplate.exchange(
+            ResponseEntity<String> response = api.exchange(
                     path, HttpMethod.POST, multipart(auth, form), String.class);
 
             assertThat(response.getStatusCode()).as(path).isEqualTo(status);
@@ -157,7 +155,7 @@ class ImageOwnershipIntegrationTest {
         MultiValueMap<String, Object> form = propertyForm(title, filePart(JPEG, "buena.jpg", "image/jpeg"));
         form.add("images", filePart(HTML, "mala.png", declaredType));
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
+        ResponseEntity<String> response = api.post(
                 PROPERTIES, multipart(auth, form), String.class);
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
@@ -173,7 +171,7 @@ class ImageOwnershipIntegrationTest {
         StoredImage image = createPropertyWithImage(owner);
         String title = "No aplicada " + UUID.randomUUID();
 
-        ResponseEntity<String> response = restTemplate.exchange(PROPERTIES + "/" + image.propertyId(),
+        ResponseEntity<String> response = api.exchange(PROPERTIES + "/" + image.propertyId(),
                 HttpMethod.PUT, multipart(login(owner), propertyForm(title, filePart(HTML, filename, "image/png"))),
                 String.class);
 
@@ -196,7 +194,7 @@ class ImageOwnershipIntegrationTest {
             form.add("keptImageIds", image.id());
         }
 
-        ResponseEntity<String> response = restTemplate.exchange(PROPERTIES + "/" + image.propertyId(),
+        ResponseEntity<String> response = api.exchange(PROPERTIES + "/" + image.propertyId(),
                 HttpMethod.PUT, multipart(login(owner), form), String.class);
 
         assertProblem(response, HttpStatus.BAD_REQUEST);
@@ -220,7 +218,7 @@ class ImageOwnershipIntegrationTest {
         // Filas guardadas antes de validar el contenido.
         String id = insertImage("text/html", HTML);
 
-        ResponseEntity<byte[]> response = restTemplate.getForEntity(IMAGES + "/" + id, byte[].class);
+        ResponseEntity<byte[]> response = api.get(IMAGES + "/" + id, byte[].class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_OCTET_STREAM);
@@ -232,8 +230,8 @@ class ImageOwnershipIntegrationTest {
     void requests_whenImageDoesNotExist_return404() {
         HttpHeaders owner = login(createUser(Role.OWNER));
 
-        assertProblem(restTemplate.getForEntity(IMAGES + "/missing", String.class), HttpStatus.NOT_FOUND);
-        assertProblem(restTemplate.getForEntity(IMAGES + "/missing/url", String.class), HttpStatus.NOT_FOUND);
+        assertProblem(api.get(IMAGES + "/missing", String.class), HttpStatus.NOT_FOUND);
+        assertProblem(api.get(IMAGES + "/missing/url", String.class), HttpStatus.NOT_FOUND);
         assertProblem(replace("missing", owner, PNG, "image/png"), HttpStatus.NOT_FOUND);
         assertProblem(delete("missing", owner), HttpStatus.NOT_FOUND);
     }
@@ -242,14 +240,14 @@ class ImageOwnershipIntegrationTest {
     void property_whenItHasImages_returnsIdsThatServeThemWithoutToken() {
         StoredImage image = createPropertyWithImage(createUser(Role.OWNER), filePart(PNG, "foto.png", "image/png"));
 
-        JsonNode detail = restTemplate.getForObject(PROPERTIES + "/" + image.propertyId(), JsonNode.class);
-        JsonNode catalog = restTemplate.getForObject(PROPERTIES, JsonNode.class);
+        JsonNode detail = api.get(PROPERTIES + "/" + image.propertyId(), JsonNode.class).getBody();
+        JsonNode catalog = api.get(PROPERTIES, JsonNode.class).getBody();
 
         assertThat(detail.path("imageIds")).extracting(JsonNode::asString).containsExactly(image.id());
         assertThat(catalog).filteredOn(item -> image.propertyId().equals(item.path("id").asString()))
                 .singleElement()
                 .satisfies(item -> assertThat(item.path("imageIds")).isEqualTo(detail.path("imageIds")));
-        ResponseEntity<byte[]> served = restTemplate.getForEntity(
+        ResponseEntity<byte[]> served = api.get(
                 IMAGES + "/" + detail.path("imageIds").path(0).asString(), byte[].class);
         assertThat(served.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(served.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
@@ -291,7 +289,7 @@ class ImageOwnershipIntegrationTest {
 
     private StoredImage createPropertyWithImage(User owner, HttpEntity<ByteArrayResource> file) {
         String title = "Imagenes " + UUID.randomUUID();
-        ResponseEntity<String> response = restTemplate.postForEntity(
+        ResponseEntity<String> response = api.post(
                 PROPERTIES, multipart(login(owner), propertyForm(title, file)), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return jdbcTemplate.queryForObject("""
@@ -319,17 +317,17 @@ class ImageOwnershipIntegrationTest {
     }
 
     private ResponseEntity<String> read(String path, HttpHeaders auth) {
-        return restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(auth), String.class);
+        return api.exchange(path, HttpMethod.GET, new HttpEntity<>(auth), String.class);
     }
 
     private ResponseEntity<String> replace(String id, HttpHeaders auth, byte[] content, String type) {
         MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
         form.add("file", filePart(content, "reemplazo.png", type));
-        return restTemplate.exchange(IMAGES + "/" + id, HttpMethod.PUT, multipart(auth, form), String.class);
+        return api.exchange(IMAGES + "/" + id, HttpMethod.PUT, multipart(auth, form), String.class);
     }
 
     private ResponseEntity<String> delete(String id, HttpHeaders auth) {
-        return restTemplate.exchange(IMAGES + "/" + id, HttpMethod.DELETE, new HttpEntity<>(auth), String.class);
+        return api.exchange(IMAGES + "/" + id, HttpMethod.DELETE, new HttpEntity<>(auth), String.class);
     }
 
     private void assertUnchanged(StoredImage image) {
@@ -400,7 +398,7 @@ class ImageOwnershipIntegrationTest {
     }
 
     private HttpHeaders login(User user) {
-        ResponseEntity<AuthResponse> login = restTemplate.postForEntity("/v1/api/auth/login",
+        ResponseEntity<AuthResponse> login = api.post("/v1/api/auth/login",
                 new LoginRequest(user.getUsername(), PASSWORD), AuthResponse.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(login.getBody()).isNotNull();

@@ -1,5 +1,6 @@
 package com.clonair.back.security;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.image.Image;
 import com.clonair.back.image.ImageRepository;
@@ -20,15 +21,13 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -36,13 +35,13 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
 class AuthorizationIntegrationTest {
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private ImageRepository imageRepository;
@@ -50,9 +49,8 @@ class AuthorizationIntegrationTest {
     @Autowired private PasswordEncoder passwordEncoder;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @ParameterizedTest
@@ -61,7 +59,7 @@ class AuthorizationIntegrationTest {
     void register_whenRoleIsNotEligible_rejectsWithoutPersisting(String role) {
         RegisterRequest request = registration(role);
 
-        ResponseEntity<String> response = restTemplate.postForEntity(
+        ResponseEntity<String> response = api.post(
                 "/v1/api/auth/register", request, String.class);
 
         // T-008 define los códigos de error; aquí verificamos el rechazo y sus efectos.
@@ -74,7 +72,7 @@ class AuthorizationIntegrationTest {
     void register_whenRoleIsEligible_persistsRoleAndReturnsValidToken(Role role) {
         RegisterRequest request = registration(role.name());
 
-        ResponseEntity<AuthResponse> response = restTemplate.postForEntity(
+        ResponseEntity<AuthResponse> response = api.post(
                 "/v1/api/auth/register", request, AuthResponse.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -91,11 +89,11 @@ class AuthorizationIntegrationTest {
         User victim = createUser(Role.USER);
         HttpEntity<Void> request = authenticated(caller);
 
-        ResponseEntity<String> listing = restTemplate.exchange(
+        ResponseEntity<String> listing = api.exchange(
                 "/v1/api/user", HttpMethod.GET, request, String.class);
-        ResponseEntity<String> deletion = restTemplate.exchange(
+        ResponseEntity<String> deletion = api.exchange(
                 "/v1/api/user/" + victim.getId(), HttpMethod.DELETE, request, String.class);
-        ResponseEntity<String> selfDeletion = restTemplate.exchange(
+        ResponseEntity<String> selfDeletion = api.exchange(
                 "/v1/api/user/" + caller.getId(), HttpMethod.DELETE, request, String.class);
 
         assertThat(listing.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
@@ -111,9 +109,9 @@ class AuthorizationIntegrationTest {
         User victim = createUser(Role.USER);
         HttpEntity<Void> request = authenticated(admin);
 
-        ResponseEntity<String> listing = restTemplate.exchange(
+        ResponseEntity<String> listing = api.exchange(
                 "/v1/api/user", HttpMethod.GET, request, String.class);
-        ResponseEntity<String> deletion = restTemplate.exchange(
+        ResponseEntity<String> deletion = api.exchange(
                 "/v1/api/user/" + victim.getId(), HttpMethod.DELETE, request, String.class);
 
         assertThat(listing.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -134,7 +132,7 @@ class AuthorizationIntegrationTest {
 
         for (String path : List.of("/v1/api/property", "/v1/api/property/" + property.getId(),
                 "/v1/api/property/user/" + owner.getId())) {
-            ResponseEntity<String> response = restTemplate.getForEntity(path, String.class);
+            ResponseEntity<String> response = api.get(path, String.class);
 
             assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains(property.getId());
@@ -149,9 +147,9 @@ class AuthorizationIntegrationTest {
         image.setContent(new byte[]{1, 2, 3});
         image = imageRepository.save(image);
 
-        ResponseEntity<byte[]> content = restTemplate.getForEntity(
+        ResponseEntity<byte[]> content = api.get(
                 "/v1/api/img/" + image.getId(), byte[].class);
-        ResponseEntity<String> url = restTemplate.getForEntity(
+        ResponseEntity<String> url = api.get(
                 "/v1/api/img/" + image.getId() + "/url", String.class);
 
         assertThat(content.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -166,7 +164,7 @@ class AuthorizationIntegrationTest {
         for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)) {
             String target = method == HttpMethod.POST ? path : path + "/missing-id";
 
-            ResponseEntity<String> response = restTemplate.exchange(
+            ResponseEntity<String> response = api.exchange(
                     target, method, HttpEntity.EMPTY, String.class);
 
             assertThat(response.getStatusCode()).as("%s %s", method, target)
@@ -196,14 +194,11 @@ class AuthorizationIntegrationTest {
     }
 
     private ResponseEntity<String> preflight(String origin, String path, HttpMethod method) {
-        // HttpURLConnection descarta Origin; el cliente HTTP del JDK sí lo transmite.
-        TestRestTemplate corsClient = new TestRestTemplate();
-        corsClient.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
         HttpHeaders headers = new HttpHeaders();
         headers.setOrigin(origin);
         headers.setAccessControlRequestMethod(method);
         headers.setAccessControlRequestHeaders(List.of("authorization"));
-        return corsClient.exchange(restTemplate.getRootUri() + path, HttpMethod.OPTIONS,
+        return api.exchange(path, HttpMethod.OPTIONS,
                 new HttpEntity<>(headers), String.class);
     }
 
@@ -225,7 +220,7 @@ class AuthorizationIntegrationTest {
     }
 
     private HttpEntity<Void> authenticated(User user) {
-        ResponseEntity<AuthResponse> login = restTemplate.postForEntity("/v1/api/auth/login",
+        ResponseEntity<AuthResponse> login = api.post("/v1/api/auth/login",
                 new LoginRequest(user.getUsername(), "Test1234!"), AuthResponse.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(login.getBody()).isNotNull();

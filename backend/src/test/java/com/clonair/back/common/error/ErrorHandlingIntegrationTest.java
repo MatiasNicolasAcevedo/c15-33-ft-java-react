@@ -1,5 +1,6 @@
 package com.clonair.back.common.error;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.security.auth.AuthResponse;
 import com.clonair.back.security.request.LoginRequest;
@@ -11,15 +12,13 @@ import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.*;
 
@@ -38,52 +37,51 @@ import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
 @ExtendWith(OutputCaptureExtension.class)
 class ErrorHandlingIntegrationTest {
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private UserRepository userRepository;
     @Autowired private JwtService jwtService;
     @Autowired private PropertyRepository propertyRepository;
 
     @BeforeEach
-    void useHttpClientThatCanRead401Bodies() {
-        // HttpURLConnection intenta reintentar POST con challenge y pierde el cuerpo del 401.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
     void register_whenOwner_returns201AndDuplicateReturns409() throws Exception {
         RegisterRequest request = registration("OWNER");
-        ResponseEntity<AuthResponse> created = restTemplate.postForEntity(
+        ResponseEntity<AuthResponse> created = api.post(
                 "/v1/api/auth/register", request, AuthResponse.class);
 
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(created.getBody()).isNotNull();
         assertThat(created.getBody().getToken()).isNotBlank();
-        assertProblem(restTemplate.postForEntity("/v1/api/auth/register", request, String.class),
+        assertProblem(api.post("/v1/api/auth/register", request, String.class),
                 409, "/v1/api/auth/register");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"ADMIN", "INVALID"})
     void register_whenRoleRejected_returns400(String role) throws Exception {
-        assertProblem(restTemplate.postForEntity("/v1/api/auth/register", registration(role), String.class),
+        assertProblem(api.post("/v1/api/auth/register", registration(role), String.class),
                 400, "/v1/api/auth/register");
     }
 
     @Test
     void login_whenBadPasswordOrUnknownUser_returnsSame401() throws Exception {
         RegisterRequest request = registration("OWNER");
-        restTemplate.postForEntity("/v1/api/auth/register", request, AuthResponse.class);
+        api.post("/v1/api/auth/register", request, AuthResponse.class);
 
-        JsonNode badPassword = assertProblem(restTemplate.postForEntity("/v1/api/auth/login",
+        JsonNode badPassword = assertProblem(api.post("/v1/api/auth/login",
                 new LoginRequest(request.getUsername(), "wrong"), String.class), 401, "/v1/api/auth/login");
-        JsonNode unknownUser = assertProblem(restTemplate.postForEntity("/v1/api/auth/login",
+        JsonNode unknownUser = assertProblem(api.post("/v1/api/auth/login",
                 new LoginRequest(UUID.randomUUID() + "@missing.test", "wrong"), String.class),
                 401, "/v1/api/auth/login");
 
@@ -94,13 +92,13 @@ class ErrorHandlingIntegrationTest {
     void login_whenMalformedJson_returns400() throws Exception {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        assertProblem(restTemplate.postForEntity("/v1/api/auth/login",
+        assertProblem(api.post("/v1/api/auth/login",
                 new HttpEntity<>("{broken", headers), String.class), 400, "/v1/api/auth/login");
     }
 
     @Test
     void protectedEndpoint_whenAnonymous_returns401() throws Exception {
-        assertProblem(restTemplate.getForEntity("/v1/api/user", String.class), 401, "/v1/api/user");
+        assertProblem(api.get("/v1/api/user", String.class), 401, "/v1/api/user");
     }
 
     @ParameterizedTest
@@ -108,36 +106,36 @@ class ErrorHandlingIntegrationTest {
     void request_whenInvalidToken_returns401EvenOnPublicEndpoint(String path) throws Exception {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth("invalid.jwt.token");
-        assertProblem(restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class),
+        assertProblem(api.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class),
                 401, path);
     }
 
     @Test
     void users_whenOwner_returns403() throws Exception {
-        assertProblem(restTemplate.exchange("/v1/api/user", HttpMethod.GET,
+        assertProblem(api.exchange("/v1/api/user", HttpMethod.GET,
                 authenticated(registration("OWNER")), String.class), 403, "/v1/api/user");
     }
 
     @Test
     void propertyRead_whenAnonymous_catalogIsPublicAndMissingResourceIs404() throws Exception {
-        assertThat(restTemplate.getForEntity("/v1/api/property", String.class).getStatusCode())
+        assertThat(api.get("/v1/api/property", String.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
-        assertProblem(restTemplate.getForEntity("/v1/api/property/missing", String.class),
+        assertProblem(api.get("/v1/api/property/missing", String.class),
                 404, "/v1/api/property/missing");
     }
 
     @Test
     void userRead_whenMissing_returns404() throws Exception {
-        assertProblem(restTemplate.exchange("/v1/api/user/missing", HttpMethod.GET,
+        assertProblem(api.exchange("/v1/api/user/missing", HttpMethod.GET,
                 authenticated(registration("USER")), String.class), 404, "/v1/api/user/missing");
     }
 
     @Test
     void health_whenAnonymous_returnsOnlyUpAndOtherActuatorEndpointsAreNotExposed() throws Exception {
-        ResponseEntity<String> response = restTemplate.getForEntity("/actuator/health", String.class);
+        ResponseEntity<String> response = api.get("/actuator/health", String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(objectMapper.readTree(response.getBody())).isEqualTo(objectMapper.readTree("{\"status\":\"UP\"}"));
-        assertProblem(restTemplate.exchange("/actuator/env", HttpMethod.GET,
+        assertProblem(api.exchange("/actuator/env", HttpMethod.GET,
                 authenticated(registration("OWNER")), String.class), 404, "/actuator/env");
     }
 
@@ -148,9 +146,9 @@ class ErrorHandlingIntegrationTest {
         HttpHeaders xml = new HttpHeaders();
         xml.setContentType(MediaType.APPLICATION_XML);
 
-        assertProblem(restTemplate.getForEntity(login, String.class), 405, login);
-        assertProblem(restTemplate.postForEntity(login, new HttpEntity<>("<a/>", xml), String.class), 415, login);
-        assertProblem(restTemplate.getForEntity("/v1/api/property/", String.class), 404, "/v1/api/property/");
+        assertProblem(api.get(login, String.class), 405, login);
+        assertProblem(api.post(login, new HttpEntity<>("<a/>", xml), String.class), 415, login);
+        assertProblem(api.get("/v1/api/property/", String.class), 404, "/v1/api/property/");
     }
 
     /** Tomcat 11 rechaza un parámetro mal codificado, y el mensaje de su excepción incluye el valor. */
@@ -161,16 +159,15 @@ class ErrorHandlingIntegrationTest {
         HttpHeaders form = new HttpHeaders();
         form.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        assertProblem(restTemplate.getForEntity(
-                URI.create(restTemplate.getRootUri() + health + "?x=%F1"), String.class), 400, health);
-        assertProblem(restTemplate.postForEntity(login,
+        assertProblem(api.get(URI.create(health + "?x=%F1"), String.class), 400, health);
+        assertProblem(api.post(login,
                 new HttpEntity<>("username=a&password=ClaveSecreta%F1", form), String.class), 400, login);
         assertThat(output).doesNotContain("ClaveSecreta");
     }
 
     @Test
     void errorEndpoint_whenAnonymous_isNotMaskedBySecurity() throws Exception {
-        assertProblem(restTemplate.getForEntity("/error", String.class), 500, "/error");
+        assertProblem(api.get("/error", String.class), 500, "/error");
     }
 
     @ParameterizedTest
@@ -184,7 +181,7 @@ class ErrorHandlingIntegrationTest {
         String token = builder.signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret))).compact();
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
-        assertProblem(restTemplate.exchange("/v1/api/property", HttpMethod.GET,
+        assertProblem(api.exchange("/v1/api/property", HttpMethod.GET,
                 new HttpEntity<>(headers), String.class), 401, "/v1/api/property");
     }
 
@@ -197,16 +194,16 @@ class ErrorHandlingIntegrationTest {
         headers.putAll(ownerAuth.getHeaders());
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        ResponseEntity<String> created = restTemplate.postForEntity("/v1/api/property",
+        ResponseEntity<String> created = api.post("/v1/api/property",
                 new HttpEntity<>(form, headers), String.class);
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         User user = userRepository.findByUsername(owner.getUsername()).orElseThrow();
         Property property = propertyRepository.findByUser(user).get(0);
         String path = "/v1/api/property/" + property.getId();
-        assertProblem(restTemplate.exchange(path, HttpMethod.DELETE,
+        assertProblem(api.exchange(path, HttpMethod.DELETE,
                 authenticated(registration("OWNER")), String.class), 403, path);
         assertThat(propertyRepository.existsById(property.getId())).isTrue();
-        ResponseEntity<String> deleted = restTemplate.exchange(path, HttpMethod.DELETE, ownerAuth, String.class);
+        ResponseEntity<String> deleted = api.exchange(path, HttpMethod.DELETE, ownerAuth, String.class);
         assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(deleted.getBody()).isNull();
         assertThat(propertyRepository.existsById(property.getId())).isFalse();
@@ -217,7 +214,7 @@ class ErrorHandlingIntegrationTest {
         HttpHeaders headers = new HttpHeaders();
         headers.putAll(authenticated(registration("USER")).getHeaders());
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        assertProblem(restTemplate.postForEntity("/v1/api/property",
+        assertProblem(api.post("/v1/api/property",
                 new HttpEntity<>(propertyForm(), headers), String.class), 403, "/v1/api/property");
     }
 
@@ -242,7 +239,7 @@ class ErrorHandlingIntegrationTest {
     }
 
     private HttpEntity<Void> authenticated(RegisterRequest request) {
-        restTemplate.postForEntity("/v1/api/auth/register", request, AuthResponse.class);
+        api.post("/v1/api/auth/register", request, AuthResponse.class);
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(jwtService.getToken(userRepository.findByUsername(request.getUsername()).orElseThrow()));
         return new HttpEntity<>(headers);

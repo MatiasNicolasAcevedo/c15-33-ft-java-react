@@ -1,5 +1,6 @@
 package com.clonair.back.security;
 
+import com.clonair.back.ApiClient;
 import com.clonair.back.TestcontainersConfiguration;
 import com.clonair.back.property.Property;
 import com.clonair.back.property.PropertyRepository;
@@ -14,8 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +23,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -32,7 +31,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Qué datos de usuarios y propiedades ve cada quien, por HTTP y contra la base. */
-@AutoConfigureTestRestTemplate
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
@@ -42,15 +40,15 @@ class DataExposureIntegrationTest {
     private static final String PROPERTIES = "/v1/api/property";
     private static final String USERS = "/v1/api/user";
 
-    @Autowired private TestRestTemplate restTemplate;
+    @LocalServerPort private int port;
+    private ApiClient api;
     @Autowired private UserRepository userRepository;
     @Autowired private PropertyRepository propertyRepository;
     @Autowired private PasswordEncoder passwordEncoder;
 
     @BeforeEach
-    void configureHttpClient() {
-        // HttpURLConnection en JDK 17 no permite leer un 401 de un POST en modo streaming.
-        restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
+    void createClient() {
+        api = new ApiClient(port);
     }
 
     @Test
@@ -152,7 +150,7 @@ class DataExposureIntegrationTest {
     }
 
     private ResponseEntity<String> get(String path, HttpHeaders headers) {
-        return restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        return api.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
     }
 
     private void assertProblem(ResponseEntity<String> response, HttpStatus status) {
@@ -179,7 +177,7 @@ class DataExposureIntegrationTest {
     }
 
     private HttpHeaders login(User user) {
-        ResponseEntity<AuthResponse> login = restTemplate.postForEntity("/v1/api/auth/login",
+        ResponseEntity<AuthResponse> login = api.post("/v1/api/auth/login",
                 new LoginRequest(user.getUsername(), PASSWORD), AuthResponse.class);
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(login.getBody()).isNotNull();
