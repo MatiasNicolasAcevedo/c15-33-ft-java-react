@@ -27,14 +27,14 @@ El back no tiene configuración sin efecto ni restos, y los casos conocidos que 
 - Front: `PropertyPhoto.test.jsx` y un caso en cada pantalla que muestra fotos de una propiedad inactiva.
 
 ## Criterios de aceptación
-- [ ] `./scripts/verify.sh` pasa y la cobertura no baja
-- [ ] Las fotos de una propiedad inactiva dan 404 sin sesión y a usuarios ajenos; las ven su dueño, un ADMIN y quien tiene un viaje ahí
-- [ ] Reservar mientras se borra la cuenta da 401; una propiedad sin dueño, 404; `guests` 1.9 y 99999999999, 400 con `errors`
-- [ ] Sin variables, el back usa el puerto 8080 y no muestra SQL
-- [ ] `grep -rn "System.out" backend/src/main` no devuelve nada, y no quedan `ServletInitializer` ni `webapp/`
-- [ ] `dev.sh` termina al cortarlo mientras espera al back, sin correr el seed
-- [ ] `git add --renormalize .` no cambia ningún archivo
-- [ ] Punta a punta en verde, a 375 y 1280 px
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-24, 418 tests del back (95,49 % de líneas; antes 95,15 %) y 371 del front (94,2 %; antes 94,12 %)
+- [x] Las fotos de una propiedad inactiva dan 404 sin sesión y a usuarios ajenos; las ven su dueño, un ADMIN y quien tiene un viaje ahí. Evidencia: `ImageOwnershipIntegrationTest` y, en el navegador, «Propiedades», detalle, edición y «Mis viajes» muestran la foto a 375 y 1280 px
+- [x] Reservar mientras se borra la cuenta da 401; una propiedad sin dueño, 404; `guests` 1.9 y 99999999999, 400 con `errors`. Evidencia: `ReservationIntegrationTest`
+- [x] Sin variables, el back usa el puerto 8080 y no muestra SQL. Evidencia: `ApplicationPropertiesTest`
+- [x] `grep -rn "System.out" backend/src/main` no devuelve nada, y no quedan `ServletInitializer` ni `webapp/`
+- [x] `dev.sh` termina al cortarlo mientras espera al back, sin correr el seed. Evidencia: código 143 con `TERM` y 130 con `INT`; antes seguía vivo y corría el seed
+- [x] `git add --renormalize .` no cambia ningún archivo
+- [x] Punta a punta en verde, a 375 y 1280 px. Evidencia: 42 pruebas contra `dev.sh`
 
 ## Notas de implementación  _(las completa quien implementa)_
 - Antes del cambio fallaban 7 casos: foto de una propiedad inactiva, `200`; huésped borrado (`Cannot add or update a child row`) y propiedad sin dueño, `500`; `guests` 1.9, `201`; número fuera de rango, 400 sin `errors`; `Could not resolve placeholder 'APP_PORT'`, y propiedades de la base que no existen.
@@ -49,3 +49,4 @@ El back no tiene configuración sin efecto ni restos, y los casos conocidos que 
 - `engines` sigue lo que pide jsdom 31, el más exigente.
 
 ## Resultado  _(al cerrar)_
+- PR: [PR #NUM](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/NUM) · Capturas: `etapa4/T-047/` de los archivos del proyecto · Pendientes → Backlog «De T-047»

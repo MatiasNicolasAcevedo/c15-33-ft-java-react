@@ -52,6 +52,7 @@ Nada por ahora.
 
 **De T-047**
 - Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
+- El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
 **De T-044** (opcionales de su revisión)
 - Comprobar en `demo.yml` que el build normal no contiene la demo: hoy es un `grep` a mano.
