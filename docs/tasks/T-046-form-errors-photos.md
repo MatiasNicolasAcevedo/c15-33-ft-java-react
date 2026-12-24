@@ -34,6 +34,7 @@ Los formularios guardan lo que piden, dicen qué corregir y dejan cambiar una so
 ## Notas de implementación
 - Tests nuevos contra el código anterior: 12 fallas de 86. Por ejemplo, `create_returnsTheStoredProperty_likeItsDetail` recibía un cuerpo vacío y `update_whenSomePhotosAreKept…` perdía las fotos conservadas.
 - `PUT property/{id}` acepta `keptImageIds`: los ids de las fotos que se conservan. Las de `images` se agregan al final. Vacío significa «ninguna»; si falta, todo sigue como antes (las nuevas reemplazan). Un id que no es de la propiedad da 400.
+- Revisión: dos guardados simultáneos que conservaban fotos distintas dejaban la propiedad sin ninguna. El test lo reproduce (los dos daban 200); ahora `update` bloquea la fila de la propiedad antes de leer nada, como las reservas, y el segundo recibe 400.
 - El teléfono es opcional en la API, también para un propietario: los scripts crean cuentas sin él. El formulario sigue pidiéndolo, ahora con al menos 8 dígitos y admite `+`, espacios y guiones. Si se desmarca «Soy propietario», no se manda.
 - El error de formato de una foto lleva el nombre del campo del pedido: `images` en una propiedad, `file` en `PUT img/{id}`. `ImageFormat.detect` recibe ese nombre, y su test ahora también lo comprueba.
 - El aviso del alta pasó de «Propiedades» al detalle, con su test.

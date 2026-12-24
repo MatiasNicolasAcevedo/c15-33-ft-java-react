@@ -26,11 +26,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
@@ -49,6 +51,7 @@ class PropertyLifecycleIntegrationTest {
     @Autowired private UserRepository userRepository;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JdbcTemplate jdbcTemplate;
+    @Autowired private TransactionTemplate transactionTemplate;
 
     @BeforeEach
     void configureHttpClient() {
@@ -270,7 +273,39 @@ class PropertyLifecycleIntegrationTest {
 
         assertThat(update(edited, keeping(form(auth, "Diez", files(3, 4, 5, 6, 7, 8, 9, 10)), ids.get(0), ids.get(1)))
                 .getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(imageIds(edited)).hasSize(10);
+        assertThat(photos(edited)).containsExactly(IntStream.rangeClosed(1, 10)
+                .mapToObj(PropertyLifecycleIntegrationTest::jpeg).toArray(byte[][]::new));
+    }
+
+    /** El test retiene la fila hasta que los dos guardados están esperando, como en las reservas. */
+    @Test
+    void update_whenTwoSavesRaceKeepingDifferentPhotos_neverLeavesThePropertyWithoutPhotos() {
+        HttpHeaders auth = login(createUser(Role.OWNER));
+        PropertyRow edited = createWithPhotos(auth, 1, 2);
+
+        List<CompletableFuture<Integer>> saves = transactionTemplate.execute(transaction -> {
+            List<String> ids = jdbcTemplate.queryForList(
+                    "select id from image where property_id = ? order by position", String.class, edited.id());
+            jdbcTemplate.queryForObject("select id from property where id = ? for update", String.class, edited.id());
+            List<CompletableFuture<Integer>> sent = ids.stream()
+                    .map(id -> CompletableFuture.supplyAsync(() -> update(edited,
+                            keeping(form(auth, "Solo una", new Resource[0]), id)).getStatusCode().value()))
+                    .toList();
+            sleep(1500);
+            assertThat(sent).noneMatch(CompletableFuture::isDone);
+            return sent;
+        });
+
+        assertThat(saves).extracting(CompletableFuture::join).containsExactlyInAnyOrder(200, 400);
+        assertThat(imageIds(edited)).hasSize(1);
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 
     private PropertyRow createWithPhotos(HttpHeaders auth, int... numbers) {

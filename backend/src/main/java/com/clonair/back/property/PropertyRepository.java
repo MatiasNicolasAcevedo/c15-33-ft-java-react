@@ -17,7 +17,7 @@ public interface PropertyRepository extends JpaRepository<Property,String> {
     public List<Property> findByCategory(Category category);
     public List<Property> findByUser(User user);
 
-    /** Bloquea la fila hasta el fin de la transacción: las reservas de una propiedad se crean de a una. */
+    /** Bloquea la fila hasta el fin de la transacción: las reservas y las ediciones de una propiedad van de a una. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Property p where p.id = :id")
     Optional<Property> findByIdForUpdate(String id);

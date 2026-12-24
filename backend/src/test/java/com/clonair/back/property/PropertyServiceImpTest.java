@@ -310,7 +310,7 @@ class PropertyServiceImpTest {
             setSecurityContext(ownerUser);
             when(jwtService.isTokenValid(anyString(), any())).thenReturn(true);
             when(userService.findByUsername("owner@example.test")).thenReturn(Optional.of(ownerUser));
-            when(propertyRepository.findById("missing-id")).thenReturn(Optional.empty());
+            when(propertyRepository.findByIdForUpdate("missing-id")).thenReturn(Optional.empty());
             PropertyRequest request = createRequest();
 
             assertThatThrownBy(() -> propertyService.update("missing-id", "Bearer token", request))
@@ -331,7 +331,7 @@ class PropertyServiceImpTest {
             when(userService.findByUsername("other@example.test")).thenReturn(Optional.of(otherOwner));
 
             Property existingProperty = createProperty("prop-1", ownerUser);
-            when(propertyRepository.findById("prop-1")).thenReturn(Optional.of(existingProperty));
+            when(propertyRepository.findByIdForUpdate("prop-1")).thenReturn(Optional.of(existingProperty));
             PropertyRequest request = createRequest();
 
             assertThatThrownBy(() -> propertyService.update("prop-1", "Bearer token", request))
@@ -348,7 +348,7 @@ class PropertyServiceImpTest {
             when(userService.findByUsername("owner@example.test")).thenReturn(Optional.of(ownerUser));
 
             Property existingProperty = createProperty("prop-1", ownerUser);
-            when(propertyRepository.findById("prop-1")).thenReturn(Optional.of(existingProperty));
+            when(propertyRepository.findByIdForUpdate("prop-1")).thenReturn(Optional.of(existingProperty));
             when(imageService.updatePropertyImages(any(Property.class), any(List.class)))
                     .thenReturn(List.of());
             when(propertyRepository.save(any(Property.class))).thenAnswer(invocation -> invocation.getArgument(0));

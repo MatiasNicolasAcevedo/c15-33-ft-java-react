@@ -92,6 +92,7 @@ Nada por ahora.
 **De T-046**
 - Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
 - En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
+- `DELETE img/{id}` permite borrar la última foto de una propiedad; ninguna pantalla lo usa.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Spring Boot 3.2 → 3.5.x · 🧠 Java 17 → 21 · 🧠 Boot 3.5 → 4.x con OpenRewrite · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)

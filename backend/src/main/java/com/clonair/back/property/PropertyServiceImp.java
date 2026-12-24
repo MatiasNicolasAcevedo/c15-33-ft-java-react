@@ -110,11 +110,14 @@ public class PropertyServiceImp implements PropertyService {
             UserDetails userDetails = obtenerUserDetails(); // Obtener los UserDetails necesarios
 
             if (jwtService.isTokenValid(token, userDetails)) { // Validación del token JWT con los UserDetails
+                // Tiene que ser la primera lectura de la transacción: así, un guardado que esperó a otro ve las fotos
+                // que ese dejó. Con REPEATABLE READ, una lectura anterior fijaría las de antes.
+                Optional<Property> lockedProperty = propertyRepository.findByIdForUpdate(id);
                 Optional<User> userOptional = userService.findByUsername(userDetails.getUsername());
                 User user = userOptional.orElse(null); // Obtener el User del Optional.
 
                 if (user != null && user.getRole() == Role.OWNER) {
-                    Property existingProperty = propertyRepository.findById(id)
+                    Property existingProperty = lockedProperty
                             .orElseThrow(() -> new NotFoundException("Property not found"));
 
                     if (!existingProperty.getUser().getUsername().equals(userDetails.getUsername())) {
