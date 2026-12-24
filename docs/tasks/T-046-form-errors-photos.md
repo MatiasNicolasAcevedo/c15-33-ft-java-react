@@ -1,5 +1,5 @@
 # T-046 · Errores por campo y fotos en los formularios
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #52 mergeado) · Prioridad: P2 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: 4
 - Rama: `claude/project-thread-jbmvbz`, la que asigna el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: —
 - Revisa: 🧠 sesión nueva

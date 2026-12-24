@@ -25,7 +25,7 @@ La carga inicial trae solo lo que usa la portada, sin saltos ni pantallas en bla
 - [x] Al volver a escribir una dirección visitada, el detalle empieza arriba; al recargar o volver, conserva la posición. Evidencia: `detail.spec.ts` y `scrollPosition.test.js`
 - [x] Un error solo en `services` recibe el foco, y el aviso dice qué foto ya no está. Evidencia: `PropertiesUpdateForm.test.jsx`
 - [x] La demo online funciona con su ruta base. Evidencia: `npm run test:demo`, 12 de 12, y `check-demo-build.sh`
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-24, 430 tests del back (95,61 % de líneas) y 424 del front (95,38 %; antes, 95,25 %)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-24, 438 tests del back (95,73 % de líneas) y 424 del front (95,38 %; antes, 95,25 %)
 - [x] Probado en el navegador a 375 y 1280 px. Evidencia: 54 pruebas de punta a punta contra `dev.sh` y capturas en los archivos del proyecto (`etapa4/T-049/`)
 
 ## Notas de implementación

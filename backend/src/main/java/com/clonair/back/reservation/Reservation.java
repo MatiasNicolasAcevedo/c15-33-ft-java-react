@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.UuidGenerator;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -19,8 +19,7 @@ import org.hibernate.annotations.OnDeleteAction;
 public class Reservation {
 
     @Id
-    @GeneratedValue(generator = "uuid")
-    @GenericGenerator(name = "uuid", strategy = "uuid2")
+    @UuidGenerator
     private String id;
 
     // La base borra las reservas junto con su huésped o su propiedad (ON DELETE CASCADE).
