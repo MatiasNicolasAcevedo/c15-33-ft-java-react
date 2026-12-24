@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-058](tasks/T-058-demo-repo.md) · Preparar la demo para publicarla desde otro repositorio · @@PR@@.
+- [T-058](tasks/T-058-demo-repo.md) · Preparar la demo para publicarla desde otro repositorio · [PR #64](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/64).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 

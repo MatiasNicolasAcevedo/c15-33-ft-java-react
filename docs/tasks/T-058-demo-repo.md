@@ -29,4 +29,4 @@ La demo se puede publicar desde un repositorio aparte sin tocar el código, y la
 
 ## Resultado
 - `verify.sh` en verde: 465 tests del back y 445 del front.
-- PR: @@PR@@ · Pendientes → el dueño decide si crea el repositorio; después se publica y T-043 enlaza la demo
+- PR: [PR #64](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/64) · Pendientes → el dueño decide si crea el repositorio; después se publica y T-043 enlaza la demo
