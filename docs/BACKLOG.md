@@ -5,7 +5,7 @@
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-051](tasks/T-051-java-21.md) · Java 17 → 21 · PR_LINK.
+- [T-051](tasks/T-051-java-21.md) · Java 17 → 21 · [PR #57](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/57).
 
 ## Lista para tomar
 
