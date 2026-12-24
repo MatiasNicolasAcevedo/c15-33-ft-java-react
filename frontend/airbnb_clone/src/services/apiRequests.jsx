@@ -304,27 +304,3 @@ export async function cancelReservation (id) {
         }
     })
 }
-
-export async function getImageUrlById (id) {
-    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
-
-    try {
-        const response = await fetch(`${API_URL}/img/${id}`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        })
-
-        if(response.ok){
-            const blob = await response.blob();
-            const imageUrl = URL.createObjectURL(blob);
-            return imageUrl;
-        } else {
-            console.error('error de respuesta');
-        }
-        
-        } catch (error) {
-            console.error('Error de red:', error);
-        }
-}

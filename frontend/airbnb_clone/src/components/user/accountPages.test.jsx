@@ -18,4 +18,13 @@ describe('cuenta', () => {
     expect(screen.getByRole('link', { name: /Mis viajes/ })).toHaveAttribute('href', '/trips')
     expect(await seriousViolations()).toEqual([])
   })
+
+  it.each([['USER', 'Huésped'], ['OWNER', 'Propietario'], ['ADMIN', 'Administrador']])('un %s se lee «%s»', async (role, name) => {
+    const token = tokenFor(ana.username)
+    localStorage.setItem('token', token)
+    server.use(profileHandler({ ...ana, role }, token))
+    render(<MemoryRouter><AuthProvider><AccountSettings /></AuthProvider></MemoryRouter>)
+
+    expect(await screen.findByText(name)).toBeVisible()
+  })
 })

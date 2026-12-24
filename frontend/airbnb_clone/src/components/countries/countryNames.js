@@ -16,4 +16,16 @@ export const countryLabel = (name) => {
   return code ? spanishNames.of(code) : name
 }
 
+/** «Gramado, Brasil». Una propiedad vieja puede no tener ciudad. */
+export const placeText = ({ city, country }) => [city, country && countryLabel(country)].filter(Boolean).join(', ')
+
+const options = Object.entries(countries)
+  .map(([code, { name }]) => ({ name: spanishNames.of(code), value: name }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+
+/** Opciones de una lista: se leen en español y mandan el nombre en inglés. Un valor guardado que no está se agrega, para no cambiarlo sin querer. */
+export const countryOptions = (value) => !value || options.some((option) => option.value === value)
+  ? options
+  : [{ name: value, value }, ...options]
+
 export const isSameCountry = (a, b) => normalize(countryLabel(a)) === normalize(countryLabel(b))

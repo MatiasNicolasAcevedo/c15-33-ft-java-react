@@ -10,6 +10,8 @@ import { isPhoto, toStoredPhoto } from './photos'
 import { DEMO_PASSWORD, demoProperties, demoUsers } from './seed'
 
 const STORAGE_KEY = 'clonair-demo'
+// Subila al cambiar la forma de los datos o los de seed.js: quien vuelve empieza con los nuevos.
+const STATE_VERSION = 1
 const REQUIRED = 'es obligatorio'
 const PHOTO_LIMITS = 'admite de 1 a 10 fotos de hasta 10 MB cada una'
 
@@ -51,15 +53,16 @@ const initialState = () => {
 
 const readState = () => {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? initialState()
-  } catch {
+    const { version, ...state } = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    return version === STATE_VERSION ? state : initialState()
+  } catch { // No hay nada guardado, o no se puede leer.
     return initialState()
   }
 }
 
 const saveState = (state) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STATE_VERSION, ...state }))
   } catch {
     reject(413) // El navegador limita cuánto se guarda: solo pasa con muchas fotos.
   }

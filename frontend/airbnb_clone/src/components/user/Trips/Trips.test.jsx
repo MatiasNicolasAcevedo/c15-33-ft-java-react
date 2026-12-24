@@ -51,6 +51,13 @@ beforeEach(() => {
 })
 
 describe('Mis viajes', () => {
+  it('muestra en español un país guardado en inglés', async () => {
+    answerTrips(trip('Cabaña', 5, 8, { city: 'Gramado', country: 'Brazil' }))
+    renderTrips()
+
+    expect(await screen.findByText('Gramado, Brasil')).toBeVisible()
+  })
+
   it('separa próximos, pasados y cancelados, y ofrece cancelar solo lo que la API permite', async () => {
     answerTrips(
       trip('Vieja', -30, -25),

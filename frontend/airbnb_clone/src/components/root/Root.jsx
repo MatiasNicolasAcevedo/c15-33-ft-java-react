@@ -9,6 +9,9 @@ const DemoBanner = IS_DEMO
   ? lazy(() => import('../../demo/DemoBanner').then((module) => ({ default: module.DemoBanner })))
   : null;
 
+// Cada página abierta por su dirección llega con la clave «default»: sin la ruta, heredaría la posición de la anterior.
+const scrollKey = ({ key, pathname, search }) => (key === 'default' ? pathname + search : key);
+
 const Root = () => {
   const main = useRef(null);
 
@@ -21,20 +24,23 @@ const Root = () => {
 
   return (
     <AuthProvider>
-      <div className="flex min-h-screen flex-col">
-        <a
-          href="#contenido"
-          onClick={skipToContent}
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gray-900 focus:px-4 focus:py-3 focus:text-white"
-        >
-          Saltar al contenido
-        </a>
-        {DemoBanner && <Suspense fallback={null}><DemoBanner/></Suspense>}
-        <Header/>
-        <main ref={main} id="contenido" tabIndex={-1} className="flex-1 outline-none"><Outlet/></main>
-        <Footer/>
-      </div>
-      <ScrollRestoration/>
+      {/* Envuelve toda la página: la banda de la demo se carga aparte y, si llegara después, la correría. */}
+      <Suspense fallback={null}>
+        <div className="flex min-h-screen flex-col">
+          <a
+            href="#contenido"
+            onClick={skipToContent}
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gray-900 focus:px-4 focus:py-3 focus:text-white"
+          >
+            Saltar al contenido
+          </a>
+          {DemoBanner && <DemoBanner/>}
+          <Header/>
+          <main ref={main} id="contenido" tabIndex={-1} className="flex-1 outline-none"><Outlet/></main>
+          <Footer/>
+        </div>
+        <ScrollRestoration getKey={scrollKey}/>
+      </Suspense>
     </AuthProvider>
   )
 };

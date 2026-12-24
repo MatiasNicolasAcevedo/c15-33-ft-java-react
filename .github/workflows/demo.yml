@@ -32,6 +32,8 @@ jobs:
       - name: Build demo
         working-directory: frontend/airbnb_clone
         run: npm ci --no-audit --no-fund && npm run build:demo
+      - name: Check that the normal build does not contain the demo
+        run: npm --prefix frontend/airbnb_clone run build && ./scripts/check-demo-build.sh
       - name: Test demo without a server (desktop and mobile)
         working-directory: e2e
         run: |

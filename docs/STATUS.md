@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 hechas, T-043 y T-046 en revisión_
+_Actualizado: 2026-12-24 · T-035 a T-042 y T-044 hechas; T-043, T-045 y T-046 en revisión_
 
 ## Próximo paso exacto
 
@@ -21,7 +21,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |
 | Seguridad y datos | 🟡 | sin fallas graves abiertas de la auditoría; falta limitar los intentos de login (Backlog, antes de publicar el back; la demo online no lo incluye) |
 | Dependencias | 🟠 | npm: 0 avisos, también en desarrollo (T-024). Back en Spring Boot 3.2.12 y Tomcat 10.1.63, sin soporte OSS: pasar a 3.5 sigue en Backlog |
-| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 22 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 5 recorridos en los dos anchos (T-044) |
+| Pruebas de punta a punta | ✅ | `./scripts/e2e.sh`: 23 recorridos y axe en 13 pantallas, en 1280 y 375 px, también en cada PR (T-013). La demo online tiene los suyos: 6 recorridos en los dos anchos (T-044) |
 | Opción A del README | ✅ | 2026-12-23, desde un clon limpio: los tres contenedores levantan y pasan las pruebas de punta a punta. En la nube hace falta agregar el certificado y el proxy en una copia; GitHub construye las imágenes sin cambios |
 | Opción B del README | ✅ | 2026-12-23, desde un clon limpio, paso a paso |
 

@@ -1,4 +1,5 @@
-const count = (amount, singular, plural) => `${amount} ${amount === 1 ? singular : plural}`
+/** «1 noche», «2 noches». */
+export const count = (amount, singular, plural) => `${amount} ${amount === 1 ? singular : plural}`
 
 export const nightsText = (nights) => count(nights, 'noche', 'noches')
 

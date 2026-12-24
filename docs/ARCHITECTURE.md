@@ -159,7 +159,7 @@ Actuator expone únicamente `health` por HTTP/JMX; `/actuator/health` es públic
 
 ## Demo online
 
-La demo es solo el front, preparada para GitHub Pages y todavía sin publicar: no hay back ni base. `src/demo/demoApi.js` responde a los pedidos en el navegador con las mismas reglas visibles que la API y guarda los datos en `localStorage`, así que cada visita tiene los suyos. Un aviso arriba de las pantallas lo aclara. La publica `.github/workflows/demo.yml` desde `main`, después de probarla. No entra en el build normal. **Si cambia el contrato o una regla de la API, hay que cambiar también `demoApi.js`.** Decisiones en [T-044](tasks/T-044-online-demo.md).
+La demo es solo el front, preparada para GitHub Pages y todavía sin publicar: no hay back ni base. `src/demo/demoApi.js` responde a los pedidos en el navegador con las mismas reglas visibles que la API y guarda los datos en `localStorage`, así que cada visita tiene los suyos. Un aviso arriba de las pantallas lo aclara. La publica `.github/workflows/demo.yml` desde `main`, después de probarla. No entra en el build normal: `scripts/check-demo-build.sh` lo comprueba en ese workflow. **Si cambia el contrato o una regla de la API, hay que cambiar también `demoApi.js`; si cambian la forma de sus datos o `seed.js`, subir `STATE_VERSION`.** Decisiones en [T-044](tasks/T-044-online-demo.md).
 
 ## Arquitectura objetivo
 
