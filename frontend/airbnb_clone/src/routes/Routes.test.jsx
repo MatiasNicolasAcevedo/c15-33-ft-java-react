@@ -165,6 +165,14 @@ describe('sesión en una pantalla protegida', () => {
   })
 })
 
+it('al abrir una dirección, el encabezado y «Cargando…» se ven mientras se descarga la pantalla', async () => {
+  openPage('/property-detail/property-test-1')
+
+  expect(screen.getByRole('banner')).toBeInTheDocument()
+  expect(within(screen.getByRole('main')).getByText('Cargando…')).toBeInTheDocument()
+  expect(await screen.findByText('Anfitrión: Ana')).toBeInTheDocument()
+})
+
 describe('desplazamiento', () => {
   let resizePage
 

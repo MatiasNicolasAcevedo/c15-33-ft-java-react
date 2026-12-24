@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react-swc'
 import { demo } from './demo.vite.js'
@@ -5,6 +6,12 @@ import { demo } from './demo.vite.js'
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), mode === 'demo' && demo()],
+  resolve: {
+    alias: [{
+      find: /^@material-tailwind\/react$/,
+      replacement: fileURLToPath(new URL('./src/materialTailwind.js', import.meta.url)),
+    }],
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],

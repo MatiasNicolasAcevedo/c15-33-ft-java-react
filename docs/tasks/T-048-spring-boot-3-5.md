@@ -1,5 +1,5 @@
 # T-048 · Actualizar Spring Boot 3.2 a 3.5
-- Estado: En revisión · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha (PR #54 mergeado) · Prioridad: P1 · Esfuerzo: M · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: Backlog, después de la 4
 - Rama: `claude/project-thread-bpg5ln`, asignada por el entorno (desde `main` actualizado) · Depende de: — · Spec/ADR: [0002](../adr/0002-migration-path.md)
 - Revisa: 🧠 sesión nueva

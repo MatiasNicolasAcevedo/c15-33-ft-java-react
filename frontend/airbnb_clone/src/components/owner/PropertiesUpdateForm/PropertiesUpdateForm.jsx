@@ -37,6 +37,14 @@ const toFormData = (property) => ({
   active: property.active,
 });
 
+/** La API no dice cuál de las fotos que se querían conservar ya no está: se compara con las que quedan. */
+const lostPhotosMessage = (shownIds, keptIds, currentIds) => {
+  const lost = keptIds.filter((id) => !currentIds.includes(id)).map((id) => shownIds.indexOf(id) + 1);
+  if (lost.length === 0) return null;
+  if (lost.length === 1) return `la foto ${lost[0]} ya no está guardada: quitala y volvé a guardar`;
+  return `las fotos ${lost.slice(0, -1).join(", ")} y ${lost.at(-1)} ya no están guardadas: quitalas y volvé a guardar`;
+};
+
 const PropertyEditor = ({ ownerId, propertyId }) => {
   // Se busca entre las propias: el detalle público no dice de quién es la propiedad.
   const load = useCallback(async () => {
@@ -56,7 +64,14 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
 
   const handleSubmit = async (formData) => {
     setSaved(false);
-    await updateProperty(propertyId, formData);
+    try {
+      await updateProperty(propertyId, formData);
+    } catch (error) {
+      if (!error.errors?.images) throw error;
+      const current = await load().catch(() => null);
+      const images = current && lostPhotosMessage(property.imageIds, formData.keptImageIds, current.imageIds);
+      throw images ? new ApiError(error.status, { ...error.errors, images }) : error;
+    }
     setSaved(true);
     reload();
   };
