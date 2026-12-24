@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -108,9 +109,9 @@ class JwtServiceTest {
 
         String token = service.getToken(user("owner@example.test"));
 
-        String algorithm = Jwts.parserBuilder()
-                .setSigningKey(Base64.getDecoder().decode(secret))
-                .build().parseClaimsJws(token).getHeader().getAlgorithm();
+        String algorithm = Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret)))
+                .build().parseSignedClaims(token).getHeader().getAlgorithm();
         assertThat(algorithm).isEqualTo("HS256");
     }
 

@@ -100,7 +100,7 @@ La app con los datos de `./scripts/seed-demo.sh`.
 
 | Parte | Tecnologías |
 |---|---|
-| Back (`backend/`) | Java 21 · Spring Boot 4.2.1 (Web, Data JPA, Security) · JWT (jjwt 0.11.5) · MySQL 8.4 · springdoc-openapi 3.3 · Maven Wrapper |
+| Back (`backend/`) | Java 21 · Spring Boot 4.2.1 (Web, Data JPA, Security) · JWT (jjwt 0.13.0) · MySQL 8.4 · springdoc-openapi 3.3 · Maven Wrapper |
 | Front (`frontend/airbnb_clone/`) | React 18.2 · Vite 6 · React Router 7 · Tailwind CSS 3 + Material Tailwind · JavaScript |
 | Infra local | Docker Compose (MySQL + back + front con nginx) |
 

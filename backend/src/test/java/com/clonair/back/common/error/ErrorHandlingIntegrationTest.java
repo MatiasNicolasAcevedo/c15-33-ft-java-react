@@ -179,8 +179,8 @@ class ErrorHandlingIntegrationTest {
         String secret = kind.equals("wrong-signature")
                 ? "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY="
                 : "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
-        var builder = Jwts.builder().setExpiration(new Date(kind.equals("expired") ? 1000 : 4102444800000L));
-        if (!kind.equals("no-subject")) builder.setSubject("missing@token.test");
+        var builder = Jwts.builder().expiration(new Date(kind.equals("expired") ? 1000 : 4102444800000L));
+        if (!kind.equals("no-subject")) builder.subject("missing@token.test");
         String token = builder.signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secret))).compact();
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
