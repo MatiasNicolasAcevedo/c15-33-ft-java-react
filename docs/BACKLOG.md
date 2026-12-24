@@ -1,11 +1,10 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-057** (T-055 y T-056 ya están asignadas).
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-057** (T-056 ya está asignada).
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-054](tasks/T-054-remaining-500s.md) · Errores 500 que quedaban en el back · [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60).
 - [T-056](tasks/T-056-photo-order.md) · Elegir la portada y ordenar las fotos · [PR #62](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/62).
 
 ## Iteración 1 · Usable en local y sin fallas graves
@@ -51,9 +50,6 @@ Nada por ahora.
 - Revisar `useEffect` sin dependencias (`Forms.jsx`) y los `eslint-disable` de T-005.
 - `.claude/settings.json`: negar también pushes con refspec a la rama principal.
 
-**De T-047**
-- El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
-
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 
@@ -67,16 +63,17 @@ Nada por ahora.
 - El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
 - Para Flyway: la clave única de `property.location_id` se llama `UKsn1…` en una base nueva y `UK_sn1…` en una anterior.
 
-**De T-049**
-- Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
-- Si falla la descarga de una pantalla y se elige «Volver a Inicio», abrirla otra vez da error hasta recargar: React Router guarda la promesa rechazada de `lazy` (opcional de su revisión).
-- «0.999» en el filtro de precio se lee como 999 (opcional de su revisión).
-
 **De T-050**
 - jjwt 0.13 todavía usa Jackson 2, que queda en el proyecto solo para eso y para springdoc.
 
 **De T-053** (opcional de su revisión)
 - `RestTestClient` no manda `Accept` y `TestRestTemplate` sí lo mandaba: los tests ya no prueban la API con un `Accept` explícito.
+
+**De T-055** (opcional de su revisión)
+- Ningún test cubre que el menú no se abra si se cambió de pantalla mientras llegaba.
+
+**De T-054** (opcional de su revisión)
+- Ningún test cubre las fotos de una propiedad sin dueño.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Java 21 → 25
@@ -99,4 +96,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052 y T-053, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048, T-049, T-050, T-051, T-052, T-053, T-054 y T-055, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

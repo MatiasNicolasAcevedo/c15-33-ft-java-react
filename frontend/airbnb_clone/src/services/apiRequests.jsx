@@ -226,14 +226,12 @@ export async function getAllProperties () {
     return properties
 }
 
-/** Propiedad por id, o lanza ApiError (404 si no existe o está inactiva y es ajena). */
-export async function getProperty (id) {
-    const path = `/property/${encodeURIComponent(id)}`
+/** GET público que con la sesión puede ver más: el dueño, también lo de sus propiedades inactivas. Lanza ApiError. */
+async function getWithOptionalSession (path) {
     const token = localStorage.getItem('token')
     if (!token) return (await requestOrThrow(path)).json()
 
     try {
-        // Con el token, el dueño también ve sus propiedades inactivas.
         const response = await requestOrThrow(path, {
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -241,10 +239,15 @@ export async function getProperty (id) {
         })
         return await response.json()
     } catch (error) {
-        // El detalle es público: un token vencido no impide verlo.
+        // Un token vencido no impide ver lo público.
         if (error.status !== 401) throw error
         return (await requestOrThrow(path)).json()
     }
+}
+
+/** Propiedad por id, o lanza ApiError (404 si no existe o está inactiva y es ajena). */
+export async function getProperty (id) {
+    return await getWithOptionalSession(`/property/${encodeURIComponent(id)}`)
 }
 
 /** Propiedades de un usuario, o lanza ApiError. Las inactivas solo llegan con el token de su dueño o de un ADMIN. */
@@ -280,9 +283,9 @@ export async function deleteProperty (id) {
     })
 }
 
-/** Fechas ocupadas de una propiedad: [{ checkIn, checkOut }], o lanza ApiError. Es público. */
+/** Fechas ocupadas de una propiedad: [{ checkIn, checkOut }], o lanza ApiError (404 si está inactiva y es ajena). */
 export async function getReservedDates (propertyId) {
-    return (await requestOrThrow(`/property/${encodeURIComponent(propertyId)}/reserved-dates`)).json()
+    return await getWithOptionalSession(`/property/${encodeURIComponent(propertyId)}/reserved-dates`)
 }
 
 /** Reserva { propertyId, checkIn, checkOut, guests } y devuelve la reserva, o lanza ApiError. */

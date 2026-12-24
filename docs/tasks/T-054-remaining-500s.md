@@ -1,5 +1,5 @@
 # T-054 · Corregir los errores 500 que quedaban en el back
-- Estado: En revisión · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
+- Estado: Hecha · Prioridad: P2 · Esfuerzo: S · Ejecuta: 🧠 modelo de frontera (nube)
 - Iteración: después de la 4, desde el Backlog
 - Rama: `claude/project-thread-08ojqh`, nombre asignado por el entorno (desde `main` actualizado) · Depende de: T-053 · Spec/ADR: —
 - Revisa: 🧠 sesión nueva
@@ -32,4 +32,4 @@ Ninguno de esos casos da 500 ni acepta un dato inválido.
 
 ## Resultado
 - `verify.sh --server` en verde: 460 tests, 95,91 % de líneas (antes, 452 y 95,78 %). El front no cambió.
-- PR: [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60) · Pendientes → ninguno
+- PR: [PR #60](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/60) · Pendientes → test de las fotos de una propiedad sin dueño, en el Backlog

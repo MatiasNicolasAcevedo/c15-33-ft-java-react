@@ -33,10 +33,11 @@ El propietario elige la portada y el orden de las fotos al publicar y al editar.
 - Una foto quitada sigue a la vista hasta guardar, pero no cuenta como lugar. Ahora también se puede quitar una foto recién elegida.
 - `deleteOwned` usa `READ_COMMITTED`: tiene que leer de qué propiedad es la foto antes de bloquearla, y con el nivel por defecto no vería el borrado que esperó.
 - Dos tests de permisos y de borrado suman una segunda foto a su propiedad, porque borraban la única.
+- Revisión: al mover con el teclado, la foto cambiaba de fila y el botón enfocado quedaba fuera de la pantalla. `owner-property.spec.ts` lo reproduce en los dos anchos; ahora la página lo sigue. Además, un aviso igual al anterior se vuelve a anunciar.
 - Demo: el id de una foto subida es la imagen más `#` y un código, que el navegador ignora al mostrarla.
 
 ## Resultado
-- `verify.sh` en verde: 465 tests del back (96,01 % de líneas; antes, 460 y 95,91 %) y 431 del front (95,51 %, con Node 24; antes, 424 y 95,38 %).
-- Punta a punta contra `dev.sh`: 54 pruebas en verde, en 1280 y 375 px. Demo online: 12 en verde.
+- `verify.sh` en verde: 465 tests del back (96,01 % de líneas; antes, 460 y 95,91 %) y 444 del front (95,57 %, con Node 24; antes, 437 y 95,44 %), con T-055 incorporada.
+- Punta a punta con el Chrome de GitHub, en 1280 y 375 px: las 68 pruebas en verde. 60 corrieron contra `dev.sh` y las de `loading.spec.ts` que necesitan el build, contra `vite preview`. Demo online: 12 en verde.
 - Capturas a 375 y 1280 px en `etapa4/T-056/` de los archivos del proyecto.
 - PR: [PR #62](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/62) · Pendientes → ninguno

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Forms from "../../forms/Forms";
+import { AuthDialog } from "../../forms/AuthDialog";
 import { ButtonLink } from "../../shared";
 import { useAuth } from "../../../context/authContext";
 import { useLoad } from "../../../hooks/useLoad";
@@ -83,7 +83,7 @@ export const ReservationCard = ({ propertyId, value, maxGuests }) => {
         <span className="font-light text-gray-700">la noche</span>
       </p>
       {renderContent()}
-      <Forms
+      <AuthDialog
         openLogin={openLogin}
         openSignUp={openSignUp}
         handleOpenLogin={() => setOpenLogin((open) => !open)}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@material-tailwind/react";
-import Forms from "../components/forms/Forms";
+import { AuthDialog } from "../components/forms/AuthDialog";
 import { LoadingState } from "../components/shared";
 import { useAuth } from "../context/authContext";
 import { useTitle } from "../hooks/useTitle";
@@ -24,7 +24,7 @@ const LoginNotice = () => {
     <div className="mt-8 flex flex-col items-center gap-4 px-4 text-center">
       <p role="status">Iniciá sesión para ver esta página.</p>
       <Button onClick={() => setOpenLogin(true)}>Ingresar</Button>
-      <Forms
+      <AuthDialog
         openLogin={openLogin}
         openSignUp={openSignUp}
         handleOpenLogin={() => setOpenLogin((open) => !open)}

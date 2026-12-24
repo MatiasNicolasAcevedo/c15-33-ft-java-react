@@ -23,7 +23,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 
 ### Cambiado
 - Publicar pide la ciudad, usa el mismo formulario que la edición y termina en el detalle de la propiedad, con un aviso.
-- La app descarga cada pantalla recién al abrirla: la carga inicial baja de 308 a 267 kB comprimidos. Si una pantalla demora, la anterior sigue a la vista con un aviso.
+- La app descarga cada pantalla, los diálogos y el menú recién al abrirlos: la carga inicial baja de 308 a 174 kB comprimidos. Si algo demora, lo avisa; si no llega, se puede reintentar sin recargar la página.
 - El registro y los formularios de propiedades muestran en cada campo por qué no es válido.
 - «Propiedades» marca las inactivas y permite publicar otra.
 - El panel de ADMIN está en español, sin identificadores, busca por nombre, apellido o mail y en celular usa tarjetas.
@@ -61,8 +61,9 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - `dev.sh` termina al cortarlo mientras espera al back.
 - Al abrir una pantalla se empieza desde arriba, también al escribir su dirección, y al volver atrás la lista recupera la posición.
 - Los países se leen en español en las tarjetas, el detalle, los viajes y los formularios.
-- El filtro de precio acepta centavos y puntos de miles («99,90», «1.500»): antes «99.90» quedaba en 9990.
+- El filtro de precio acepta centavos y puntos de miles («99,90», «1.500»), y lee «0.999» como menos de 1: antes «99.90» quedaba en 9990.
 - Al volver a escribir la dirección de una página ya visitada, empieza arriba.
+- El dueño ve las fechas ocupadas de su propiedad inactiva: antes la app las pedía sin su sesión y la API respondía 404.
 - Si una foto se borró desde otra pestaña, la edición dice cuál es. Un error en los servicios también recibe el foco.
 - El filtro de precio acepta un mínimo mayor que 1000, y los valores inválidos en la URL no filtran.
 - La API no deja borrar la última foto de una propiedad: responde 409.

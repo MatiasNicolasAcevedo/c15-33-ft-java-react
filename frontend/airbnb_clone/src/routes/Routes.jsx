@@ -3,6 +3,7 @@ import Root from "../components/root/Root";
 import { ErrorPage } from "../components/errorPage/ErrorPage";
 import { CardContainer, LoadingState } from "../components/shared";
 import { useLateScrollRestoration } from "../hooks/useLateScrollRestoration";
+import { LateScreen } from "./LateScreen";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { forgetTypedPosition } from "./scrollPosition";
 
@@ -15,8 +16,9 @@ const screen = (path, load, access) => ({
     // Solo al abrir la app en esta dirección: el encabezado se ve mientras llega la pantalla.
     hydrateFallbackElement: <LoadingState/>,
     lazy: async () => {
-        const Screen = await load();
-        return { element: access ? <ProtectedRoute {...access}><Screen/></ProtectedRoute> : <Screen/> };
+        // El router guarda para siempre el resultado de `lazy`: si la descarga falla, queda una pantalla que la vuelve a pedir.
+        const content = await load().then((Screen) => <Screen/>, () => <LateScreen load={load}/>);
+        return { element: access ? <ProtectedRoute {...access}>{content}</ProtectedRoute> : content };
     },
 });
 
