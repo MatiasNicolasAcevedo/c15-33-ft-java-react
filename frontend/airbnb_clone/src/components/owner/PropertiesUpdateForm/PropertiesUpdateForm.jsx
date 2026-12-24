@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { EmptyState, LoadError, LoadingState } from "../../shared";
 import { PropertyForm } from "../../property/PropertyForm";
 import { useAuth } from "../../../context/authContext";
+import { focusNotice } from "../../../hooks/focusNotice";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { useTitle } from "../../../hooks/useTitle";
@@ -60,7 +61,7 @@ const PropertyEditor = ({ ownerId, propertyId }) => {
 
   // Al guardar se vuelve a pedir la propiedad y el botón desaparece: el foco pasa al aviso.
   useEffect(() => {
-    if (saved) notice.current?.focus();
+    if (saved) focusNotice(notice.current);
   }, [saved]);
 
   const handleSubmit = async (formData, shownIds) => {

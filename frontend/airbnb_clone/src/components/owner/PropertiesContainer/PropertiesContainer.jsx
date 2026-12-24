@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ButtonLink, Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { DeletePropertyDialog, PropertiesUser } from "../";
 import { useAuth } from "../../../context/authContext";
+import { focusNotice } from "../../../hooks/focusNotice";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { useTitle } from "../../../hooks/useTitle";
@@ -23,7 +24,7 @@ const OwnerProperties = ({ userId }) => {
   // El botón que se usó para borrar ya no existe: sin esto el foco vuelve al principio de la página.
   const isLoaded = !loading && !error;
   useEffect(() => {
-    if (isLoaded && deleted.length > 0) notice.current?.focus();
+    if (isLoaded && deleted.length > 0) focusNotice(notice.current);
   }, [isLoaded, deleted]);
 
   const renderContent = () => {
@@ -48,7 +49,7 @@ const OwnerProperties = ({ userId }) => {
 
     return (
       <>
-        <p ref={notice} role="status" tabIndex={-1} className="px-4 pt-4 text-center outline-none [overflow-wrap:anywhere]">
+        <p ref={notice} role="status" tabIndex={-1} className="scroll-mt-60 px-4 pt-4 text-center outline-none [overflow-wrap:anywhere]">
           {deleted.length > 0 && `Eliminaste «${deleted.at(-1).title}».`}
         </p>
         {properties.length === 0 ? (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Container, EmptyState, LoadError, LoadingState } from "../../shared";
 import { useAuth } from "../../../context/authContext";
+import { focusNotice } from "../../../hooks/focusNotice";
 import { useLoad } from "../../../hooks/useLoad";
 import { useRetryFocus } from "../../../hooks/useRetryFocus";
 import { useTitle } from "../../../hooks/useTitle";
@@ -36,7 +37,7 @@ const TripList = () => {
 
   // El botón que abrió el diálogo ya no existe: sin esto el foco vuelve al principio de la página.
   useEffect(() => {
-    if (cancelled.length > 0) notice.current?.focus();
+    if (cancelled.length > 0) focusNotice(notice.current);
   }, [cancelled]);
 
   const handleCancelled = useCallback((trip) => {
@@ -76,7 +77,7 @@ const TripList = () => {
           <div>
             <h1 className="text-2xl font-bold">Mis viajes</h1>
             <p className="mt-2 text-gray-700">Es una demo: ninguna reserva se cobra.</p>
-            <p ref={notice} role="status" tabIndex={-1} className="mt-2 outline-none [overflow-wrap:anywhere]">
+            <p ref={notice} role="status" tabIndex={-1} className="mt-2 scroll-mt-60 outline-none [overflow-wrap:anywhere]">
               {cancelled.length > 0 && `Cancelaste el viaje a «${cancelled.at(-1).propertyTitle}».`}
             </p>
           </div>
