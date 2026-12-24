@@ -8,6 +8,7 @@ import { API_URL } from '../../../services/config'
 import { findFocusedDialog } from '../../../test/dialog'
 import { seriousViolations } from '../../../test/axe'
 import { server } from '../../../test/msw/server'
+import { privatePhotoHandler } from '../../../test/photos'
 import { ana, problem, profileHandler, tokenFor } from '../../../test/session'
 import { addDays, today } from '../../reservation/reservationDates'
 import { Trips } from './Trips'
@@ -89,6 +90,16 @@ describe('Mis viajes', () => {
 
     expect(await screen.findByText('Ya no está publicado')).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Casa del lago' })).not.toBeInTheDocument()
+  })
+
+  it('muestra la portada aunque la propiedad ya no esté publicada', async () => {
+    server.use(privatePhotoHandler(token))
+    answerTrips(trip('Casa del lago', 10, 13, { propertyActive: false }))
+    renderTrips()
+
+    await screen.findByText('Ya no está publicado')
+    // Es decorativa: no tiene nombre accesible.
+    await waitFor(() => expect(screen.getByRole('presentation')).toHaveAttribute('src', expect.stringMatching(/^blob:/)))
   })
 
   it('sin viajes invita a buscar', async () => {

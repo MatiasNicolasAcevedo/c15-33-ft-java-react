@@ -1,6 +1,6 @@
-import { getImageUrl } from "../../../services/config";
+import { PropertyPhoto } from "../PropertyPhoto";
 
-export const HostCardItem = ({title, location, value, imageIds}) => {
+export const HostCardItem = ({title, location, value, imageIds, active}) => {
   // Las propiedades viejas pueden no tener ciudad.
   const place = [location.city, location.country].filter(Boolean).join(', ');
 
@@ -19,8 +19,9 @@ export const HostCardItem = ({title, location, value, imageIds}) => {
             bg-gray-200
           "
         >
-          {imageIds.length > 0 && <img
-            src={getImageUrl(imageIds[0])}
+          {imageIds.length > 0 && <PropertyPhoto
+            id={imageIds[0]}
+            active={active}
             alt={`Foto de ${title}`}
             className="
               object-cover 

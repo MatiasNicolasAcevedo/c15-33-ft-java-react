@@ -32,6 +32,7 @@ services:
     environment:
       # Mismas variables que backend/src/main/resources/env.properties.example
       APP_PORT: "8080"
+      SHOW_SQL: "${SHOW_SQL:-true}"
       DB_PORT: "3306"
       DB_NAME: clonair
       DB_USER: clonair

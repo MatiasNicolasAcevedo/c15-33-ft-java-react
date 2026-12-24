@@ -12,7 +12,9 @@ import java.util.stream.Collectors;
 import com.clonair.back.common.error.ForbiddenException;
 import com.clonair.back.common.error.NotFoundException;
 import com.clonair.back.property.Property;
+import com.clonair.back.reservation.ReservationRepository;
 import com.clonair.back.user.Role;
+import com.clonair.back.user.User;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
+import static com.clonair.back.security.utils.Utils.obtenerUsuarioActual;
 
 @Service
 @Data
@@ -27,6 +30,7 @@ import static com.clonair.back.security.utils.Utils.obtenerUserDetails;
 public class ImageServiceImp implements ImageService{
 
     private final ImageRepository imageRepository;
+    private final ReservationRepository reservationRepository;
     
     /**
      * Recupera un obj imagen por el nombre
@@ -40,6 +44,26 @@ public class ImageServiceImp implements ImageService{
                 .orElseThrow(() -> new NotFoundException("Image not found"));
     }
     
+    @Override
+    @Transactional(readOnly = true)
+    public Image getVisible(String id) {
+        return imageRepository.findById(id)
+                .filter(this::isVisible)
+                .orElseThrow(() -> new NotFoundException("Image not found"));
+    }
+
+    private boolean isVisible(Image image) {
+        Property property = image.getProperty();
+        // Las fotos sueltas son anteriores a que cada una tuviera propiedad: no hay a quién ocultarlas.
+        if (property == null) {
+            return true;
+        }
+        User viewer = obtenerUsuarioActual().orElse(null);
+        // «Mis viajes» muestra la portada aunque la propiedad ya no esté publicada.
+        return property.isVisibleTo(viewer) || viewer != null
+                && reservationRepository.existsByGuestIdAndPropertyId(viewer.getId(), property.getId());
+    }
+
     /**
      * Persiste un obj imagen
      *@param input del MultipartFile de la imagen
@@ -191,8 +215,7 @@ public class ImageServiceImp implements ImageService{
     @Override
     @Transactional(readOnly = true)
     public String getUrl(String id) {
-        Image image = imageRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Image not found"));
+        Image image = getVisible(id);
 
         String base64EncodedImage = Base64.getEncoder().encodeToString(image.getContent());
         return "data:image/jpeg;base64," + base64EncodedImage;

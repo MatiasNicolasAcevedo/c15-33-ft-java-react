@@ -6,7 +6,7 @@ _Actualizado: 2026-12-23 · T-035 a T-042 y T-044 hechas, T-043 en revisión_
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Lo que sigue está sin refinar en el [Backlog](BACKLOG.md). Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: T-035 a T-042 y T-044 hechas; T-043, la última, en revisión; le falta enlazar la demo en el README cuando esté publicada. Lo que sigue está sin refinar en el [Backlog](BACKLOG.md). Sobre el Backlog, en revisión: [T-047](tasks/T-047-backend-cleanup.md), limpieza del back. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
 4. 👤 Activar GitHub Pages para la demo online ([T-044](tasks/T-044-online-demo.md)): Settings → Pages → Source → «GitHub Actions».
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».

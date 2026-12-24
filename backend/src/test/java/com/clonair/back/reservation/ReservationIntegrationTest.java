@@ -209,7 +209,12 @@ class ReservationIntegrationTest {
 
     @Test
     void create_whenPropertyHasNoOwner_returns404() {
-        assertProblem(reserve(guest, createProperty(null).getId(), START, START.plusDays(2), 1), 404);
+        Property orphan = createProperty(null);
+
+        assertProblem(reserve(guest, orphan.getId(), START, START.plusDays(2), 1), 404);
+
+        // El catálogo no admite propiedades sin dueño: quedaría roto para los demás tests.
+        propertyRepository.delete(orphan);
     }
 
     @Test

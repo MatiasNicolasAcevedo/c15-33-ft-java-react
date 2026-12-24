@@ -26,7 +26,7 @@ public class ImageController {
 
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> getImageData(@PathVariable String id) throws Exception {
-        Image image = imageService.getOne(id);
+        Image image = imageService.getVisible(id);
         HttpHeaders headers = new HttpHeaders();
         if (ImageFormat.isAllowed(image.getMime())) {
             headers.setContentType(MediaType.valueOf(image.getMime()));

@@ -63,7 +63,7 @@ class ReservationServiceImpTest {
         property.setBed(3);
         property.setValue(99.995);
         lenient().when(propertyRepository.findByIdForUpdate("property")).thenReturn(Optional.of(property));
-        lenient().when(reservationRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        lenient().when(reservationRepository.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
         service = serviceAt(NOW);
         authenticate(guest);
     }

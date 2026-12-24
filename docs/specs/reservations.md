@@ -31,16 +31,16 @@ Sin reservas, el clon no tiene su recorrido principal. Las fechas, los permisos 
 5. La comprobación y el guardado van en una transacción que bloquea la fila de la propiedad (`PESSIMISTIC_WRITE`), para que dos pedidos simultáneos no reserven lo mismo. **El bloqueo es la primera lectura de la transacción** (el usuario se busca antes, fuera de ella), o la transacción usa `READ_COMMITTED`: con `REPEATABLE READ`, el nivel por defecto de MySQL, una lectura anterior al bloqueo fija la foto de los datos y la comprobación no ve la reserva recién confirmada.
 6. Se cancela solo si `checkIn` es posterior a «hoy», con el mismo «hoy» de la regla 2: en Argentina se puede hasta las 9:00 del día de llegada. La API devuelve `cancellable` en cada reserva y «Mis viajes» usa ese dato, sin recalcularlo.
 7. Borrar una propiedad o un usuario borra sus reservas, igual que hoy borra lo demás. La confirmación de borrado lo avisa.
-8. Si la propiedad se desactiva, la reserva sigue vigente: «Mis viajes» la muestra sin enlace al detalle, con «Ya no está publicado». `GET reservation/mine` devuelve `propertyActive`.
+8. Si la propiedad se desactiva, la reserva sigue vigente: «Mis viajes» la muestra sin enlace al detalle, con «Ya no está publicado» y su portada, que ese huésped sigue viendo. `GET reservation/mine` devuelve `propertyActive`.
 
 ### Errores (`application/problem+json`)
 
 | Caso | Código |
 |---|---|
 | Fechas, noches o huéspedes inválidos | 400 con `errors` por campo, también los que comprueba el servicio (el máximo de huéspedes depende de la propiedad) |
-| Sin sesión | 401 |
+| Sin sesión, o la cuenta se borró mientras reservaba | 401 |
 | ADMIN, propiedad propia o reserva ajena | 403 |
-| Propiedad inexistente o inactiva; reserva inexistente | 404 |
+| Propiedad inexistente, inactiva o sin dueño; reserva inexistente | 404 |
 | Fechas ocupadas; cancelar un viaje que ya empezó | 409 |
 
 ## Criterios de aceptación

@@ -1,5 +1,7 @@
 package com.clonair.back.common.error;
 
+import com.fasterxml.jackson.core.exc.InputCoercionException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
@@ -74,9 +76,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        if (exception.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()
-                && mismatch.getPath().get(0).getFieldName() != null) {
-            return invalidFields(Map.of(mismatch.getPath().get(0).getFieldName(), INVALID_FORMAT), headers, request);
+        // Un número fuera de rango llega como causa de una JsonMappingException. Un JSON mal formado no nombra campos.
+        if (exception.getCause() instanceof JsonMappingException mapping && !mapping.getPath().isEmpty()
+                && (mapping instanceof MismatchedInputException || mapping.getCause() instanceof InputCoercionException)
+                && mapping.getPath().get(0).getFieldName() != null) {
+            return invalidFields(Map.of(mapping.getPath().get(0).getFieldName(), INVALID_FORMAT), headers, request);
         }
         return super.handleHttpMessageNotReadable(exception, headers, status, request);
     }

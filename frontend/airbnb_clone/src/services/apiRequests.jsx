@@ -248,6 +248,17 @@ export async function getPropertiesByUserId (userId) {
     return await response.json()
 }
 
+/** Foto de una propiedad inactiva como Blob, o lanza ApiError. Las demás son públicas: ver getImageUrl. */
+export async function getPrivatePhoto (id) {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''
+    const response = await requestOrThrow(`/img/${encodeURIComponent(id)}`, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    return await response.blob()
+}
+
 /** Borra la propiedad, o lanza ApiError. */
 export async function deleteProperty (id) {
     const token = localStorage.getItem('token') ? localStorage.getItem('token') : ''

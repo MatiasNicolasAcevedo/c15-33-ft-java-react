@@ -185,12 +185,8 @@ public class PropertyServiceImp implements PropertyService {
         }
     }
 
-    /** Las propiedades inactivas solo las ven su dueño y un ADMIN. */
     private boolean isVisible(Property property) {
-        return property.isActive() || obtenerUsuarioActual()
-                .filter(user -> user.getRole() == Role.ADMIN
-                        || user.getId().equals(property.getUser().getId()))
-                .isPresent();
+        return property.isVisibleTo(obtenerUsuarioActual().orElse(null));
     }
 
     private String hostName(User owner) {
