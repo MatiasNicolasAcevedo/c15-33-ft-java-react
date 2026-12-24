@@ -1,11 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-050**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-051**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-049](tasks/T-049-initial-load.md) · Código por pantalla y detalles del front (F-6) · [PR #55](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/55).
+- [T-050](tasks/T-050-spring-boot-4.md) · Spring Boot 3.5 → 4.2.1 · PR_LINK.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -80,9 +80,15 @@ Nada por ahora.
 
 **De T-049**
 - Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
+- Si falla la descarga de una pantalla y se elige «Volver a Inicio», abrirla otra vez da error hasta recargar: React Router guarda la promesa rechazada de `lazy` (opcional de su revisión).
+- «0.999» en el filtro de precio se lee como 999 (opcional de su revisión).
+
+**De T-050**
+- 🧠 Pasar los tests del back de `TestRestTemplate` a `RestTestClient`: Boot 4.2 lo marca para quitar. Son 10 clases, y el código de la app no lo usa.
+- jjwt todavía usa Jackson 2, que queda en el proyecto solo para eso y para springdoc. Revisarlo al actualizar jjwt.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
-- 🧠 Boot 3.5 → 4.x con OpenRewrite: primero, porque 3.5 ya no tiene soporte gratuito · 🧠 Java 17 → 21 · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
+- 🧠 Java 17 → 21 · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
 - 🧠 ESLint 9 flat config · 🧠 Vite 8 · 🧠 React 19 · 🧠 Tailwind 4 (evaluar Material Tailwind)
 - 🧠 Flyway con baseline y `ddl-auto=validate` (A-5)
 - 🧠 Config sin `env.properties` en el classpath: perfil `local` + variables de entorno (S-7)
@@ -102,4 +108,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047 y T-048, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047, T-048 y T-049, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
