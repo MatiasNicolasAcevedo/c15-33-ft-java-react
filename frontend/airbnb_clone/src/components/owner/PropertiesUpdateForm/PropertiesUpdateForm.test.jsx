@@ -97,6 +97,25 @@ describe('editar una propiedad', () => {
     await waitFor(() => expect(photo).toHaveAttribute('src', expect.stringMatching(/^blob:/)))
   })
 
+  it('si los datos nuevos llegan antes de que se redibuje la pantalla, igual muestra el formulario con ellos', async () => {
+    const user = userEvent.setup()
+    openAsOwner(...ownProperties([stored]))
+    await fill(user, 'Título', 'Casa editada')
+    await user.upload(screen.getByLabelText('Agregar fotos'), photo('nueva.jpg'))
+    // user-event deja puesto el último evento y React dibujaría enseguida; en un navegador, a esa altura ya no hay ninguno.
+    vi.spyOn(window, 'event', 'get').mockReturnValue(undefined)
+    // Sin red de por medio, como en la demo: todo se resuelve antes del próximo dibujo.
+    const saved = { ...stored, title: 'Casa editada', imageIds: ['foto-vieja', 'foto-nueva'] }
+    globalThis.fetch.mockImplementation(async (_url, options) => (
+      { ok: true, status: 200, json: async () => (options?.method === 'PUT' ? null : [saved]) }))
+
+    await save(user)
+
+    expect(await screen.findByText('Guardamos los cambios.')).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Guardar cambios' })).toHaveAttribute('aria-disabled', 'false')
+    expect(screen.getAllByRole('img', { name: /^Foto/ }).map((image) => image.alt)).toEqual(['Foto actual 1', 'Foto actual 2'])
+  })
+
   it('«Guardar cambios» manda todos los campos con PUT y muestra lo que quedó guardado', async () => {
     const user = userEvent.setup()
     const sent = openAsOwner(
