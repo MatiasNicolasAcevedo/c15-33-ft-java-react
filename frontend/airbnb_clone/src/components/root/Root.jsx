@@ -3,14 +3,24 @@ import { AuthProvider } from '../../context/authContext.jsx';
 import { Footer } from '../footer';
 import { Header } from '../header/Header';
 import { IS_DEMO } from '../../services/config';
-import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { SCROLL_POSITIONS, scrollKey } from '../../routes/scrollPosition';
+import { Outlet, ScrollRestoration, useNavigation } from 'react-router-dom';
 
 const DemoBanner = IS_DEMO
   ? lazy(() => import('../../demo/DemoBanner').then((module) => ({ default: module.DemoBanner })))
   : null;
 
-// Cada página abierta por su dirección llega con la clave «default»: sin la ruta, heredaría la posición de la anterior.
-const scrollKey = ({ key, pathname, search }) => (key === 'default' ? pathname + search : key);
+/** Al cambiar de pantalla, la anterior sigue a la vista hasta que llega el código de la nueva. Si demora, lo avisa. */
+const NavigationNotice = () => {
+  const { state } = useNavigation();
+  if (state !== 'loading') return null;
+
+  return (
+    <div role="status" className="navigation-notice fixed inset-x-0 top-0 z-[60] h-1 bg-red-500">
+      <span className="sr-only">Cargando…</span>
+    </div>
+  );
+};
 
 const Root = () => {
   const main = useRef(null);
@@ -35,11 +45,12 @@ const Root = () => {
             Saltar al contenido
           </a>
           {DemoBanner && <DemoBanner/>}
+          <NavigationNotice/>
           <Header/>
           <main ref={main} id="contenido" tabIndex={-1} className="flex-1 outline-none"><Outlet/></main>
           <Footer/>
         </div>
-        <ScrollRestoration getKey={scrollKey}/>
+        <ScrollRestoration getKey={scrollKey} storageKey={SCROLL_POSITIONS}/>
       </Suspense>
     </AuthProvider>
   )

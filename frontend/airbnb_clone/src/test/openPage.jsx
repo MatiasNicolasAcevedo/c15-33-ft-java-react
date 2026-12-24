@@ -1,7 +1,7 @@
 import { transferableAbortController } from 'node:util'
 import { render } from '@testing-library/react'
 import { vi } from 'vitest'
-import { Router } from '../routes/Routes'
+import { createAppRouter, Router } from '../routes/Routes'
 
 // El router navega con un Request de Node, que desde Node 24 rechaza el AbortSignal de jsdom: se usan los de Node.
 const nodeController = transferableAbortController()
@@ -12,9 +12,12 @@ export const stubNodeAbort = () => {
 }
 stubNodeAbort()
 
-/** Abre una URL como al escribirla o recargarla: el router de la app escucha el historial. */
+let router
+
+/** Abre una URL como al escribirla o recargarla: con un router nuevo, que descarga el código de esa pantalla. */
 export const openPage = (path) => {
   window.history.pushState(null, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-  return render(<Router />)
+  router?.dispose()
+  router = createAppRouter()
+  return render(<Router router={router} />)
 }

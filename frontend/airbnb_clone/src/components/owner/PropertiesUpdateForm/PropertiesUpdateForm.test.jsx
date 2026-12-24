@@ -212,6 +212,59 @@ describe('editar una propiedad', () => {
     expect(screen.getByLabelText('Título')).toHaveFocus()
   })
 
+  it('un error solo en los servicios también recibe el foco', async () => {
+    const user = userEvent.setup()
+    openAsOwner(...ownProperties([stored]), putHandler(() => problem(400, { services: 'tiene un valor desconocido' })))
+
+    await screen.findByLabelText('Título')
+    await save(user)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Revisá los campos marcados.')
+    expect(screen.getByRole('group', { name: 'Servicios disponibles' })).toHaveAccessibleDescription('tiene un valor desconocido')
+    expect(screen.getByLabelText('Wi-Fi')).toHaveFocus()
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  describe('si una foto se borró desde otra pestaña', () => {
+    const reason = 'alguna de las fotos que querés conservar ya no está'
+    const withPhotos = (...imageIds) => [{ ...stored, imageIds }]
+
+    it.each([
+      ['una', ['a', 'c'], 'la foto 2 ya no está guardada: quitala y volvé a guardar'],
+      ['varias', ['b'], 'las fotos 1 y 3 ya no están guardadas: quitalas y volvé a guardar'],
+    ])('dice cuál es (%s)', async (_case, left, message) => {
+      const user = userEvent.setup()
+      openAsOwner(
+        ...ownProperties(withPhotos('a', 'b', 'c'), withPhotos(...left)),
+        putHandler(() => problem(400, { images: reason })))
+
+      await fill(user, 'Título', 'Casa nueva')
+      await save(user)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Revisá los campos marcados.')
+      expect(screen.getByLabelText('Agregar fotos')).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(screen.getByLabelText('Agregar fotos')).toHaveFocus()
+      expect(screen.getByLabelText('Título')).toHaveValue('Casa nueva')
+    })
+
+    it.each([
+      ['no falta ninguna', () => HttpResponse.json(withPhotos('a', 'b'))],
+      ['no se puede averiguar', () => problem(500)],
+    ])('muestra el motivo de la API cuando %s', async (_case, respond) => {
+      const user = userEvent.setup()
+      openAsOwner(
+        http.get(`${API_URL}/property/user/${ana.id}`, () => HttpResponse.json(withPhotos('a', 'b')), { once: true }),
+        http.get(`${API_URL}/property/user/${ana.id}`, respond),
+        putHandler(() => problem(400, { images: reason })))
+
+      await screen.findByLabelText('Título')
+      await save(user)
+
+      await screen.findByRole('alert')
+      expect(screen.getByLabelText('Agregar fotos')).toHaveAccessibleDescription(expect.stringContaining(reason))
+    })
+  })
+
   it.each([
     ['400', () => problem(400), 'Hay algún dato inválido'],
     ['403', () => problem(403), 'No tenés permiso para editar esta propiedad.'],

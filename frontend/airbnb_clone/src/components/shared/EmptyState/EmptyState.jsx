@@ -1,4 +1,4 @@
-import { Heading } from "../../cards";
+import { Heading } from "../../cards/Heading";
 import { ButtonLink } from "../ButtonLink";
 
 export const EmptyState = ({

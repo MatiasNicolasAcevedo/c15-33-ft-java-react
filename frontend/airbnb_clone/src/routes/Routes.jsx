@@ -1,79 +1,56 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Root from "../components/root/Root";
 import { ErrorPage } from "../components/errorPage/ErrorPage";
-import { CardContainer } from "../components/shared";
-import { PropertyRegister } from "../components/property/PropertyRegister";
-import { DetailContainerCard } from "../components/cards";
-import { AccountSettings, PersonalInfoForm, Trips } from "../components/user";
-import { AdminPanel } from "../components/admin/AdminPanel";
-import { PropertiesContainer } from "../components";
-import { PropertiesUpdateForm } from "../components/owner";
-import FilteredSubcategory from "../components/filteredProperties/FilteredSubcategory";
-import FilteredSearch from "../components/filteredProperties/FilteredSearch";
-import FilteredFilters from "../components/filteredProperties/FilteredFilters";
+import { CardContainer, LoadingState } from "../components/shared";
 import { useLateScrollRestoration } from "../hooks/useLateScrollRestoration";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { forgetTypedPosition } from "./scrollPosition";
 
-// Una pantalla sin ProtectedRoute es pública. La matriz completa está en docs/ARCHITECTURE.md.
-const router = createBrowserRouter([
+/**
+ * Pantalla que se descarga recién al abrirla. `load` importa su archivo, nunca un index.js, que sumaría otras pantallas.
+ * `access`: las props de ProtectedRoute; sin él, la pantalla es pública. La matriz completa está en docs/ARCHITECTURE.md.
+ */
+const screen = (path, load, access) => ({
+    path,
+    // Solo al abrir la app en esta dirección: el encabezado se ve mientras llega la pantalla.
+    hydrateFallbackElement: <LoadingState/>,
+    lazy: async () => {
+        const Screen = await load();
+        return { element: access ? <ProtectedRoute {...access}><Screen/></ProtectedRoute> : <Screen/> };
+    },
+});
+
+const onlyOwner = { role: "OWNER" };
+const anySession = {};
+
+// eslint-disable-next-line react-refresh/only-export-components -- cada test abre su dirección con un router nuevo
+export const createAppRouter = () => createBrowserRouter([
     {
         path: "/",
         element: <Root/>,
         errorElement: <ErrorPage/>,
         children: [
-            {
-                path: "/",
-                element: <CardContainer/>,
-            },
-            {
-                path: "/filtered-properties/:text",
-                element: <FilteredSubcategory/>,
-            },
-            {
-                path: "/filtered-search",
-                element: <FilteredSearch/>,
-            },
-            {
-                path: "/filtered-filters",
-                element: <FilteredFilters/>,
-            },
-            {
-                path: "/property-register",
-                element: <ProtectedRoute role="OWNER"><PropertyRegister/></ProtectedRoute>
-            },
-            {
-                path: "/property-detail/:id",
-                element: <DetailContainerCard />
-            },
-            {
-                path: "/account-settings",
-                element: <ProtectedRoute><AccountSettings /></ProtectedRoute>
-            },
-            {
-                path: "/admin-panel",
-                element: <ProtectedRoute role="ADMIN"><AdminPanel/></ProtectedRoute>
-            },
-            {
-                path: "/personal-info",
-                element: <ProtectedRoute><PersonalInfoForm /></ProtectedRoute>
-            },
-            {
-                path: "/trips",
-                element: <ProtectedRoute notFor="ADMIN"><Trips /></ProtectedRoute>
-            },
-            {
-                path: "/properties",
-                element: <ProtectedRoute role="OWNER"><PropertiesContainer /></ProtectedRoute>
-            },
-            {
-                path: "/properties-form/:id",
-                element: <ProtectedRoute role="OWNER"><PropertiesUpdateForm /></ProtectedRoute>
-            }
+            // La portada va en la carga inicial: es por donde entra la mayoría.
+            { path: "/", element: <CardContainer/> },
+            screen("/filtered-properties/:text", () => import("../components/filteredProperties/FilteredSubcategory").then((file) => file.default)),
+            screen("/filtered-search", () => import("../components/filteredProperties/FilteredSearch").then((file) => file.default)),
+            screen("/filtered-filters", () => import("../components/filteredProperties/FilteredFilters").then((file) => file.default)),
+            screen("/property-detail/:id", () => import("../components/cards/DetailContainerCard/DetailContainerCard").then((file) => file.DetailContainerCard)),
+            screen("/property-register", () => import("../components/property/PropertyRegister").then((file) => file.PropertyRegister), onlyOwner),
+            screen("/properties", () => import("../components/owner/PropertiesContainer/PropertiesContainer").then((file) => file.PropertiesContainer), onlyOwner),
+            screen("/properties-form/:id", () => import("../components/owner/PropertiesUpdateForm/PropertiesUpdateForm").then((file) => file.PropertiesUpdateForm), onlyOwner),
+            screen("/admin-panel", () => import("../components/admin/AdminPanel").then((file) => file.AdminPanel), { role: "ADMIN" }),
+            screen("/account-settings", () => import("../components/user/AccountSettings/AccountSettings").then((file) => file.AccountSettings), anySession),
+            screen("/personal-info", () => import("../components/user/PersonalInfoForm/PersonalInfoForm").then((file) => file.PersonalInfoForm), anySession),
+            screen("/trips", () => import("../components/user/Trips/Trips").then((file) => file.Trips), { notFor: "ADMIN" }),
         ],
     },
 ], { basename: import.meta.env.BASE_URL });
 
-export const Router = () => {
+forgetTypedPosition();
+const appRouter = createAppRouter();
+
+export const Router = ({ router = appRouter }) => {
     useLateScrollRestoration(router);
     return <RouterProvider router={router} />;
 };

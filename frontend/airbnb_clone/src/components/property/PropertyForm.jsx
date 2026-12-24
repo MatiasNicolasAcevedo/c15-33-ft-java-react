@@ -206,7 +206,8 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
             <label key={value} className="flex items-center gap-3 py-2">
               <input
                 type="checkbox"
-                className="h-5 w-5 shrink-0"
+                aria-invalid={Boolean(fieldErrors.services)}
+                className="h-5 w-5 shrink-0 scroll-mt-60"
                 checked={formData.serviceTypes.includes(value)}
                 onChange={() => toggleService(value)}
               />

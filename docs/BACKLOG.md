@@ -1,11 +1,11 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-049**.
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-050**.
 
 ## En revisión
 
 - [T-043](tasks/T-043-portfolio-docs.md) · README para quien evalúa, capturas y notas de `v0.2.0` · [PR #50](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/50).
-- [T-048](tasks/T-048-spring-boot-3-5.md) · Spring Boot 3.2 → 3.5.16 · [PR #54](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/54).
+- [T-049](tasks/T-049-initial-load.md) · Código por pantalla y detalles del front (F-6) · [PR #55](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/55).
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
@@ -54,10 +54,6 @@ Nada por ahora.
 - Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
 - El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
-**De T-045** (opcionales de su revisión)
-- Al volver a escribir en la misma pestaña una dirección ya visitada, el detalle recupera la posición de aquella visita (`Root.jsx`).
-- Pegar «99.90» en el filtro de precio queda en 9990 (`Filters.jsx`).
-
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
 
@@ -76,8 +72,14 @@ Nada por ahora.
 - Elegir la portada u ordenar las fotos: hoy las nuevas van siempre al final.
 - En la demo online, dos fotos idénticas comparten id: quitar una quita las dos.
 - `DELETE img/{id}` permite borrar la última foto de una propiedad; ninguna pantalla lo usa.
-- Si una foto se borró desde otra pestaña, el aviso de la edición no dice cuál es (opcional de su revisión).
-- Un error que solo está en `services` no recibe el foco (opcional de su revisión).
+
+**De T-048** (de su revisión)
+- El rechazo de nombres con índice en `PropertyController` alcanza también a los ajenos al formulario (`foo[1]`), y `[0]` da un campo vacío (opcional).
+- Para Flyway: la clave única de `property.location_id` se llama `UKsn1…` en una base nueva y `UK_sn1…` en una anterior.
+- Un `PUT` `x-www-form-urlencoded` con un `%` mal formado da 500 en lugar de 400; ya pasaba antes.
+
+**De T-049**
+- Descargar los diálogos (ingreso, registro, filtros) y el menú recién al abrirlos: con ellos se iría de la carga inicial buena parte de `framer-motion` y `@floating-ui`, unos 145 kB sin comprimir.
 
 **P1 Actualizar** ([ADR 0002](adr/0002-migration-path.md))
 - 🧠 Boot 3.5 → 4.x con OpenRewrite: primero, porque 3.5 ya no tiene soporte gratuito · 🧠 Java 17 → 21 · 🧠 jjwt 0.11 → 0.13 (propiedad `jjwt.version`)
@@ -94,11 +96,10 @@ Nada por ahora.
 - 🧠 Token en cookie `HttpOnly` (S-8, ADR) · 🧠 Panel admin con permisos reales
 
 **P3 Pulir**
-- 🤖 Code splitting por ruta (F-6)
 - 🧠 Migración gradual a TypeScript (F-7) · 🤖 Limpiar comentarios didácticos y nombres mezclados (Q-3)
 - 🧠 `v1.0.0`
 - 🧠 Evaluar mover a `client/` + `server/` ([ADR 0004](adr/0004-keep-folder-layout.md))
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046 y T-047, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044, T-045, T-046, T-047 y T-048, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
