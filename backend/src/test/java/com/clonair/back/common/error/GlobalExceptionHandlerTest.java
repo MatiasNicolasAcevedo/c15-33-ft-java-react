@@ -2,6 +2,7 @@ package com.clonair.back.common.error;
 
 import java.util.Map;
 import java.util.stream.Stream;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -56,6 +57,9 @@ class GlobalExceptionHandlerTest {
                 Arguments.of(new MultipartException("internal parser"), 400,
                         "No se pudo leer la subida: está mal formada o tiene demasiados archivos"),
                 Arguments.of(new MaxUploadSizeExceededException(1), 413, "Maximum upload size exceeded"),
+                Arguments.of(new InvalidParameterException("password=private"), 400,
+                        "No se pudieron leer los parámetros: están mal codificados o son demasiados"),
+                Arguments.of(new InvalidParameterException("password=private", 413), 413, "El formulario es demasiado grande"),
                 Arguments.of(new BadCredentialsException("secret username"), 401, ApiProblems.UNAUTHORIZED_DETAIL),
                 Arguments.of(new AccessDeniedException("internal rule"), 403, ApiProblems.FORBIDDEN_DETAIL),
                 Arguments.of(new Exception("jdbc password=private"), 500, ApiProblems.INTERNAL_DETAIL));

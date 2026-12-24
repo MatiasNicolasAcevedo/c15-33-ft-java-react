@@ -10,16 +10,20 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.*;
 
+import java.net.URI;
 import java.util.UUID;
 import java.util.Date;
 import java.util.Base64;
@@ -38,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=classpath:/application-test.properties")
 @Import(TestcontainersConfiguration.class)
+@ExtendWith(OutputCaptureExtension.class)
 class ErrorHandlingIntegrationTest {
     @Autowired private TestRestTemplate restTemplate;
     @Autowired private ObjectMapper objectMapper;
@@ -146,6 +151,21 @@ class ErrorHandlingIntegrationTest {
         assertProblem(restTemplate.getForEntity(login, String.class), 405, login);
         assertProblem(restTemplate.postForEntity(login, new HttpEntity<>("<a/>", xml), String.class), 415, login);
         assertProblem(restTemplate.getForEntity("/v1/api/property/", String.class), 404, "/v1/api/property/");
+    }
+
+    /** Tomcat 11 rechaza un parámetro mal codificado, y el mensaje de su excepción incluye el valor. */
+    @Test
+    void parameter_whenBadlyEncoded_returns400WithoutLoggingIt(CapturedOutput output) throws Exception {
+        String health = "/actuator/health";
+        String login = "/v1/api/auth/login";
+        HttpHeaders form = new HttpHeaders();
+        form.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        assertProblem(restTemplate.getForEntity(
+                URI.create(restTemplate.getRootUri() + health + "?x=%F1"), String.class), 400, health);
+        assertProblem(restTemplate.postForEntity(login,
+                new HttpEntity<>("username=a&password=ClaveSecreta%F1", form), String.class), 400, login);
+        assertThat(output).doesNotContain("ClaveSecreta");
     }
 
     @Test

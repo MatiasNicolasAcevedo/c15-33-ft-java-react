@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.apache.tomcat.util.http.fileupload.impl.FileCountLimitExceededException;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.core.Ordered;
@@ -138,6 +139,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             return ResponseEntity.status(response.getStatusCode()).headers(response.getHeaders()).body(response.getBody());
         }
         return super.handleMaxUploadSizeExceededException(exception, headers, status, request);
+    }
+
+    /** Parámetro que Tomcat no pudo leer. No se registra la excepción: su mensaje incluye el valor, que puede ser una contraseña. */
+    @ExceptionHandler(InvalidParameterException.class)
+    public ResponseEntity<ProblemDetail> invalidParameter(InvalidParameterException exception, HttpServletRequest request) {
+        return exception.getErrorCode() == HttpStatus.CONTENT_TOO_LARGE.value()
+                ? problem(HttpStatus.CONTENT_TOO_LARGE, "El formulario es demasiado grande", request)
+                : problem(HttpStatus.BAD_REQUEST, "No se pudieron leer los parámetros: están mal codificados o son demasiados", request);
     }
 
     @ExceptionHandler(AuthenticationException.class)
