@@ -27,7 +27,7 @@ El back no tiene configuración sin efecto ni restos, y los casos conocidos que 
 - Front: `PropertyPhoto.test.jsx` y un caso en cada pantalla que muestra fotos de una propiedad inactiva.
 
 ## Criterios de aceptación
-- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-24, 418 tests del back (95,49 % de líneas; antes 95,15 %) y 371 del front (94,2 %; antes 94,12 %)
+- [x] `./scripts/verify.sh` pasa y la cobertura no baja. Evidencia: 2026-12-24, 418 tests del back (95,49 % de líneas; antes 95,15 %) y, con T-045 incorporada, 393 del front (95,05 %; antes 94,98 %)
 - [x] Las fotos de una propiedad inactiva dan 404 sin sesión y a usuarios ajenos; las ven su dueño, un ADMIN y quien tiene un viaje ahí. Evidencia: `ImageOwnershipIntegrationTest` y, en el navegador, «Propiedades», detalle, edición y «Mis viajes» muestran la foto a 375 y 1280 px
 - [x] Reservar mientras se borra la cuenta da 401; una propiedad sin dueño, 404; `guests` 1.9 y 99999999999, 400 con `errors`. Evidencia: `ReservationIntegrationTest`
 - [x] Sin variables, el back usa el puerto 8080 y no muestra SQL. Evidencia: `ApplicationPropertiesTest`

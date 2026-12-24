@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Button } from "@material-tailwind/react";
-import { countries } from "countries-list";
 import { categories, services, subcategories } from "./propertyOptions";
+import { countryOptions } from "../countries/countryNames";
 import { useAuth } from "../../context/authContext";
 import { getErrorMessage } from "../../services/apiErrors";
 import { PropertyPhoto } from "../shared";
 
 const PHOTO_LIMITS = "en JPEG, PNG o WebP, de hasta 10 MB cada una";
-
-const countryNames = Object.values(countries).map(({ name }) => name).sort();
 
 const fieldClass = "w-full rounded-lg border border-gray-400 bg-white px-3 py-2 font-normal";
 
@@ -63,11 +61,6 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
     }
   };
 
-  // El país guardado puede no estar en la lista: hay que mostrarlo para no cambiarlo sin querer.
-  const countryOptions = !initialData.country || countryNames.includes(initialData.country)
-    ? countryNames
-    : [initialData.country, ...countryNames];
-
   const photosHelp = () => {
     if (isNew) return `Elegí de 1 a 10 fotos ${PHOTO_LIMITS}. La primera es la portada.`;
     return photos.length > 0
@@ -120,7 +113,7 @@ export const PropertyForm = ({ initialData, currentImageIds, submitLabel, submit
         <Field label="País">
           <select {...inputProps("country")}>
             <option value="" disabled>Elegí un país</option>
-            {countryOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+            {countryOptions(initialData.country).map(({ name, value }) => <option key={value} value={value}>{name}</option>)}
           </select>
         </Field>
         <Field label="Ciudad">

@@ -67,7 +67,7 @@ describe('editar el perfil', () => {
     server.use(saveHandler(requests))
 
     await retype(user, 'Nombre', '  Anita ')
-    await user.selectOptions(screen.getByLabelText('País'), 'Uruguay')
+    await user.selectOptions(screen.getByLabelText('País'), 'Brasil')
     await user.type(screen.getByLabelText('Teléfono (opcional)'), '+598 99 123')
     await save(user)
 
@@ -77,7 +77,7 @@ describe('editar el perfil', () => {
     expect(requests).toEqual([{
       id: ana.id,
       authorization: `Bearer ${token}`,
-      body: { firstname: 'Anita', lastname: 'Prueba', country: 'Uruguay', contact: '+598 99 123', description: null },
+      body: { firstname: 'Anita', lastname: 'Prueba', country: 'Brazil', contact: '+598 99 123', description: null },
     }])
   })
 

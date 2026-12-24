@@ -67,6 +67,12 @@ describe('DetailContainerCard', () => {
     expect(screen.queryByText('Total')).not.toBeInTheDocument()
   })
 
+  it('muestra en español un país guardado en inglés', async () => {
+    renderDetail({ location: { id: 'location-test-1', country: 'Spain', city: 'Cádiz' } })
+
+    expect(await screen.findByText('Cádiz, España')).toBeVisible()
+  })
+
   it('muestra la primera imagen del alojamiento', async () => {
     renderDetail()
 

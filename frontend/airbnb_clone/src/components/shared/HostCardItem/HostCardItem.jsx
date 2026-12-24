@@ -1,9 +1,7 @@
 import { PropertyPhoto } from "../PropertyPhoto";
+import { placeText } from "../../countries/countryNames";
 
 export const HostCardItem = ({title, location, value, imageIds, active}) => {
-  // Las propiedades viejas pueden no tener ciudad.
-  const place = [location.city, location.country].filter(Boolean).join(', ');
-
   return (
     <div
       className="col-span-1 cursor-pointer group"
@@ -48,7 +46,7 @@ export const HostCardItem = ({title, location, value, imageIds, active}) => {
         </div> */}
 
         <div className="font-light text-gray-700 xl:text-sm md:text-base sm:text-lg truncate">
-          {place}
+          {placeText(location)}
         </div>
 
         {/* <div className="font-light text-gray-700 xl:text-sm md:text-base sm:text-lg truncate">

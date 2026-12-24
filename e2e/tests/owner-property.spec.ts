@@ -17,13 +17,13 @@ test('el propietario publica una propiedad con foto y la borra sin perder lo dem
   await loginAsDemoOwner(page)
 
   await test.step('publicar', async () => {
-    await openFromMenu(page, 'Registrar una Propiedad')
+    await openFromMenu(page, 'Publicar una propiedad')
     await page.getByLabel('Título').fill(title)
     await page.getByLabel('Descripción').fill('Con vista al lago.')
     await page.getByLabel('Fotos').setInputFiles(photo)
     await page.getByLabel('Precio por noche (USD)').fill('150')
     await page.getByRole('combobox', { name: 'País', exact: true }).selectOption('Argentina')
-    await page.getByLabel('Ciudad').fill('Villa La Angostura')
+    await page.getByLabel('Ciudad', { exact: true }).fill('Villa La Angostura')
     await page.getByRole('combobox', { name: 'Categoría', exact: true }).selectOption('Casa')
     await page.getByRole('combobox', { name: 'Subcategoría', exact: true }).selectOption('Lago')
     await page.getByLabel('Baños').fill('1')

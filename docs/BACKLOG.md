@@ -54,27 +54,12 @@ Nada por ahora.
 - Una propiedad sin dueño, que la app no crea, da 500 en todo el catálogo: `hostName` no admite que falte.
 - El dueño que abre el detalle de su propiedad inactiva pide las fechas ocupadas sin token y recibe 404: no se nota en la pantalla, pero queda en la consola.
 
-**De T-044** (opcionales de su revisión)
-- Comprobar en `demo.yml` que el build normal no contiene la demo: hoy es un `grep` a mano.
-- Versión en la `STORAGE_KEY` de `demoApi.js`: si cambia la forma de los datos, quien vuelve ve un error hasta tocar «Reiniciar datos».
-- La banda de la demo se carga aparte y puede mover la página al aparecer.
-- Al abrir por URL otra pantalla en la misma pestaña, el detalle puede aparecer desplazado (`ScrollRestoration`); sin confirmar en `main`.
+**De T-045** (opcionales de su revisión)
+- Al volver a escribir en la misma pestaña una dirección ya visitada, el detalle recupera la posición de aquella visita (`Root.jsx`).
+- Pegar «99.90» en el filtro de precio queda en 9990 (`Filters.jsx`).
 
 **De T-042**
 - `POST property` no devuelve la propiedad creada: con su id, el alta podría llevar al detalle.
-- El menú dice «Registrar una Propiedad» y la pantalla, «Publicar una propiedad»; en «Cuenta», «Huesped» va con tilde.
-
-**De T-041**
-- El buscador dice «1 adultos» y «1 habitaciones».
-- Un filtro escrito a mano en la URL, como `?minValue=abc`, muestra «Desde $NaN».
-- Quitar `getImageUrlById` de `apiRequests.jsx`: nadie la usa.
-
-**De T-037**
-- El selector de país usa nombres en inglés (`countries-list`): «Brazil» o «Spain» se ven así en las tarjetas y el detalle. El buscador ya los traduce con `countryLabel` (`components/countries/countryNames.js`).
-
-**De T-034**
-- Para escribir en el filtro un precio mínimo mayor que 1000 hay que subir antes el máximo.
-- Un `services` en la URL que es JSON válido pero no un objeto, como `["WIFI"]`, deja la lista vacía.
 
 **De T-012**
 - Quitar la columna `Image.url` y `generateImageUrl`: ya no se leen (cambia el esquema).
@@ -115,4 +100,4 @@ Nada por ahora.
 
 ## Hecho
 
-T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042 y T-044, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.
+T-000 a T-010, T-011, T-012, T-013, T-015, T-016, T-017, T-018, T-019, T-020, T-021, T-022, T-023, T-024, T-025, T-026, T-027, T-028, T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-038, T-039, T-040, T-041, T-042, T-044 y T-045, y la auditoría de cierre ([PR #16](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/16)). Detalle en [`archive/tasks/`](archive/tasks/2026-10-completed.md) y en cada tarea.

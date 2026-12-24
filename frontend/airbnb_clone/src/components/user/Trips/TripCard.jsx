@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@material-tailwind/react";
+import { placeText } from "../../countries/countryNames";
 import { PropertyPhoto } from "../../shared";
 import { formatDate, formatStay } from "../../reservation/reservationDates";
 import { formatPrice, guestsText, nightsText } from "../../reservation/reservationText";
@@ -21,7 +22,7 @@ export const TripCard = ({ trip, tag, onCancel }) => {
             : propertyTitle}
         </h3>
         {!propertyActive && <p className="text-sm text-gray-700">Ya no está publicado</p>}
-        <p className="text-gray-700">{[city, country].filter(Boolean).join(", ")}</p>
+        <p className="text-gray-700">{placeText({ city, country })}</p>
         <p>{formatStay(trip)}</p>
         <p>{nightsText(nights)} · {guestsText(guests)} · Total: {formatPrice(total)}</p>
         {onCancel && (

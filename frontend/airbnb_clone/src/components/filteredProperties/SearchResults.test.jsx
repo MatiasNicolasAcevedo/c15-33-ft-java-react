@@ -68,6 +68,11 @@ describe('qué se buscó y cuántos hay', () => {
     ['/filtered-filters?minValue=0&propType=&selectedRooms=cualquiera&services={"WIFI":false}', 'Todos los tipos · 3 alojamientos', []],
     ['/filtered-filters?minValue=50&maxValue=300&propType=HOUSE,HOTEL&selectedRooms=1&selectedBeds=2&selectedBaths=1&services={"WIFI":true}',
       'Casa, Hotel · 1 alojamiento', ['Desde $50', 'Hasta $300', '1 dormitorio', '2 camas', '1 baño', 'Wi-Fi']],
+    // Un valor mal escrito en la URL no filtra.
+    ['/filtered-filters?minValue=abc&maxValue=xyz', 'Todos los tipos · 3 alojamientos', []],
+    ['/filtered-filters?minValue=-5&maxValue=-1', 'Todos los tipos · 3 alojamientos', []],
+    ['/filtered-filters?services=["WIFI"]', 'Todos los tipos · 3 alojamientos', []],
+    ['/filtered-filters?services="WIFI"', 'Todos los tipos · 3 alojamientos', []],
   ])('%s', async (url, title, criteria) => {
     openPage(url)
 
@@ -161,7 +166,7 @@ describe('buscador', () => {
     const user = userEvent.setup()
     openPage('/')
     await user.selectOptions(await openSearch(user), 'Argentina')
-    await user.click(screen.getByRole('button', { name: /1 adultos/ }))
+    await user.click(screen.getByRole('button', { name: /1 adulto · 0 menores · 1 habitación$/ }))
     await user.click(screen.getByRole('button', { name: 'Más adultos' }))
     await user.click(screen.getByRole('button', { name: 'Buscar' }))
 
@@ -170,7 +175,7 @@ describe('buscador', () => {
     expect(screen.getByRole('button', { name: /País de Destino/ })).toHaveFocus()
 
     expect(await openSearch(user)).toHaveValue('Argentina')
-    expect(screen.getByRole('button', { name: /2 adultos/ })).toBeVisible()
+    expect(screen.getByRole('button', { name: /2 adultos · 0 menores · 1 habitación$/ })).toBeVisible()
   })
 
   it('conserva el país de la búsqueda aunque ya no tenga propiedades', async () => {

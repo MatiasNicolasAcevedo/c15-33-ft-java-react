@@ -48,7 +48,9 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - Reservar con una cuenta que se borra en ese momento da 401, y una propiedad sin dueño, 404; antes daban 500.
 - Reservar para «1.9» huéspedes da 400 en lugar de guardar 1, y un número fuera de rango dice qué campo es.
 - `dev.sh` termina al cortarlo mientras espera al back.
-- Al abrir una pantalla se empieza desde arriba, y al volver atrás la lista recupera la posición.
+- Al abrir una pantalla se empieza desde arriba, también al escribir su dirección, y al volver atrás la lista recupera la posición.
+- Los países se leen en español en las tarjetas, el detalle, los viajes y los formularios.
+- El filtro de precio acepta un mínimo mayor que 1000, y los valores inválidos en la URL no filtran.
 
 ## [0.1.0] - 2026-12-23
 
