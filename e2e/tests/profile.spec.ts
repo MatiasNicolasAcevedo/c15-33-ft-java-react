@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API_URL } from './support'
+import { API_URL, expectDialogReady } from './support'
 
 test('una persona edita su perfil y lo ve guardado al recargar', async ({ page, request }, testInfo) => {
   // Cuenta propia: cambiar el nombre de la de demo rompería a los tests que corren a la vez.
@@ -43,6 +43,7 @@ test('el teléfono que pide el registro a un propietario queda en su perfil', as
   await page.goto('/')
   await page.getByRole('button', { name: 'Registrarse', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Registrarse' })
+  await expectDialogReady(dialog)
   await dialog.getByLabel('Mail').fill(`dueno-${testInfo.project.name}-${testInfo.repeatEachIndex}-${Date.now()}@e2e.local`)
   await dialog.getByLabel('Contraseña', { exact: true }).fill('Demo1234!')
   await dialog.getByLabel('Apellido/s').fill('Prueba')
