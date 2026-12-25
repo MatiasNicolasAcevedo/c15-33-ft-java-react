@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.*;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 import java.util.Date;
 import java.util.Base64;
@@ -149,6 +150,46 @@ class ErrorHandlingIntegrationTest {
         assertProblem(api.get(login, String.class), 405, login);
         assertProblem(api.post(login, new HttpEntity<>("<a/>", xml), String.class), 415, login);
         assertProblem(api.get("/v1/api/property/", String.class), 404, "/v1/api/property/");
+    }
+
+    /** springdoc trae el lector de YAML, y leer un texto largo en ese formato es muy caro: la API solo habla JSON. */
+    @ParameterizedTest
+    @ValueSource(strings = {"application/yaml", "application/yaml;charset=UTF-8"})
+    void yamlBody_whenAnonymous_returns415(String contentType) throws Exception {
+        RegisterRequest user = registration("USER");
+        HttpHeaders yaml = new HttpHeaders();
+        yaml.setContentType(MediaType.parseMediaType(contentType));
+        String register = "/v1/api/auth/register";
+        String login = "/v1/api/auth/login";
+
+        assertProblem(api.post(register, new HttpEntity<>("""
+                username: %s
+                password: Test1234!
+                firstname: Error
+                lastname: Test
+                country: Argentina
+                role: USER
+                """.formatted(user.getUsername()), yaml), String.class), 415, register);
+        assertThat(userRepository.findByUsername(user.getUsername())).isEmpty();
+        assertThat(api.post(register, user, AuthResponse.class).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertProblem(api.post(login, new HttpEntity<>("username: %s\npassword: Test1234!\n"
+                .formatted(user.getUsername()), yaml), String.class), 415, login);
+    }
+
+    @Test
+    void response_whenOnlyYamlIsAccepted_returns406() throws Exception {
+        HttpHeaders yaml = new HttpHeaders();
+        yaml.setAccept(List.of(MediaType.APPLICATION_YAML));
+        assertProblem(api.exchange("/v1/api/property", HttpMethod.GET, new HttpEntity<>(yaml), String.class),
+                406, "/v1/api/property");
+    }
+
+    /** Sin YAML en la API, la documentación sigue saliendo en los dos formatos. */
+    @Test
+    void apiDocs_areServedInJsonAndYaml() {
+        assertThat(api.get("/v3/api-docs", String.class).getBody()).startsWith("{\"openapi\":");
+        assertThat(api.exchange("/v3/api-docs.yaml", HttpMethod.GET,
+                authenticated(registration("USER")), String.class).getBody()).startsWith("openapi:");
     }
 
     /** Tomcat 11 rechaza un parámetro mal codificado, y el mensaje de su excepción incluye el valor. */

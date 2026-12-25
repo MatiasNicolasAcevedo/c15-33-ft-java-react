@@ -46,6 +46,7 @@ Va a ser `0.2.0`: [borrador de las notas](docs/releases/v0.2.0.md).
 - El logo y el nombre de Airbnb, que son marcas ajenas.
 
 ### Corregido
+- La API acepta solo JSON. Con Spring Boot 4.2 también leía YAML, y unos pocos pedidos grandes sin sesión podían saturar el servidor.
 - Las fotos se muestran en el orden en que se subieron: la primera es la portada.
 - Al guardar los cambios de una propiedad en la demo online, el formulario podía quedar en «Guardando…» para siempre (visto en WebKit).
 - En WebKit, el motor de Safari, la confirmación de una reserva podía quedar fuera de la vista.
