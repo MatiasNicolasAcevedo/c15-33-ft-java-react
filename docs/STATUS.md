@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Actualizado: 2026-12-24 · T-035 a T-058 hechas; demo online publicada_
+_Actualizado: 2026-12-25 · T-035 a T-058 hechas; T-059 en revisión; demo online publicada_
 
 ## Próximo paso exacto
 
 1. 👤 [T-014](tasks/T-014-branch-protection.md): proteger `main` y exigir los checks.
 2. Publicar `v0.1.0` sobre el commit que indican sus notas, no sobre la punta de `main`: el dueño, o un agente si se lo pide. Pasos y notas en [`releases/v0.1.0.md`](releases/v0.1.0.md).
-3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: completa, de T-035 a T-047. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, [T-055](tasks/T-055-on-demand-dialogs.md), diálogos y menú que se descargan al abrirlos, [T-056](tasks/T-056-photo-order.md), portada y orden de las fotos, [T-057](tasks/T-057-firefox-webkit.md), Firefox y WebKit, y [T-058](tasks/T-058-demo-repo.md), la [demo online](https://matiasnicolasacevedo.github.io/clonair-demo/) publicada desde otro repositorio, hechas. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
+3. 🧠 Iteración 4, para dejar la app presentable en un portfolio: completa, de T-035 a T-047. Fuera de la iteración, [T-048](tasks/T-048-spring-boot-3-5.md), Spring Boot 3.5, [T-049](tasks/T-049-initial-load.md), carga inicial, [T-050](tasks/T-050-spring-boot-4.md), Spring Boot 4.2, [T-051](tasks/T-051-java-21.md), Java 21, [T-052](tasks/T-052-jjwt.md), jjwt 0.13, [T-053](tasks/T-053-rest-test-client.md), tests con `RestTestClient`, [T-054](tasks/T-054-remaining-500s.md), errores 500 del back, [T-055](tasks/T-055-on-demand-dialogs.md), diálogos y menú que se descargan al abrirlos, [T-056](tasks/T-056-photo-order.md), portada y orden de las fotos, [T-057](tasks/T-057-firefox-webkit.md), Firefox y WebKit, y [T-058](tasks/T-058-demo-repo.md), la [demo online](https://matiasnicolasacevedo.github.io/clonair-demo/) publicada desde otro repositorio, hechas. En revisión, [T-059](tasks/T-059-json-only.md): la API vuelve a aceptar solo JSON. Notas de la versión en [`releases/v0.2.0.md`](releases/v0.2.0.md), sin tag.
 
 Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y proponeme la próxima tarea del Backlog».
 
@@ -14,7 +14,7 @@ Para arrancar una sesión nueva: «Leé `AGENTS.md` y `docs/STATUS.md`, y propon
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| `verify.sh` | ✅ | 2026-12-24, con Docker 29: 465 tests del back (96,01 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 445 del front (95,58 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
+| `verify.sh` | ✅ | 2026-12-25, con Docker 29: 469 tests del back (96,03 % de líneas, umbral 40 %; desde T-025 el código que genera Lombok no se cuenta) y 445 del front (95,58 %, umbral 1 %; desde Vitest 5 se mide distinto y no se compara con lo anterior, ver TESTING §3), lint y build |
 | CI en GitHub | 🟡 | corre en cada PR y en `main`, en verde ([ejecución 51432865301](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/actions/runs/51432865301)); falta exigirla para mergear (T-014). Dependabot configurado (T-010), sin confirmar que ya corra: al ser un fork puede hacer falta habilitarlo en Settings → Advanced Security |
 | Uso en local | ✅ | se puede publicar, ver, editar (con fotos de a una, en el orden que se elija) y borrar propiedades; reservar y cancelar viajes, sin pagos (T-039); cada usuario edita su perfil; ADMIN puede borrar propiedades y usuarios desde el panel |
 | Accesibilidad | ✅ | T-027: axe (WCAG 2 A y AA) sin fallas críticas ni serias en las pantallas principales a 375 y 1280 px; sin probar con un lector de pantalla real |

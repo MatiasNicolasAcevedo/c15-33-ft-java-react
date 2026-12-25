@@ -1,10 +1,10 @@
 # Backlog
 
-Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-059** (T-058 ya está asignada).
+Única cola del proyecto. Se toma de arriba hacia abajo; qué se puede adelantar o apilar está en [`agents/implementer.md`](agents/implementer.md) §2. Las 👤 son del dueño y no frenan al resto. Próximo ID libre: **T-060** (T-059 ya está asignada).
 
 ## En revisión
 
-Nada.
+- [T-059](tasks/T-059-json-only.md): que la API acepte solo JSON.
 
 ## Iteración 1 · Usable en local y sin fallas graves
 
