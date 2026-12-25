@@ -41,4 +41,4 @@ La API lee y responde solo JSON, además de los formularios con fotos y las imá
 
 ## Resultado
 - `verify.sh` en verde: 469 tests del back, 96,03 % de líneas (antes, 465 y 96,01 %). El front no cambió.
-- PR: pendiente · Pendientes → ninguno
+- PR: [PR #66](https://github.com/MatiasNicolasAcevedo/c15-33-ft-java-react/pull/66) · Pendientes → ninguno
